@@ -5,7 +5,7 @@
 import type { OAuthSession } from '@svelte-atproto/oauth/server';
 import * as TID from '@atcute/tid';
 import { COLIBRI_APPVIEW } from '$app/env/private';
-import { cached, json, query, type Read } from './xrpc.ts';
+import { cached, forgetReads, json, query, type Read } from './xrpc.ts';
 
 const PROXY = `${COLIBRI_APPVIEW}#colibri_appview`;
 const NS = 'social.colibri.beta';
@@ -30,7 +30,9 @@ export function member(session: OAuthSession, did: string): Member {
 		async procedure(method, body, { appview = true } = {}) {
 			const headers: Record<string, string> = { 'content-type': 'application/json' };
 			if (appview) headers['atproto-proxy'] = PROXY;
-			return json(await session.handle(`/xrpc/${method}`, { method: 'POST', headers, body: JSON.stringify(body) }));
+			const result = await json(await session.handle(`/xrpc/${method}`, { method: 'POST', headers, body: JSON.stringify(body) }));
+			forgetReads();
+			return result;
 		}
 	};
 }
