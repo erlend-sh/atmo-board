@@ -7,6 +7,9 @@ export const variables = defineEnvVars({
 	COLIBRI_COMMUNITY: { schema: (v) => v || 'did:plc:zsqhucgfr3vai5hzfatrto4m' },
 	/** The community's managing AppView. */
 	COLIBRI_APPVIEW: { schema: (v) => v || 'did:web:api.colibri.social' },
+	/** The Atmosphere Group (org.atgrp) this forum is paired with. Optional and additive: its public
+	 *  spaces, such as articles, appear beside the forum. "off" turns the pairing off. */
+	ATGRP_GROUP: { schema: (v) => (v === 'off' ? undefined : v || 'did:plc:f7wkcbuhvjld7tb4w2zbdr2y') },
 	/** The reader account: a community member whose view is shown to everyone. */
 	READER_IDENTIFIER: { schema: optional },
 	READER_APP_PASSWORD: { schema: optional },

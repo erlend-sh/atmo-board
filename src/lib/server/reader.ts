@@ -31,7 +31,7 @@ async function resolveDid(identifier: string): Promise<string> {
 	return (await json(res)).did;
 }
 
-async function resolvePds(did: string): Promise<string> {
+export async function resolvePds(did: string): Promise<string> {
 	const url = did.startsWith('did:web:')
 		? `https://${did.slice(8)}/.well-known/did.json`
 		: `https://plc.directory/${did}`;
@@ -97,3 +97,19 @@ export const read: Read = (method, params = {}, ttl = READ_CACHE_MS) =>
 	cached(`reader:${method}${JSON.stringify(params)}`, ttl, () => call(method, params));
 
 export const readerDid = async () => (await current()).did;
+
+/** A short-lived token, signed by the reader's PDS, that lets the reader call `lxm` on the service `aud`. */
+export async function serviceAuth(aud: string, lxm: string, retry = true): Promise<string> {
+	const s = await current();
+	const res = await fetch(`${s.pds}/xrpc/com.atproto.server.getServiceAuth?${query({ aud, lxm })}`, {
+		headers: { authorization: `Bearer ${s.accessJwt}` }
+	});
+	if (res.status === 400 || res.status === 401) {
+		const body = await res.clone().json().catch(() => ({}));
+		if (body.error === 'ExpiredToken' && retry) {
+			session = refresh(s);
+			return serviceAuth(aud, lxm, false);
+		}
+	}
+	return (await json(res)).token;
+}

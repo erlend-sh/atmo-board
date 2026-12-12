@@ -63,6 +63,9 @@
 			</a>
 			<nav aria-label="Channels">
 				<a class="nav-item" class:on={path === '/'} href="/"><span class="ico"><Icon name="home" /></span><span class="lbl">Index</span></a>
+				{#if data.group}
+					<a class="nav-item" class:on={path.startsWith('/articles')} href="/articles"><span class="ico"><Icon name="article" /></span><span class="lbl">Articles</span></a>
+				{/if}
 				{#each data.sections as s (s.key)}
 					{#if s.name}<h2 class="sec">{s.name}</h2>{:else}<div class="gap"></div>{/if}
 					{#each s.channels as c (c.space)}
