@@ -71,6 +71,7 @@ Live at https://atmo-board-production.up.railway.app, reading mu socials through
 
 ## Docs
 
+- [docs/architecture.md](docs/architecture.md): how atmo-board builds on Colibri and the atmosphere, and the tech stack
 - [docs/atmospheric-group.md](docs/atmospheric-group.md): how a Colibri Space works, and how it could link to an Atmospheric Group later
 - [docs/all-threads.md](docs/all-threads.md): chat and threads as one model
 - [docs/url-design.md](docs/url-design.md): keys, slugs and routes

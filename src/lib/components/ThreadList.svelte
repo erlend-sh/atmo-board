@@ -61,12 +61,13 @@
 	   markers sit centred under its icon. The whole row is the thread's link. */
 	.list { list-style: none; margin: 0; padding: 0; }
 	li { position: relative; display: grid; grid-template-columns: 28px minmax(0, 1fr) 110px 170px 52px; gap: 14px; align-items: center;
-		padding: 9px 15px 9px max(0px, calc(var(--head-x) - 42px)); border-radius: 8px; transition: background-color .15s; }
+		padding: 9px 15px 9px max(0px, calc(var(--head-x) - 42px)); transition: background-color .15s, box-shadow .15s; }
 	/* Both views end the times at the same right edge, a few pixels inside the
 	   end of the top bar's button. Channel pages have no channel column, so the
 	   time column is narrow there to keep it close to the avatars. */
 	.no-chan li { grid-template-columns: 28px minmax(0, 1fr) 110px 28px; }
-	li:hover { background: var(--surface-2); }
+	/* Hover: a light, square-edged band that runs out to the content card's edges. */
+	li:hover { --band: color-mix(in srgb, var(--muted) 4%, transparent); background: var(--band); box-shadow: 0 0 0 100vmax var(--band); clip-path: inset(0 -100vmax); }
 	.t::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
 	.chan, .age, .faces { position: relative; z-index: 1; }
 	.marks { display: flex; gap: 5px; align-items: center; justify-content: center; transform: translateX(14px); }

@@ -126,7 +126,7 @@
 	.who span { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 	.signin { flex: 1; justify-content: center; }
 	.side-error { margin: 0 12px 8px; font-size: 13px; color: var(--danger); }
-	main { min-width: 0; margin-top: 8px; display: flex; flex-direction: column; background: var(--bg); border: 1px solid var(--border); border-bottom: 0;
+	main { min-width: 0; overflow-x: clip; margin-top: 8px; display: flex; flex-direction: column; background: var(--bg); border: 1px solid var(--border); border-bottom: 0;
 		border-radius: 12px 12px 0 0; --head-x: 42px; }
 	.scrim { display: none; }
 	.setup { max-width: 560px; margin: 0 auto; padding: 64px 16px; }

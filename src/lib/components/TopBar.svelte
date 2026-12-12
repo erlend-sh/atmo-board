@@ -51,6 +51,11 @@
 			</p>
 		{/if}
 	</div>
+	<!-- Search: a placeholder for now; it doesn't search yet. -->
+	<form class="search" role="search" onsubmit={(e) => e.preventDefault()}>
+		<Icon name="search" size={14} />
+		<input type="search" placeholder="Search posts" aria-label="Search posts (coming soon)" title="Search is coming soon" autocomplete="off" />
+	</form>
 	{#if actions}<div class="top-right">{@render actions()}</div>{/if}
 </header>
 
@@ -77,6 +82,11 @@
 	.desc-pop { position: absolute; top: calc(100% + 10px); left: 0; z-index: 7; width: min(420px, 80vw); padding: 12px 14px;
 		background: var(--surface); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 4px 12px var(--shadow);
 		color: var(--text-2); font-size: 13.5px; line-height: 1.5; white-space: normal; text-wrap: pretty; }
+	.search { position: relative; flex: 0 1 240px; min-width: 120px; display: flex; align-items: center; }
+	.search :global(svg) { position: absolute; left: 10px; color: var(--muted); pointer-events: none; }
+	.search input { width: 100%; height: 32px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); color: var(--text);
+		padding: 0 10px 0 30px; font: inherit; font-size: 13.5px; }
+	.search input:focus { outline: none; border-color: var(--accent); }
 	.top-right { flex: none; display: flex; align-items: center; gap: 8px; }
 	.menu-btn { display: none; width: 34px; height: 34px; flex: none; border-radius: 6px; border: 1px solid var(--border); background: var(--surface);
 		place-items: center; cursor: pointer; color: var(--text-2); }
@@ -84,5 +94,6 @@
 		.top { padding: 10px max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px)); border-radius: 0; }
 		.menu-btn { display: grid; }
 		.top-title > .top-desc { display: none; }
+		.search { display: none; }
 	}
 </style>
