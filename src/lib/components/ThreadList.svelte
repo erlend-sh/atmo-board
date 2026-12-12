@@ -62,7 +62,9 @@
 	.list { list-style: none; margin: 0; padding: 0; }
 	li { position: relative; display: grid; grid-template-columns: 28px minmax(0, 1fr) 110px 170px 52px; gap: 14px; align-items: center;
 		padding: 9px 10px 9px max(0px, calc(var(--head-x) - 42px)); border-radius: 8px; transition: background-color .15s; }
-	.no-chan li { grid-template-columns: 28px minmax(0, 1fr) 110px 52px; }
+	/* Channel pages: times sit in from the edge, close to the avatars, left-aligned. */
+	.no-chan li { grid-template-columns: 28px minmax(0, 1fr) 110px 36px; padding-right: 24px; }
+	.no-chan li:not(.chat-row) .age { margin-left: -4px; text-align: left; }
 	li:hover { background: var(--surface-2); }
 	.t::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
 	.chan, .age, .faces { position: relative; z-index: 1; }
@@ -92,7 +94,7 @@
 	.chat-row .age { text-align: left; }
 	@media (max-width: 1100px) {
 		li { grid-template-columns: 28px minmax(0, 1fr) 140px 52px; }
-		.no-chan li { grid-template-columns: 28px minmax(0, 1fr) 52px; }
+		.no-chan li { grid-template-columns: 28px minmax(0, 1fr) 36px; }
 		.chat-row .faces { display: flex; }
 		.faces { display: none; }
 	}
