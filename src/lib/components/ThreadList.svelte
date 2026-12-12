@@ -83,7 +83,7 @@
 	/* The channel's chat: one centred group (icon, text, faces, time) instead of
 	   a row stretched across the columns. Smaller, italic and muted, so it reads
 	   as a different kind of thing from the threads below. */
-	.list li.chat-row { display: flex; justify-content: center; align-items: center; gap: 10px; padding-left: 10px; margin-bottom: 4px; }
+	.list li.chat-row { display: flex; justify-content: center; align-items: center; gap: 10px; padding: 3px 10px; margin: -8px 0 2px; }
 	.chat-row .t { flex: 0 1 auto; display: inline; font-weight: 400; font-size: 14px; font-style: italic; color: var(--muted);
 		overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 	.chat-row:hover .t { color: var(--text-2); }
