@@ -9,5 +9,5 @@ export const load: PageServerLoad = async () => {
 		if (e instanceof XrpcError) error(502, `The wiki couldn't be read: ${e.message}`);
 		throw e;
 	});
-	return { wiki };
+	return { wiki: { ...wiki, pages: wiki.pages.map(({ content: _, ...p }) => p) } };
 };
