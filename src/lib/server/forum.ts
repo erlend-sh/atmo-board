@@ -46,7 +46,12 @@ export async function getSections(): Promise<Section[]> {
 	const [{ categories }, { channels }] = await Promise.all([
 		read<{ categories: CategoryView[] }>(`${NS}.community.listCategories`, { community }, 30_000),
 		read<{ channels: ChannelView[] }>(`${NS}.community.listChannels`, { community }, 30_000)
-	]);
+	]).catch((e) => {
+		// Colibri answers Forbidden until the reader account has joined the community.
+		if (e instanceof XrpcError && /not a member/i.test(e.message))
+			error(503, "This forum's reader account isn't a member of the community on Colibri yet.");
+		throw e;
+	});
 	const visible = (c: ChannelView) => c.type === CHANNEL_TEXT && c.viewer?.canRead !== false && !c.private;
 	const placed = new Set(categories.flatMap((c) => c.channels.map((ch) => ch.space)));
 	const loose = channels.filter((c) => visible(c) && !placed.has(c.space));
