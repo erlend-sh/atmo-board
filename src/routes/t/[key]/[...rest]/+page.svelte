@@ -64,8 +64,11 @@
 		window.addEventListener('resize', onScroll);
 		return () => { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); };
 	});
-	const litFirst = $derived(lit[0] ?? 0);
-	const litLast = $derived(lit.at(-1) ?? 0);
+	// The post you last hovered or clicked: subtly marked in the thread and on
+	// the rail, and the number the rail shows. Before that, the first one on screen.
+	let focused = $state<number | null>(null);
+	const picked = $derived(focused !== null && focused < railPosts.length ? focused : (lit[0] ?? 0));
+	const offset = $derived(railPosts.length - data.messages.length);
 
 	$effect(() => {
 		const target = data.target;
@@ -94,13 +97,13 @@
 			{#if data.target}<a class="more" href={threadHref(t)}>From the start</a>{/if}
 			<section class="posts" aria-label="Posts">
 				{#if anchor && !data.cursor && !data.target}
-					<div class="item anchor">
+					<div class="item anchor" class:focus={picked === 0} role="presentation" onmouseenter={() => (focused = 0)} onclick={() => (focused = 0)}>
 						<p class="origin">Started from a message in {#if data.channel}<a href="{channelHref(data.channel, true)}#{anchor.rkey}">{data.channel.name}/chat</a>{:else}the channel{/if}</p>
 						<Message message={anchor} href={data.channel ? `${channelHref(data.channel, true)}#${anchor.rkey}` : '#'} />
 					</div>
 				{/if}
-				{#each data.messages as m (m.rkey)}
-					<div class="item">
+				{#each data.messages as m, i (m.rkey)}
+					<div class="item" class:focus={picked === i + offset} role="presentation" onmouseenter={() => (focused = i + offset)} onclick={() => (focused = i + offset)}>
 						{#if isMessage(m)}
 							<Message message={m} href={threadHref(t, m.rkey)} target={m.rkey === data.target}
 								onreply={canPost ? () => { parent = { uri: m.uri, name: displayName(m.author) }; startReply(); } : undefined} />
@@ -133,10 +136,10 @@
 			<a class="when" href={threadHref(t)} title={fullDate(t.createdAt)}>{ago(t.createdAt)}</a>
 			<div class="track" style:height="{trackH}px">
 				{#each segments as seg, i (seg.id)}
-					<a class="seg" class:on={lit.includes(i)} href="#{seg.id}" style:top="{seg.top}px" style:height="{seg.h}px" aria-label="Post {i + 1}"></a>
+					<a class="seg" class:on={lit.includes(i)} class:focus={i === picked} onclick={() => (focused = i)} href="#{seg.id}" style:top="{seg.top}px" style:height="{seg.h}px" aria-label="Post {i + 1}"></a>
 				{/each}
-				{#if segments[litFirst] && segments[litLast]}
-					<span class="pos" style:top="{(segments[litFirst].top + segments[litLast].top + segments[litLast].h) / 2 - 9}px">{litFirst === litLast ? litFirst + 1 : `${litFirst + 1}–${litLast + 1}`} / {total}</span>
+				{#if segments[picked]}
+					<span class="pos" style:top="{segments[picked].top + segments[picked].h / 2 - 9}px">{picked + 1} / {total}</span>
 				{/if}
 			</div>
 			<span class="when" title={fullDate(t.lastActivityAt)}>{ago(t.lastActivityAt)}</span>
@@ -145,12 +148,11 @@
 </div>
 
 <style>
-	.wide { max-width: 1200px; }
+	.wide { max-width: 1200px; padding-top: 4px; }
 	.grid { display: grid; grid-template-columns: minmax(0, 1fr) 128px; gap: 48px; }
 	.flags { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 12px; }
 	.pill { font-size: 11px; font-weight: 500; letter-spacing: .03em; padding: 2px 7px; border-radius: 999px; background: var(--surface-2);
 		color: var(--muted); display: inline-flex; gap: 4px; align-items: center; }
-	.posts { border-top: 1px solid var(--border); }
 	.item { border-bottom: 1px solid var(--border); padding: 6px 0; }
 	.origin { margin: 6px 0 0 54px; font-size: 12.5px; color: var(--muted); }
 	.origin a { color: var(--accent); }
@@ -162,7 +164,7 @@
 	.closed a { color: var(--accent); }
 	/* The rail, far right: a grey map of the thread, one segment per post.
 	   Dates, the position and button labels appear on hover. */
-	.rail { position: sticky; top: 76px; align-self: start; padding-top: 0; font-size: 13px; color: var(--muted); }
+	.rail { position: sticky; top: 68px; align-self: start; padding-top: 12px; font-size: 13px; color: var(--muted); }
 	.when { display: block; opacity: 0; transition: opacity .15s; }
 	.rail:hover .when, .rail:focus-within .when { opacity: 1; }
 	a.when:hover { color: var(--text); }
@@ -170,6 +172,10 @@
 	.seg { position: absolute; left: 0; width: 6px; border-radius: 3px; background: color-mix(in srgb, var(--muted) 28%, transparent); transition: background-color .15s; }
 	.seg:hover { background: color-mix(in srgb, var(--muted) 60%, transparent); }
 	.seg.on { background: var(--muted); }
+	.seg.focus { left: -1px; width: 8px; background: var(--text-2); }
+	.item { position: relative; isolation: isolate; }
+	.item::before { content: ""; position: absolute; inset: 0 -10px; z-index: -1; border-radius: 8px; background: transparent; transition: background-color .15s; }
+	.item.focus::before { background: color-mix(in srgb, var(--muted) 7%, transparent); }
 	.pos { position: absolute; left: 16px; color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; opacity: 0; transition: opacity .15s; pointer-events: none; }
 	.rail:hover .pos, .rail:focus-within .pos { opacity: 1; }
 	.rail-actions { display: grid; justify-items: start; gap: 6px; margin-bottom: 14px; }
