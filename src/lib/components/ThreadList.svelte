@@ -61,10 +61,11 @@
 	   markers sit centred under its icon. The whole row is the thread's link. */
 	.list { list-style: none; margin: 0; padding: 0; }
 	li { position: relative; display: grid; grid-template-columns: 28px minmax(0, 1fr) 110px 170px 52px; gap: 14px; align-items: center;
-		padding: 9px 10px 9px max(0px, calc(var(--head-x) - 42px)); border-radius: 8px; transition: background-color .15s; }
-	/* Channel pages: times sit in from the edge, close to the avatars, left-aligned. */
-	.no-chan li { grid-template-columns: 28px minmax(0, 1fr) 110px 36px; padding-right: 24px; }
-	.no-chan li:not(.chat-row) .age { margin-left: -4px; text-align: left; }
+		padding: 9px 15px 9px max(0px, calc(var(--head-x) - 42px)); border-radius: 8px; transition: background-color .15s; }
+	/* Both views end the times at the same right edge, a few pixels inside the
+	   end of the top bar's button. Channel pages have no channel column, so the
+	   time column is narrow there to keep it close to the avatars. */
+	.no-chan li { grid-template-columns: 28px minmax(0, 1fr) 110px 28px; }
 	li:hover { background: var(--surface-2); }
 	.t::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
 	.chan, .age, .faces { position: relative; z-index: 1; }
@@ -80,7 +81,7 @@
 	.chan { color: var(--muted); font-size: 13px; display: inline-flex; gap: 3px; align-items: center; white-space: nowrap; min-width: 0; }
 	.cn { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 	.chan:hover, .age:hover { color: var(--text); }
-	.age { color: var(--muted); font-size: 13px; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+	.age { justify-self: end; color: var(--muted); font-size: 13px; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 	/* The channel's chat: a plain row above the threads, set apart by its wording. */
 	/* The channel's chat: one centred group (icon, text, faces, time) instead of
 	   a row stretched across the columns. Smaller, italic and muted, so it reads
