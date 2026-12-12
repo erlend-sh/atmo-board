@@ -1,5 +1,7 @@
 # URL design
 
+> **Outdated.** This describes the earlier HappyView prototype. atmo-board now reads a Colibri community (see the README); Colibri's channels and threads are separate spaces, and URLs use Colibri record keys rather than hashed keys and post numbers.
+
 atmo-board follows Discourse's URL design, with one change: the identity of a page is a short key derived from the record's atproto address, and the slug after it is only decoration.
 
 This combines items 2 and 6 of `atmo-board-requirements.md` in the project notes, and its Discourse URL scheme prep, which is kept as a reference at the end.

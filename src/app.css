@@ -1,0 +1,4 @@
+@import 'tailwindcss';
+@import '@atmo-dev/kit/theme.css';
+
+@source '../node_modules/@atmo-dev/kit/dist';

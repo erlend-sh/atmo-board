@@ -1,5 +1,7 @@
 # Threads all the way down
 
+> **Outdated.** This describes the earlier HappyView prototype. atmo-board now reads a Colibri community (see the README); Colibri's channels and threads are separate spaces, and URLs use Colibri record keys rather than hashed keys and post numbers.
+
 atmo-board has one discussion model. A channel, a named thread and a channel's untitled chat are all made from the same two records, a **thread** and a **post**. "Chatty" and "forum-like" describe how a thread is presented and paced, not what kind of resource it is.
 
 This combines items 9, 12 and 18 of `atmo-board-requirements.md` in the project notes.
