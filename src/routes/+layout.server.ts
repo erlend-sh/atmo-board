@@ -1,9 +1,14 @@
-import { readerConfigured } from '#lib/server/reader.ts';
-import { getCommunity, getSections } from '#lib/server/forum.ts';
+import { forumFor } from '#lib/server/forum.ts';
+import { signInEnabled } from '#lib/server/auth.ts';
 import type { LayoutServerLoad } from './$types';
 
-export const load: LayoutServerLoad = async () => {
-	if (!readerConfigured()) return { configured: false as const };
-	const [community, sections] = await Promise.all([getCommunity(), getSections()]);
-	return { configured: true as const, community, sections };
+export const load: LayoutServerLoad = async ({ locals }) => {
+	const forum = forumFor(locals);
+	if (!forum) return { configured: false as const, viewer: null, signInEnabled };
+	const [community, sections, viewer] = await Promise.all([
+		forum.getCommunity(),
+		forum.getSections(),
+		locals.did ? forum.getProfile(locals.did).catch(() => null) : null
+	]);
+	return { configured: true as const, community, sections, viewer, signInEnabled };
 };

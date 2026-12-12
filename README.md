@@ -14,6 +14,14 @@ Colibri's AppView has no anonymous read path, so the server reads as a **reader 
 
 **What's public is what the reader can see.** Give the reader a role (for example `public-reader`) and make exactly the channels you want public visible to it. As a second guard, anything Colibri marks private is never shown, even if the reader can see it. Use a dedicated account, never an admin's.
 
+## How signing in and posting work
+
+Members sign in with their atproto account (OAuth), asking for the same Colibri permission sets colibri.social's own client uses for accounts, communities and messaging. Signed in, every read is the member's own view, so they also see the member-only channels their roles allow, and they can post in a channel's chat, reply in a thread (optionally to one message) and start a thread.
+
+A message is a `social.colibri.beta.message` record written into the channel's or thread's space: on the member's PDS with `com.atproto.space.createRecord`, or through Colibri's `polyfill.applyWrites` while their PDS doesn't host spaces yet (Colibri's `polyfill.getStatus` says which). A new thread is `thread.create` on the AppView, then its first message.
+
+Sign-in needs `PUBLIC_URL`, `SESSION_SECRET` and `OAUTH_PRIVATE_KEY` in production. Without them the forum runs read-only. Sessions are kept as files under `DATA_DIR`, which should be a persistent volume.
+
 Open pages refresh every 2 seconds while visible. See [docs/slow-realtime.md](docs/slow-realtime.md).
 
 ## URLs
@@ -26,6 +34,7 @@ Open pages refresh every 2 seconds while visible. See [docs/slow-realtime.md](do
 | `/t/{thread}/{slug}` | A thread from the start |
 | `/t/{thread}/{slug}/{message}` | A thread opened at one message |
 | `/u/{handle}` | A profile |
+| `/login` | Sign in with an atproto handle |
 
 Keys are Colibri record keys. The slug is decoration: a wrong one redirects to the right one.
 
@@ -54,6 +63,6 @@ SvelteKit 3 (Svelte 5, adapter-node), Tailwind 4 and [atmo-kit](https://github.c
 ## Status
 
 - **Milestone 1, read-only forum:** done, pending a real reader account to test against Colibri.
-- Milestone 2: atproto OAuth sign-in, posting, new threads and reactions.
+- **Milestone 2, sign in and post:** sign-in, the member's own view, chat messages, replies and new threads. Reactions are next. Untested against a real PDS until it runs somewhere that can reach one.
 - Milestone 3: Colibri's event socket for members, polish.
 - Milestone 4: deploy to Railway at the community's domain.

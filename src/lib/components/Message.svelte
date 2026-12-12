@@ -8,8 +8,9 @@
 		message,
 		href,
 		compact = false,
-		target = false
-	}: { message: MessageView; href: string; compact?: boolean; target?: boolean } = $props();
+		target = false,
+		onreply
+	}: { message: MessageView; href: string; compact?: boolean; target?: boolean; onreply?: () => void } = $props();
 
 	const author = $derived(message.author);
 	const name = $derived(author.displayName || author.handle);
@@ -20,7 +21,7 @@
 
 <article
 	id={message.rkey}
-	class="grid grid-cols-[2.5rem_1fr] gap-x-3 rounded-lg px-2 {compact ? 'py-0.5' : 'pt-3 pb-1'} {target ? 'bg-accent-50 dark:bg-accent-950' : ''}"
+	class="group relative grid grid-cols-[2.5rem_1fr] gap-x-3 rounded-lg px-2 {compact ? 'py-0.5' : 'pt-3 pb-1'} {target ? 'bg-accent-50 dark:bg-accent-950' : ''}"
 >
 	<div>
 		{#if !compact}<Avatar {name} src={author.avatar} size={40} />{/if}
@@ -60,4 +61,10 @@
 			</div>
 		{/if}
 	</div>
+	{#if onreply}
+		<button
+			class="absolute top-1 right-2 hidden rounded-md border border-base-200 bg-white px-2 text-sm text-base-600 group-hover:block focus:block dark:border-base-700 dark:bg-base-900"
+			onclick={onreply}>Reply</button
+		>
+	{/if}
 </article>
