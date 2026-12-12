@@ -1,68 +1,59 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
+	import { MAX_TEXT } from '#lib/limits.ts';
 
-	let {
-		action,
-		placeholder = 'Write a reply…',
-		label = 'Post',
-		title = false,
-		parent = $bindable<{ uri: string; name: string } | null>(null),
-		error = null
-	}: {
-		action: string;
-		placeholder?: string;
-		label?: string;
-		title?: boolean;
-		parent?: { uri: string; name: string } | null;
-		error?: string | null;
+	let { action, placeholder = 'Write a reply…', submit = 'Reply', title = false, parent = $bindable<{ uri: string; name: string } | null>(null),
+		error = null, textarea = $bindable(), onactive, onposted }: {
+		action: string; placeholder?: string; submit?: string; title?: boolean;
+		parent?: { uri: string; name: string } | null; error?: string | null;
+		textarea?: HTMLTextAreaElement; onactive?: () => void; onposted?: () => void;
 	} = $props();
 
+	let text = $state('');
 	let busy = $state(false);
 	let form: HTMLFormElement;
+	// On a phone there's no hardware Enter, so Enter adds a line there.
+	const coarse = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches;
+	function keydown(e: KeyboardEvent) {
+		if (e.key === 'Enter' && (e.metaKey || e.ctrlKey || (!title && !coarse && !e.shiftKey))) {
+			e.preventDefault();
+			if (text.trim()) form.requestSubmit();
+		}
+	}
 </script>
 
-<form
-	bind:this={form}
-	method="POST"
-	{action}
-	class="mt-4 rounded-xl border border-base-200 bg-white p-3 dark:border-base-800 dark:bg-base-900"
-	use:enhance={() => {
-		busy = true;
-		return async ({ result, update }) => {
-			busy = false;
-			await update({ reset: result.type === 'success' || result.type === 'redirect' });
-			if (result.type === 'success') parent = null;
-		};
-	}}
->
+<form bind:this={form} method="POST" {action} class="composer" use:enhance={() => {
+	busy = true;
+	return async ({ result, update }) => {
+		busy = false;
+		await update({ reset: result.type === 'success' || result.type === 'redirect' });
+		if (result.type === 'success') { text = ''; parent = null; onposted?.(); }
+	};
+}}>
 	{#if parent}
-		<p class="mb-2 flex items-center gap-2 text-sm text-base-500">
-			Replying to {parent.name}
-			<button type="button" class="text-accent-600 hover:underline" onclick={() => (parent = null)}>cancel</button>
-		</p>
+		<p class="replying">↩ Replying to {parent.name} <button type="button" aria-label="Cancel reply" onclick={() => (parent = null)}>✕</button></p>
 		<input type="hidden" name="parent" value={parent.uri} />
 	{/if}
-	{#if title}
-		<input name="title" required maxlength="128" placeholder="Title" class="mb-2 w-full rounded-lg border border-base-200 bg-transparent px-3 py-2 font-semibold dark:border-base-700" />
-	{/if}
-	<textarea
-		name="text"
-		required
-		maxlength="2048"
-		rows="3"
-		{placeholder}
-		class="w-full resize-y rounded-lg border border-base-200 bg-transparent px-3 py-2 dark:border-base-700"
-		onkeydown={(e) => {
-			if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
-				e.preventDefault();
-				form.requestSubmit();
-			}
-		}}
-	></textarea>
-	<div class="mt-2 flex items-center gap-3">
-		{#if error}<p class="text-sm text-red-600">{error}</p>{/if}
-		<button disabled={busy} class="ml-auto rounded-lg bg-accent-600 px-4 py-1.5 font-semibold text-white hover:bg-accent-700 disabled:opacity-50">
-			{busy ? 'Posting…' : label}
-		</button>
+	{#if title}<input name="title" required maxlength="128" placeholder="Thread title" autocomplete="off" />{/if}
+	<textarea name="text" bind:this={textarea} bind:value={text} {placeholder} rows={title ? 5 : 2} required maxlength={MAX_TEXT}
+		onkeydown={keydown} oninput={() => onactive?.()}></textarea>
+	<div class="row">
+		<span class="grow">{title || coarse ? '' : 'Enter sends, Shift+Enter for a new line.'}</span>
+		<button class="btn primary small" type="submit" disabled={busy || !text.trim()}>{busy ? 'Posting…' : submit}</button>
 	</div>
+	{#if error}<p class="error">{error}</p>{/if}
 </form>
+
+<style>
+	.composer { display: grid; gap: 6px; padding: 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+	.composer:focus-within { border-color: var(--accent); }
+	input, textarea { width: 100%; border: 0; background: none; color: var(--text); font: inherit; padding: 6px 8px; }
+	input { font-weight: 600; font-size: 16px; border-bottom: 1px solid var(--border); }
+	textarea { resize: none; min-height: 48px; field-sizing: content; max-height: 40vh; }
+	input:focus, textarea:focus { outline: none; }
+	.replying { margin: 0; padding: 0 8px; font-size: 13px; color: var(--muted); display: flex; gap: 8px; align-items: center; }
+	.replying button { background: none; border: 0; color: var(--muted); cursor: pointer; }
+	.row { display: flex; gap: 8px; align-items: center; }
+	.grow { flex: 1; min-width: 0; font-size: 12.5px; color: var(--muted); }
+	.error { color: var(--danger); margin: 0; font-size: 14px; }
+</style>

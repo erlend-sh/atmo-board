@@ -14,7 +14,7 @@ What a reader pays is one small request to our own server every 2 seconds while 
 
 ## Signed-in members: Colibri's event socket
 
-Members who sign in (milestone 2) already hold an OAuth session with the `rpc:social.colibri.beta.sync.subscribeEvents` scope, which is what colibri.social's own client uses for realtime. Their tab can open that WebSocket and refresh the page when an event for the current channel or thread arrives, with the 2-second poll as the fallback. This is also what makes member-only channels live, since those never go through the shared reader cache.
+**Not built yet.** Members who sign in already hold an OAuth session with the `rpc:social.colibri.beta.sync.subscribeEvents` scope, which is what colibri.social's own client uses for realtime. Their tab could open that WebSocket and refresh the page when an event for the current channel or thread arrives, with the 2-second poll as the fallback. Until then, members get the same 2-second poll, answered from a short per-member cache (`src/lib/server/member.ts`) because their reads don't go through the shared reader cache.
 
 ## What we don't do
 
@@ -26,4 +26,5 @@ Members who sign in (milestone 2) already hold an OAuth session with the `rpc:so
 | Part | File |
 |---|---|
 | Shared read cache | `src/lib/server/reader.ts` (`read`, `READ_CACHE_MS`) |
+| Members' cache | `src/lib/server/member.ts` (`read`, 1.5 seconds) |
 | The poller | `src/lib/components/Poller.svelte`, mounted in `src/routes/+layout.svelte` |
