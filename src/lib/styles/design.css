@@ -56,7 +56,7 @@ h1, h2, h3 { line-height: 1.25; margin: 0; }
 .btn.ghost:hover { color: var(--text); background: var(--hover); }
 .btn:disabled { opacity: .5; cursor: default; }
 /* A page below the top bar. Boards (thread lists) go full width instead. */
-.page { width: 100%; max-width: 880px; margin: 0 auto; padding: 26px 24px 40px; }
+.page { width: 100%; max-width: 880px; margin: 0 auto; padding: 26px 40px 40px; }
 .page-head { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 18px; }
 .page-head .grow { flex: 1; min-width: 0; }
 .page-head h1 { font-size: 20px; overflow-wrap: anywhere; }
