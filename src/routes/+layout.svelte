@@ -66,6 +66,9 @@
 				{#if data.group}
 					<a class="nav-item" class:on={path.startsWith('/articles')} href="/articles"><span class="ico"><Icon name="article" /></span><span class="lbl">Articles</span></a>
 				{/if}
+				{#if data.wiki}
+					<a class="nav-item" class:on={path.startsWith('/docs')} href="/docs"><span class="ico"><Icon name="book" /></span><span class="lbl">Docs</span></a>
+				{/if}
 				{#each data.sections as s (s.key)}
 					{#if s.name}<h2 class="sec">{s.name}</h2>{:else}<div class="gap"></div>{/if}
 					{#each s.channels as c (c.space)}

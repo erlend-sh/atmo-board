@@ -1,5 +1,6 @@
 import { forumFor, readerForum } from '#lib/server/forum.ts';
 import { groupConfigured } from '#lib/server/group.ts';
+import { wikiConfigured } from '#lib/server/wiki.ts';
 import { signInEnabled } from '#lib/server/auth.ts';
 import type { LayoutServerLoad } from './$types';
 import type { ProfileView } from '#lib/colibri/types.ts';
@@ -12,7 +13,7 @@ export const load: LayoutServerLoad = async ({ locals }) => {
 		forum.getSections(),
 		locals.did ? viewerProfile(locals.did, forum) : null
 	]);
-	return { configured: true as const, community, sections, viewer, signInEnabled, group: groupConfigured() };
+	return { configured: true as const, community, sections, viewer, signInEnabled, group: groupConfigured(), wiki: wikiConfigured() };
 };
 
 /** The signed-in member's profile. If it can't be read, they are still signed in:
