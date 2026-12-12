@@ -6,7 +6,7 @@
 	import Avatar from './Avatar.svelte';
 	import Icon from './Icon.svelte';
 
-	/** A channel's own chat, shown as a speech bubble above its threads. Chat never shows a count. */
+	/** A channel's own chat, shown as the first row above its threads. Chat never shows an unread count. */
 	type ChatRow = { href: string; participants: ProfileView[]; active: number; lastActivityAt?: string };
 	let { threads, people = {}, faces, channels, chat, unread = false, empty = 'No threads yet.' }: {
 		threads: ThreadView[];
@@ -29,10 +29,9 @@
 		{#if chat}
 			<li class="chat-row">
 				<span class="marks"></span>
-				<a class="t" href={chat.href}><span class="tt">chat</span>{#if chat.active}<span class="active">{chat.active} {chat.active === 1 ? 'person' : 'people'} recently active</span>{/if}</a>
+				<a class="t" href={chat.href}><span class="tt">{#if chat.active}{chat.active} {chat.active === 1 ? 'person' : 'people'} recently active in chat{:else}No one recently active in chat{/if}</span></a>
 				<span class="faces">{#each chat.participants as p (p.did)}<span title={displayName(p)}><Avatar author={p} size={22} /></span>{/each}</span>
 				{#if chat.lastActivityAt}<a class="age" href={chat.href} title={fullDate(chat.lastActivityAt)}>{age(chat.lastActivityAt)}</a>{:else}<span></span>{/if}
-				<svg class="tail" viewBox="0 0 22 14" aria-hidden="true"><path class="fill" d="M19 -1.5V0C19 6 15 11.5 2 13C9 9.5 11 5 11 0V-1.5Z" /><path class="edge" d="M19 0C19 6 15 11.5 2 13C9 9.5 11 5 11 0" /></svg>
 			</li>
 		{/if}
 		{#each threads as t (t.space)}
@@ -80,27 +79,20 @@
 	.cn { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 	.chan:hover, .age:hover { color: var(--text); }
 	.age { color: var(--muted); font-size: 13px; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
-	/* The channel's chat: a wide speech bubble, tail at the bottom right, inset
-	   16px with the marker column shrunk to match. */
-	.list li.chat-row { --bub: var(--bg); margin: 2px 0 14px 16px; grid-template-columns: 11px minmax(0, 1fr) 110px 52px;
-		border: 1px solid var(--border); border-radius: 14px; background: var(--bub); }
-	.list li.chat-row:hover { --bub: var(--surface-2); }
+	/* The channel's chat: a plain row above the threads, set apart by its wording. */
+	.list li.chat-row { grid-template-columns: 28px minmax(0, 1fr) 110px 52px; }
 	.chat-row .t { font-weight: 400; color: var(--text-2); }
-	.tail { position: absolute; right: 22px; bottom: -8.5px; width: 14.7px; height: 9.3px; overflow: visible; pointer-events: none; }
-	.tail .fill { fill: var(--bub); transition: fill .15s; }
-	.tail .edge { fill: none; stroke: var(--border); stroke-width: 1; vector-effect: non-scaling-stroke; }
-	.active { font-size: 13px; font-weight: 400; color: var(--muted); white-space: nowrap; }
 	@media (max-width: 1100px) {
 		li { grid-template-columns: 28px minmax(0, 1fr) 140px 52px; }
 		.no-chan li { grid-template-columns: 28px minmax(0, 1fr) 52px; }
-		.list li.chat-row { grid-template-columns: 11px minmax(0, 1fr) 52px; }
+		.list li.chat-row { grid-template-columns: 28px minmax(0, 1fr) 52px; }
 		.faces { display: none; }
 	}
 	@media (max-width: 820px) {
 		.list { margin-left: -10px; }
 		li, .no-chan li { grid-template-columns: 34px minmax(0, 1fr) auto auto; gap: 8px; padding-left: 10px; }
 		.no-chan li { grid-template-columns: 34px minmax(0, 1fr) auto; }
-		.list li.chat-row { margin-left: 0; grid-template-columns: 33px minmax(0, 1fr) auto; }
+		.list li.chat-row { grid-template-columns: 34px minmax(0, 1fr) auto; }
 		.marks { transform: none; }
 		.chan { max-width: 34vw; }
 		.tt { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.3; }
