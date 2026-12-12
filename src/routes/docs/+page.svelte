@@ -20,7 +20,7 @@
 		<ul class="pages">
 			{#each data.wiki.pages as p (p.slug)}
 				<li>
-					<a class="row" href={p.url} target="_blank" rel="noopener">
+					<a class="row" href="/docs/{encodeURIComponent(p.slug)}">
 						<span class="ico"><Icon name="article" /></span>
 						<span class="text">
 							<b>{p.title}</b>

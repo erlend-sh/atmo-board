@@ -6,6 +6,7 @@
 import { LICHEN_WIKI } from '$app/env/private';
 import { resolvePds } from './reader.ts';
 import { cached, json, query } from './xrpc.ts';
+import { renderMarkdown } from './markdown.ts';
 
 const SITE = 'https://lichen.wiki';
 
@@ -46,6 +47,8 @@ export interface WikiPage {
 	author: string;
 	/** The first words of its latest text, as plain text. */
 	excerpt?: string;
+	/** Its latest text, as markdown. */
+	content?: string;
 	updatedAt?: string;
 }
 
@@ -116,6 +119,7 @@ export function getWiki(): Promise<Wiki> {
 					url: `${base}/${encodeURIComponent(n.slug)}`,
 					author: did,
 					excerpt: excerpt(snap?.content),
+					content: snap?.content,
 					updatedAt: snap?.createdAt ?? n.createdAt
 				});
 			}
@@ -125,4 +129,15 @@ export function getWiki(): Promise<Wiki> {
 		);
 		return { name: wiki.value.name, description: wiki.value.description, url: base, pages: list };
 	});
+}
+
+/** One page, with its text as safe HTML. A heading that only repeats the title is dropped. */
+export async function getWikiPage(slug: string) {
+	const wiki = await getWiki();
+	const page = wiki.pages.find((p) => p.slug === slug);
+	if (!page) return undefined;
+	const md = (page.content ?? '').replace(/^\s*#\s+(.+)\n?/, (line, h: string) => (h.trim() === page.title.trim() ? '' : line));
+	const html = renderMarkdown(md, (s) => `/docs/${encodeURIComponent(s)}`);
+	const { content: _, ...rest } = page;
+	return { wiki: { name: wiki.name, url: wiki.url }, page: rest, html };
 }
