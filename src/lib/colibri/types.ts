@@ -64,7 +64,7 @@ export interface ThreadView {
 	private?: boolean;
 	closedAt?: string;
 	locked?: boolean;
-	viewer?: { hasUnread?: boolean };
+	viewer?: { hasUnread?: boolean; following?: boolean; muted?: boolean };
 }
 
 export interface ReactionView {

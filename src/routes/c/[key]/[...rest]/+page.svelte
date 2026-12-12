@@ -6,6 +6,7 @@
 	import { age, fullDate } from '#lib/time.ts';
 	import { tick } from 'svelte';
 	import ThreadList from '#lib/components/ThreadList.svelte';
+	import NotifyBell, { CHANNEL_LEVELS } from '#lib/components/NotifyBell.svelte';
 	import TopBar from '#lib/components/TopBar.svelte';
 	import { channelHref } from '#lib/colibri/space.ts';
 	import { isMessage } from '#lib/colibri/types.ts';
@@ -50,7 +51,11 @@
 <svelte:head><title>#{ch.name}{data.chat ? '/chat' : ''}</title></svelte:head>
 
 {#if data.chat}
-	<TopBar icon="chat" title="{ch.name}/chat" href={channelHref(ch)} />
+	<TopBar icon="chat" title="{ch.name}/chat" href={channelHref(ch)}>
+		{#snippet actions()}
+			{#if data.viewer}<NotifyBell levels={CHANNEL_LEVELS} level={data.muted ? 'muted' : 'normal'} />{/if}
+		{/snippet}
+	</TopBar>
 	<div class="page wide chat-page">
 		<div class="grid">
 			<div class="content">
@@ -85,6 +90,7 @@
 {:else}
 	<TopBar icon={ch.private ? 'lock' : 'hash'} title={ch.name} description={ch.description}>
 		{#snippet actions()}
+			{#if data.viewer}<NotifyBell levels={CHANNEL_LEVELS} level={data.muted ? 'muted' : 'normal'} />{/if}
 			{#if canPost}
 				<button class="btn primary small" onclick={() => (composing = !composing)}>{composing ? 'Cancel' : 'New thread'}</button>
 			{:else if !data.viewer && data.signInEnabled}

@@ -6,6 +6,7 @@
 	import Rail from '#lib/components/Rail.svelte';
 	import TopBar from '#lib/components/TopBar.svelte';
 	import Icon from '#lib/components/Icon.svelte';
+	import NotifyBell, { THREAD_LEVELS } from '#lib/components/NotifyBell.svelte';
 	import { channelHref, threadHref } from '#lib/colibri/space.ts';
 	import { isMessage } from '#lib/colibri/types.ts';
 	import { displayName } from '#lib/names.ts';
@@ -52,6 +53,7 @@
 
 <TopBar title={t.name} under={data.channel ? { icon: data.channel.private ? 'lock' : 'hash', label: data.channel.name, href: channelHref(data.channel) } : undefined}>
 	{#snippet actions()}
+		{#if data.viewer}<NotifyBell levels={THREAD_LEVELS} level={t.viewer?.muted ? 'muted' : t.viewer?.following ? 'following' : 'normal'} />{/if}
 		{#if canPost && !data.cursor}<button class="btn square" onclick={startReply} aria-label="Reply" title="Reply"><Icon name="replyArrow" /></button>{/if}
 	{/snippet}
 </TopBar>
