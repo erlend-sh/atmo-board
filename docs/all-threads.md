@@ -1,48 +1,35 @@
-# Threads all the way down
+# Chat and threads in one model
 
-> **Outdated.** This describes the earlier HappyView prototype. atmo-board now reads a Colibri community (see the README); Colibri's channels and threads are separate spaces, and URLs use Colibri record keys rather than hashed keys and post numbers.
+atmo-board shows a channel's chat and its threads as one discussion, not two systems side by side. Discourse Chat, which runs chat beside the forum with its own model, is the anti-pattern. Colibri already works this way, so atmo-board follows Colibri's model as it is.
 
-atmo-board has one discussion model. A channel, a named thread and a channel's untitled chat are all made from the same two records, a **thread** and a **post**. "Chatty" and "forum-like" describe how a thread is presented and paced, not what kind of resource it is.
+## Colibri's model
 
-This combines items 9, 12 and 18 of `atmo-board-requirements.md` in the project notes.
+- **A channel is a space.** A `social.colibri.beta.channel.text` space holds the channel record (at key `self`) and the channel's own messages. Those messages are the channel's chat.
+- **A thread is a space too.** A `social.colibri.beta.channel.thread` space holds the thread record and the thread's messages. The record names the channel the thread belongs to and is written only by the community. A thread is one level deep: it belongs to a channel, never to another thread.
+- **One message record for both.** Chat messages and thread replies are the same `social.colibri.beta.message` record, written by their author into the channel's or thread's space. A reply points at another message with `parentUri`. Reactions are `social.colibri.beta.reaction` records, in the same place.
+- **A thread can start from a chat message.** `thread.create` takes an optional `anchor`, a message in the channel. The anchor is referenced, not copied, so it stays where it was written. atmo-board shows it at the top of the thread, marked as where the thread started.
+- **Who can read a thread** follows its channel, unless the thread record lists `visibleToRoles` or `visibleToMembers`.
 
-## One model for chat and forum (item 9)
+## How atmo-board presents it
 
-Discourse Chat is the anti-pattern here. It puts chat in a separate container with its own model, so a site ends up with two discussion systems side by side. In atmo-board the whole discussion is made of channels, threads and posts, which means:
+| Page | What it shows |
+|---|---|
+| `/c/{key}/{slug}` | The channel's threads, with its chat as the first row: a speech bubble with who spoke lately |
+| `/c/{key}/{slug}/chat` | The channel's own messages, oldest at the top, with a composer at the bottom |
+| `/t/{key}/{slug}` | A thread from its start: the anchor message, then every reply in order |
+| `/` | Latest threads across every channel the viewer can read |
 
-- **One post record** (`dev.atmoboard.post`) for a chat message and a forum reply alike.
-- **One set of endpoints**, such as `getThread`, `listThreads`, `listPosts` and `createPost`, whatever the thread is used for.
-- **One permission model**: See, Reply and Create per group, set on the channel and inherited by everything in it.
+Chat rows show no unread count. In a thread or a chat, Reply answers one message (`parentUri`), and the reply shows a quote of what it answers.
 
-This also settles finding 2 in the apps README (`garden.msg.post` doesn't suit chat) in favour of a single post model.
+## Moving things
 
-## A channel is a thread (item 18)
+Moderators move messages and threads with Colibri's own procedures. atmo-board doesn't offer either yet.
 
-There is one thread record, `dev.atmoboard.thread`, with an optional `parent`.
+- **`thread.moveMessages`** moves messages into another thread or channel. Messages live in their authors' repos and can't be rewritten, so the move is a `moved` label in the source space, and the destination serves each message under its own key. This also covers splitting chat messages out into a new thread.
+- **`thread.repoint`** moves a thread to another channel, and can point it at a different anchor message. Who may read the thread then follows the new channel.
 
-- **A top-level thread** has no `parent`. Only staff can create one.
-- **A channel** is a top-level thread that the group features in the sidebar. The group writes a `dev.atmoboard.channel` record for it (position, section, icon and description), and that record is the only difference. Promoting a thread to a channel means writing that record, and demoting it means deleting it.
-- **A named thread** is a thread whose `parent` is a channel. It has a title, and its opening post is the thread record's own content.
+## Not built yet
 
-The records are written by their authors and live in the forum's space. A thread inherits its parent's space, so a **private channel** is a channel whose whole subtree lives in its own space, readable only by the roles on its access list.
-
-**Depth.** The model allows threads inside threads at any depth. The UI shows two levels, channel and then thread, as Discord does.
-
-## Untitled chat (item 12)
-
-Each channel has an untitled chat, like Zulip's "general chat". People can post there without anyone opening a named thread first.
-
-The chat is the channel thread's own posts, and the channel's named threads are its children. So there is no separate untitled thread to create alongside each channel: the channel record is the chat. An earlier version of item 12 described it as "a default untitled thread per channel". That is the same feature for users, but it would have meant a second record per channel to create and keep in sync.
-
-In the UI, a channel's page starts with a `{channel}/chat` row above its named threads, at `/c/{key}/{slug}/chat`. Chat rows show no unread counts.
-
-## Moving
-
-A move changes a thread's parent through a forum-signed `dev.atmoboard.override` record, so the author's own record is never rewritten. Moves are checked in two ways:
-
-- **No cycles.** A thread can't be moved inside itself.
-- **No crossing spaces.** Records stay in the space they were written to, so a thread can't move between a public and a private channel yet.
-
-Moving and renaming threads needs TL3 or staff.
-
-**Still open:** splitting a chat message out of a channel's chat into a new named thread. The model supports it, because it would be another override that gives the post a new parent, but it isn't built.
+- Starting a thread from a chat message (the `anchor`). Today a new thread starts with a title and a first post.
+- Reactions, edits and deletes.
+- Moving messages and threads, for moderators.

@@ -1,43 +1,54 @@
-# atmo-board as an Atmospheric Group
+# Colibri Spaces, and Atmospheric Groups later
 
-These notes map atmo-board onto the opensocial.group proposal (`tangled.org/opensocial.group/proposal`, `proposal.md`, read 2026-10-23). The proposal is a draft. Its lexicons are drafts, and it has recent commits from Bluesky's dholms. It builds on atproto permissioned spaces (Bluesky proposal 0016), which aren't in the lexicon spec yet. The repo names no reference group-host implementation.
+atmo-board is a client for a **Colibri Space**. We want Atmospheric Groups (the opensocial.group proposal) in the long run. Colibri doesn't use them yet: it brings its own group scaffolding, Colibri Spaces, so that is what atmo-board builds on today. Linking a Colibri Space to an Atmospheric Group should be possible later, purely optional and additive, without changing anything below. That design is not settled, and this page only sketches it.
 
-## The proposal in brief
-- **A group is a DID with a set of permissioned spaces.** A *group host* acts like a PDS for group accounts. It holds the group's identity, signs the group's repo and space repos, hosts the spaces, enforces access, and is the OAuth authorization server for the group DID. Members' own records stay on their own PDSes.
-- **Every group has the same standard spaces.**
-  - `group.opensocial.meta` holds the profile, rules and labeler. It can be public.
-  - `group.opensocial.members` holds roles, memberships, permissions and the space index.
-  - Each user also has a `group.opensocial.invites` space of their own.
-  - Apps add *modality spaces*. The proposal's own example is `com.atmoboards.forum`.
-- **Roles are flat RBAC.** A role grants OAuth scopes on the group DID, and a member's effective scopes are the union of their roles' scopes. There are **no denies and no precedence**. Scopes are granted per space through `access` records (which can also mark a space public), and group-wide through `permissions`. Each role also has an `assignable` list, the roles its holders may hand out.
-- **Membership is two-sided.** The group writes `membership` (keyed by the member's DID) and the member writes `acceptance`. Joining, leaving and reporting use the member's own service auth. Join requests are private state on the host.
-- **Group-authored writes happen inside a group-DID OAuth session.** The host authenticates the user against their own PDS, checks their roles, and issues a session narrowed to those roles. Sessions come in two kinds: per user, or *shared application sessions*, where the app checks each member's permissions itself.
-- **Moderation:** each group is the moderation service for its own content. `createReport` opens a subject in a queue on the host (open, escalated or resolved), with `listSubjects`, `getSubjectHistory` and `resolveSubject`. Labels are records that the group writes **in the same space as their subject**, so only readers of the subject see them. Moderation history is private host state.
-- **Migration:** a group moves between hosts through ordinary account migration. Private host state doesn't move with it: join requests, the moderation queue and history, and sessions.
+Sources: Colibri's developer docs (*Architecture: Colibri Spaces*, *ATproto Spaces*, *Hosting*), read 2026-12-12 from `colibri-social/colibri.social`, and the `social.colibri.beta.*` lexicons in the same repository.
 
-## How atmo-board maps onto it
-| atmo-board concept | As an Atmospheric Group |
-|---|---|
-| The forum (one instance) | The group DID. The instance's `meta` profile is the forum's identity, and a `declaration` record in the group's public repo makes it discoverable. |
-| Forum settings and rules | `group.opensocial.profile` and `rule` in `meta` |
-| Staff (admin, moderator) | Roles `admin` and `moderator`, following the proposal's conventions |
-| Members joining | `requestJoin` and invites, then `membership` plus `acceptance`. This replaces atmoBB's `forum.membership`, `accessRequest` and `acceptMember`. |
-| Trust levels TL0 to TL4 | Roles `tl0` to `tl4` (see the tension below) |
-| Channels | Records inside a modality space, `<our-nsid>.forum`. Public channels sit in a public space. |
-| Private channels | One space each, with an `access` record granting the roles that may read and write. This replaces atmoBB's HappyView-space boards. |
-| Whispers | A staff space with access for `moderator` and `admin` only. Reports and discussion of them can be threads there too. |
-| See, Reply and Create | Scopes per role per space: read the space; write the post collection (Reply); write the thread collection (Create). Discourse's model needs no denies, so flat RBAC fits it exactly. |
-| Moderation (hide, lock, ban) | Hide and lock become labels or forum-authored records in the subject's space. A ban removes the membership. Reports go to the group's `createReport` queue. |
-| Moving posts and rename overrides | Records the group writes in the modality space, through a shared application session |
+## How a Colibri Space works
 
-## What this changes
-1. **Public content moves from public repos into public spaces.** atmoBB keeps public posts in authors' public repos and indexes them off Jetstream. Under the group model, all forum content belongs to the forum's modality spaces, with public channels in a space marked public. The appview reads spaces from the group host instead of the firehose. Requirement 7 ("posts live in the member's own repo") still holds, because space records are written to the member's own PDS, but the transport changes.
-2. **The instance becomes, or sits beside, a group host.** Being self-contained (requirement 16) argues for an atmo-board instance that bundles its own group host. But no group-host software exists yet, and HappyView's permissioned spaces are an experimental polyfill, not a group host. **Recommendation:** shape the API and records around the group model now. Implement it on HappyView spaces as a stand-in, behind one small "group host" module, and swap in a real group host when one ships.
-3. **Trust levels become roles. This revises my earlier decision.** Category access in Discourse is granted to trust-level groups. If the group host enforces access, trust levels have to be roles that the instance writes automatically, through a shared application session, whenever a level changes. These records live in the `members` space, which only members can read, so the privacy objection I raised before is much weaker. The *inputs* (reading time and visits) stay private in the appview, and only the resulting role is written. Manual grants and locks become role assignments made by staff.
-4. **Some state stops being auditable.** Reports, the moderation queue and history, and join requests become private host state. atmoBB publishes approvals and moderation actions as public records. The group model keeps most of that private, which is better for privacy and worse for transparency.
-5. **Lexicons:** we'd adopt `group.opensocial.*` for everything about the group, and define only our modality space and its records (channel, thread, post, override). That narrows requirement 8 ("derive lexicons from the API") to the modality layer.
+A Colibri Space (called a **community** in the lexicons, `social.colibri.beta.community.*`) is an atproto identity with its own DID. It owns a set of gated atproto spaces. Our first one is mu socials, `did:plc:zsqhucgfr3vai5hzfatrto4m`, managed by `did:web:api.colibri.social`.
 
-## Risks
-- **Two draft specs.** Both permissioned spaces and opensocial.group are still drafts, and atmo-board's core would depend on them. We should pin to a commit of the proposal and wrap it so churn stays contained.
-- **No group host to run yet**, so the stand-in on HappyView has to cover OAuth for the group DID, role checks and access enforcement.
-- **Migration loses moderation history.** Moving a group between hosts drops it, so we'd need our own export.
+| atproto space | Holds | Who can read |
+|---|---|---|
+| `community.profile` (`self`) | The community record: name, description, picture, banner, `managingApp` | Anyone |
+| `community.configuration` (`self`) | Settings, categories, bridges, labels | Members |
+| `community.members` (`self`) | Member and role records | Members |
+| `community.moderation` (`self`) | The moderation log | Holders of `moderation.viewLog` |
+| `channel.text` (one per channel) | The channel record, messages, reactions, labels | Per channel |
+| `channel.thread` (one per thread) | The thread record, follows, messages, reactions, labels | Per thread |
+| `channel.voice` (one per channel) | The channel record and its chat | Per channel |
+
+**Who writes what.** Colibri's AppView holds the Space's credentials and writes the Space's structure on its behalf: the community, its settings, categories, roles, members, channels, threads and the moderation log. Members write their own messages, reactions, labels and thread follows into their own repositories, inside the channel's or thread's space. A member whose PDS can't host spaces yet gets them hosted by the AppView (the spaces polyfill).
+
+**Membership.** Joining is an AppView procedure, `community.join`, not a record the member writes. The AppView writes a `member` record keyed by the member's DID, with their roles. New members get every role marked `default`.
+
+**Permissions.** Roles carry permissions and per-channel overrides. Categories, channels and threads can be limited with `visibleToRoles` and `visibleToMembers`, and the AppView decides who may read each channel's space.
+
+## What atmo-board does with it
+
+- **Reading.** No channel space is publicly readable, so the server reads as a **reader account**: an ordinary member (readerbot.mu.social for mu socials) whose roles decide what is public. As a second guard, anonymous pages never show anything Colibri marks `private`. Signed-in members read with their own session and see what their roles allow.
+- **Writing.** Members sign in with atproto OAuth and write `social.colibri.beta.message` records to their own PDS (or through the polyfill), exactly as colibri.social does. Threads are created with the AppView's `thread.create`.
+- **Nothing of ours is stored.** atmo-board has no records, lexicons or database of its own. Everything is in Colibri, so any Colibri client shows the same community.
+
+The README and `src/lib/server/` have the details.
+
+## A possible public read path
+
+Colibri's member-list policy (`com.atproto.memberspace.policy`) has a `publicRead` flag. Colibri's channels use the managed-space policy instead, where the AppView decides. If Colibri ever lets a channel be marked publicly readable, atmo-board could read it without a reader account. Until then, the reader account is the way.
+
+## Linking to an Atmospheric Group later
+
+An Atmospheric Group is also a DID with a set of permissioned spaces, run by a group host, with roles, two-sided membership (`membership` plus `acceptance`) and per-space access. That is close to a Colibri Space in shape, which is why a link should be possible without either side giving anything up.
+
+The link has to be **optional and additive**: a Colibri Space with no group works exactly as it does now, and nothing in atmo-board's read or write path depends on one. Some directions worth exploring, none decided:
+
+1. **The same DID as both.** A Space's DID could also publish the group's public records (profile, rules, declaration) next to its Colibri `community` record, so group-aware apps can discover it. Colibri would ignore records it doesn't know.
+2. **A pointer between two DIDs.** A group could name the Colibri Space as one of its modality spaces, or the Space could name its group. Each keeps its own members and roles, and apps follow the link.
+3. **Membership bridged one way.** A small service could watch a group's memberships and mirror them into the Colibri Space through `community.join` and role assignment, so joining the group also lets you into its Colibri channels.
+
+Questions to answer before choosing:
+
+- Which side is the source of truth for members and roles, if both exist?
+- Can Colibri's roles and per-channel overrides be expressed as group roles and space access, or only roughly? Group roles are flat with no denies; Colibri has overrides.
+- Would Colibri adopt the group lexicons itself? A link that Colibri understands is better than one only atmo-board reads.
+- Both specs are drafts (atproto permissioned spaces, opensocial.group and Colibri's `beta` lexicons), so any link should be easy to drop.

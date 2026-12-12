@@ -2,26 +2,34 @@
 	import '../app.css';
 	import favicon from '#lib/assets/favicon.svg';
 	import { page } from '$app/state';
-	import { afterNavigate } from '$app/navigation';
-	import { channelHref } from '#lib/colibri/space.ts';
-	import Poller from '#lib/components/Poller.svelte';
-	import { Avatar } from '@atmo-dev/kit';
-	import { logout } from '@svelte-atproto/oauth/client';
 	import { invalidateAll } from '$app/navigation';
+	import { logout } from '@svelte-atproto/oauth/client';
+	import { channelHref, spaceKey } from '#lib/colibri/space.ts';
+	import Avatar from '#lib/components/Avatar.svelte';
+	import Icon from '#lib/components/Icon.svelte';
+	import Poller from '#lib/components/Poller.svelte';
+	import { drawer } from '#lib/nav.svelte.ts';
+	import { displayName } from '#lib/names.ts';
 	import type { LayoutProps } from './$types';
 
 	let { children, data }: LayoutProps = $props();
-	let menuOpen = $state(false);
 	let signOutError = $state('');
 	async function signOut() {
 		try {
 			await logout();
 		} catch {
-			signOutError = 'Could not sign out. Try again.';
+			signOutError = "Couldn't sign out. Try again.";
 			await invalidateAll();
 		}
 	}
-	afterNavigate(() => (menuOpen = false));
+	$effect(() => { page.url.pathname; drawer.open = false; });
+	const path = $derived(page.url.pathname);
+	// The channel this page belongs to: its own page, or the channel a thread is in.
+	const currentKey = $derived(
+		path.startsWith('/c/') ? page.params.key
+		: (page.data as { channel?: { space: string } }).channel ? spaceKey((page.data as { channel: { space: string } }).channel.space)
+		: undefined
+	);
 	const title = $derived(data.configured ? data.community.name : 'atmo-board');
 </script>
 
@@ -31,56 +39,101 @@
 </svelte:head>
 
 {#if !data.configured}
-	<main class="mx-auto max-w-xl px-4 py-16">
-		<h1 class="text-2xl font-bold">This forum isn't connected yet</h1>
-		<p class="mt-4 text-base-600 dark:text-base-400">
+	<main class="setup">
+		<h1>This forum isn't connected yet</h1>
+		<p>
 			It reads its Colibri community through a reader account, and none is set. Give the server
 			<code>READER_IDENTIFIER</code> and <code>READER_APP_PASSWORD</code> for an account that has joined the
 			community and holds the role the public channels are visible to. The README has the steps.
 		</p>
 	</main>
 {:else}
-	<div class="min-h-screen bg-base-50 text-base-900 dark:bg-base-950 dark:text-base-100">
-		<header class="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-base-200 bg-base-50/90 px-4 backdrop-blur dark:border-base-800 dark:bg-base-950/90">
-			<button class="lg:hidden" aria-label="Channels" aria-expanded={menuOpen} onclick={() => (menuOpen = !menuOpen)}>☰</button>
-			<a href="/" class="flex items-center gap-2 font-bold">
-				{#if data.community.picture}<img src={data.community.picture} alt="" class="size-7 rounded-md" />{/if}
-				{data.community.name}
+	<div class="shell">
+		<aside class:open={drawer.open}>
+			<a class="side-head" href="/">
+				{#if data.community.picture}<img class="logo" src={data.community.picture} alt="" />
+				{:else}<span class="logo" aria-hidden="true">{data.community.name.slice(0, 1)}</span>{/if}
+				<span class="forum"><b>{data.community.name}</b><small>{page.url.host}</small></span>
 			</a>
-			<div class="ml-auto flex items-center gap-3">
-				{#if signOutError}<span class="text-sm text-red-600">{signOutError}</span>{/if}
-				{#if data.viewer}
-					<a href="/u/{data.viewer.handle}" class="flex items-center gap-2 text-sm" title="Signed in as @{data.viewer.handle}">
-						<Avatar name={data.viewer.displayName || data.viewer.handle} src={data.viewer.avatar} size={28} />
-						<span class="hidden sm:inline">{data.viewer.displayName || data.viewer.handle}</span>
-					</a>
-					<button class="text-sm text-base-500 hover:underline" onclick={signOut}>Sign out</button>
-				{:else if data.signInEnabled}
-					<a href="/login?returnTo={encodeURIComponent(page.url.pathname)}" class="rounded-lg bg-accent-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-accent-700">Sign in</a>
-				{/if}
-			</div>
-		</header>
-		<div class="mx-auto flex max-w-6xl">
-			<nav
-				class="{menuOpen ? 'block' : 'hidden'} fixed inset-x-0 top-14 bottom-0 z-10 overflow-y-auto bg-base-50 p-4 lg:sticky lg:block lg:h-[calc(100vh-3.5rem)] lg:w-60 lg:shrink-0 dark:bg-base-950"
-				aria-label="Channels"
-			>
-				<a href="/" class="block rounded-md px-2 py-1 {page.url.pathname === '/' ? 'bg-base-200 font-semibold dark:bg-base-800' : 'hover:bg-base-100 dark:hover:bg-base-900'}">Latest</a>
+			<nav aria-label="Channels">
+				<a class="nav-item" class:on={path === '/'} href="/"><span class="ico"><Icon name="home" /></span><span class="lbl">Index</span></a>
 				{#each data.sections as s (s.key)}
-					{#if s.name}<h2 class="mt-5 mb-1 px-2 text-xs font-semibold tracking-wide text-base-500 uppercase">{s.name}</h2>{:else}<div class="mt-3"></div>{/if}
+					{#if s.name}<h2 class="sec">{s.name}</h2>{:else}<div class="gap"></div>{/if}
 					{#each s.channels as c (c.space)}
-						{@const href = channelHref(c)}
-						{@const here = page.url.pathname.startsWith(href.split('/').slice(0, 3).join('/') + '/')}
-						<a {href} class="flex items-center gap-1 truncate rounded-md px-2 py-1 {here ? 'bg-base-200 font-semibold dark:bg-base-800' : 'hover:bg-base-100 dark:hover:bg-base-900'}">
-							<span class="text-base-400">#</span>{c.name}
+						<a class="nav-item" class:on={currentKey === spaceKey(c.space)} href={channelHref(c)}>
+							<span class="ico"><Icon name={c.private ? 'lock' : 'hash'} /></span><span class="lbl">{c.name}</span>
 						</a>
 					{/each}
 				{/each}
 			</nav>
-			<main class="min-w-0 flex-1 px-4 py-6">
-				{@render children()}
-			</main>
-			<Poller />
-		</div>
+			<div class="me">
+				{#if data.viewer}
+					<a class="me-link" href="/u/{data.viewer.handle}">
+						<Avatar author={data.viewer} size={32} />
+						<span class="who"><b>{displayName(data.viewer)}</b><span>@{data.viewer.handle}</span></span>
+					</a>
+					<button class="btn ghost small" onclick={signOut}>Sign out</button>
+				{:else if data.signInEnabled}
+					<a class="btn primary signin" href="/login?returnTo={encodeURIComponent(path)}">Sign in</a>
+				{:else}
+					<span class="who"><span>Reading as a guest</span></span>
+				{/if}
+			</div>
+			{#if signOutError}<p class="side-error">{signOutError}</p>{/if}
+		</aside>
+		{#if drawer.open}<button class="scrim" aria-label="Close channels" onclick={() => (drawer.open = false)}></button>{/if}
+		<main>{@render children()}</main>
+		<Poller />
 	</div>
 {/if}
+
+<style>
+	/* Discourse's single-community shell with Discord's #channel sidebar. The
+	   content is a card on the sidebar's grey: rounded and boxed at the top,
+	   flowing straight down at the bottom. */
+	.shell { display: grid; grid-template-columns: 268px minmax(0, 1fr); min-height: 100vh; padding-right: 8px; }
+	aside { display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; background: var(--sidebar); }
+	/* Its divider lines up with the top bar's: 8px shell padding + 1px card border + 56px bar. */
+	.side-head { flex: none; height: 65px; padding: 8px 14px 0; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; }
+	.logo { width: 32px; height: 32px; border-radius: 50%; flex: none; display: grid; place-items: center; object-fit: cover;
+		background: var(--accent); color: var(--on-accent); font-weight: 700; font-size: 15px; }
+	img.logo { border-radius: 8px; background: none; }
+	.forum { display: grid; min-width: 0; line-height: 1.2; }
+	.forum b { font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+	.forum small { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+	nav { flex: 1; overflow-y: auto; padding: 10px 8px 16px; }
+	.nav-item { display: flex; align-items: center; gap: 10px; padding: 6px 12px; border-radius: 12px; color: var(--text-2);
+		font-size: 14px; font-weight: 500; transition: background-color .15s; }
+	.nav-item:hover { background: var(--hover); color: var(--text); }
+	.nav-item.on { background: var(--accent-soft); color: var(--accent-text); }
+	.nav-item.on .ico { color: var(--accent-text); }
+	.ico { width: 18px; display: grid; place-items: center; color: var(--muted); font-size: 14px; }
+	.lbl { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+	.sec { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 18px 12px 4px; }
+	.gap { height: 10px; }
+	.me { margin: 8px; padding: 9px 10px; display: flex; align-items: center; gap: 10px; border: 1px solid var(--border); border-radius: 10px;
+		background: color-mix(in srgb, var(--sidebar) 45%, var(--bg)); }
+	.me-link { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; }
+	.who { flex: 1; min-width: 0; display: grid; line-height: 1.25; }
+	.who b { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+	.who span { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+	.signin { flex: 1; justify-content: center; }
+	.side-error { margin: 0 12px 8px; font-size: 13px; color: var(--danger); }
+	main { min-width: 0; margin-top: 8px; display: flex; flex-direction: column; background: var(--bg); border: 1px solid var(--border); border-bottom: 0;
+		border-radius: 12px 12px 0 0; --head-x: 42px; }
+	.scrim { display: none; }
+	.setup { max-width: 560px; margin: 0 auto; padding: 64px 16px; }
+	.setup h1 { font-size: 24px; }
+	.setup p { color: var(--muted); }
+	@media (max-width: 820px) {
+		.shell { grid-template-columns: minmax(0, 1fr); padding-right: 0; }
+		aside { position: fixed; inset: 0 auto 0 0; width: min(300px, 86vw); height: auto; z-index: 40; transform: translateX(-105%);
+			transition: transform .2s; padding-top: env(safe-area-inset-top, 0px); }
+		aside.open { transform: none; box-shadow: 0 0 50px rgb(0 0 0 / .35); }
+		.side-head { height: 57px; padding-top: 0; }
+		.me { margin-bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
+		.scrim { display: block; position: fixed; inset: 0; z-index: 39; border: 0; background: rgb(0 0 0 / .3); }
+		main { margin-top: 0; border: 0; border-radius: 0; --head-x: 16px; }
+	}
+	@media (prefers-reduced-motion: reduce) { aside, .nav-item { transition: none; } }
+</style>

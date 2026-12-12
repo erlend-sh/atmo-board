@@ -7,6 +7,8 @@ export interface ProfileView {
 	displayName: string;
 	description?: string;
 	avatar?: string;
+	banner?: string;
+	pronouns?: string;
 	isBot: boolean;
 }
 
@@ -62,6 +64,7 @@ export interface ThreadView {
 	private?: boolean;
 	closedAt?: string;
 	locked?: boolean;
+	viewer?: { hasUnread?: boolean };
 }
 
 export interface ReactionView {

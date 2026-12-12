@@ -2,56 +2,83 @@
 	import Composer from '#lib/components/Composer.svelte';
 	import Message from '#lib/components/Message.svelte';
 	import ThreadList from '#lib/components/ThreadList.svelte';
+	import TopBar from '#lib/components/TopBar.svelte';
 	import { channelHref } from '#lib/colibri/space.ts';
-	import { isMessage } from '#lib/colibri/types.ts';
+	import { isMessage, type MessageView } from '#lib/colibri/types.ts';
+	import { displayName } from '#lib/names.ts';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
-	const canPost = $derived(!!data.viewer && data.channel.viewer?.canPost !== false);
+	const ch = $derived(data.channel);
+	const canPost = $derived(!!data.viewer && ch.viewer?.canPost !== false);
 	let parent = $state<{ uri: string; name: string } | null>(null);
-	let writing = $state(false);
-	const href = $derived(channelHref(data.channel));
-	const chatHref = $derived(channelHref(data.channel, true));
+	let composing = $state(false);
+	const chatHref = $derived(channelHref(ch, true));
+	// A message joins the one above it when the same person wrote it within five minutes.
+	const joins = (m: MessageView, prev: unknown) =>
+		isMessage(prev as MessageView) && (prev as MessageView).author.did === m.author.did && !isMessage(m.parent)
+		&& Date.parse(m.createdAt) - Date.parse((prev as MessageView).createdAt) < 5 * 60_000;
+	let chatEnd: HTMLElement | undefined = $state();
+	let first = true;
+	$effect(() => {
+		data.messages.length;
+		if (data.chat && chatEnd && !data.cursor) {
+			// Follow new messages only when already near the bottom, or on first load.
+			const near = window.innerHeight + window.scrollY > document.body.scrollHeight - 200;
+			if (first || near) chatEnd.scrollIntoView({ block: 'end' });
+			first = false;
+		}
+	});
 </script>
 
-<svelte:head><title>#{data.channel.name}</title></svelte:head>
-
-<h1 class="text-xl font-bold"><span class="text-base-400">#</span>{data.channel.name}</h1>
-{#if data.channel.description}<p class="mt-1 text-base-600 dark:text-base-400">{data.channel.description}</p>{/if}
-
-<nav class="mt-4 mb-2 flex gap-4 border-b border-base-200 text-sm dark:border-base-800">
-	<a {href} class="-mb-px border-b-2 py-2 {data.chat ? 'border-transparent text-base-500' : 'border-accent-600 font-semibold'}">Threads</a>
-	<a href={chatHref} class="-mb-px border-b-2 py-2 {data.chat ? 'border-accent-600 font-semibold' : 'border-transparent text-base-500'}">Chat</a>
-</nav>
+<svelte:head><title>#{ch.name}{data.chat ? '/chat' : ''}</title></svelte:head>
 
 {#if data.chat}
-	{#if data.cursor}<a href="?cursor={encodeURIComponent(data.cursor)}" class="mb-2 inline-block text-sm text-accent-600 hover:underline">← Earlier messages</a>{/if}
-	{#each data.messages as m, i (m.rkey)}
-		{@const prev = data.messages[i - 1]}
-		{#if isMessage(m)}
-			<Message
-				message={m}
-				href="{chatHref}#{m.rkey}"
-				onreply={canPost ? () => (parent = { uri: m.uri, name: m.author.displayName || m.author.handle }) : undefined}
-				compact={!!prev && isMessage(prev) && prev.author.did === m.author.did && !m.parent && Date.parse(m.createdAt) - Date.parse(prev.createdAt) < 5 * 60_000}
-			/>
+	<TopBar icon="chat" title="{ch.name}/chat" href={channelHref(ch)} />
+	<div class="page">
+		{#if data.cursor}<a class="more" href="?cursor={encodeURIComponent(data.cursor)}">Earlier messages</a>{/if}
+		<section class="chat" aria-label="Messages">
+			{#each data.messages as m, i (m.rkey)}
+				{#if isMessage(m)}
+					<Message message={m} href="{chatHref}#{m.rkey}" compact={joins(m, data.messages[i - 1])}
+						onreply={canPost ? () => (parent = { uri: m.uri, name: displayName(m.author) }) : undefined} />
+				{/if}
+			{:else}
+				<p class="empty">No messages yet. Say hello.</p>
+			{/each}
+			<div bind:this={chatEnd}></div>
+		</section>
+		{#if canPost}
+			<div class="dock"><Composer action="?/send" placeholder="Message {ch.name}/chat" submit="Send" bind:parent error={form?.error} /></div>
+		{:else if !data.viewer && data.signInEnabled}
+			<p class="hint"><a href="/login?returnTo={encodeURIComponent(chatHref)}">Sign in</a> with your atproto account to join the conversation.</p>
 		{/if}
-	{:else}
-		<p class="py-8 text-base-500">No messages yet.</p>
-	{/each}
-	{#if canPost}
-		<Composer action="?/send" placeholder="Message #{data.channel.name}" label="Send" bind:parent error={form?.error} />
-	{:else if !data.viewer && data.signInEnabled}
-		<p class="mt-4 text-sm text-base-500"><a href="/login" class="text-accent-600 hover:underline">Sign in</a> to join the conversation.</p>
-	{/if}
+	</div>
 {:else}
-	{#if canPost}
-		{#if writing}
-			<Composer action="?/newThread" title placeholder="What's it about?" label="Start thread" error={form?.error} />
-		{:else}
-			<button class="mb-2 rounded-lg bg-accent-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-accent-700" onclick={() => (writing = true)}>New thread</button>
+	<TopBar icon={ch.private ? 'lock' : 'hash'} title={ch.name} description={ch.description}>
+		{#snippet actions()}
+			{#if canPost}
+				<button class="btn primary small" onclick={() => (composing = !composing)}>{composing ? 'Cancel' : 'New thread'}</button>
+			{:else if !data.viewer && data.signInEnabled}
+				<a class="btn small" href="/login?returnTo={encodeURIComponent(channelHref(ch))}">Sign in to post</a>
+			{/if}
+		{/snippet}
+	</TopBar>
+	<div class="board">
+		{#if composing}
+			<div class="new-thread"><Composer action="?/newThread" title submit="Create thread" placeholder="What's this thread about?" error={form?.error} /></div>
 		{/if}
-	{/if}
-	<ThreadList threads={data.threads} showChannel={false} />
-	{#if data.cursor}<a href="?cursor={encodeURIComponent(data.cursor)}" class="mt-4 inline-block text-accent-600 hover:underline">Older threads →</a>{/if}
+		<ThreadList threads={data.threads} people={data.people} faces={(t) => data.faces[t.space] ?? []} unread={!!data.viewer}
+			chat={data.chatRow ? { href: chatHref, ...data.chatRow } : undefined} />
+		{#if data.cursor}<a class="more" href="?cursor={encodeURIComponent(data.cursor)}">Older threads</a>{/if}
+	</div>
 {/if}
+
+<style>
+	.new-thread { padding: 0 0 16px; }
+	.chat { padding-bottom: 8px; }
+	.more { display: block; padding: 10px 0; color: var(--accent); font-size: 14px; }
+	.dock { position: sticky; bottom: 0; padding: 12px 0 18px; background: linear-gradient(transparent, var(--bg) 26%); }
+	.hint { color: var(--muted); font-size: 14px; padding: 12px 0; }
+	.hint a { color: var(--accent); }
+</style>
