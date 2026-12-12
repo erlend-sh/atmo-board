@@ -13,5 +13,14 @@ export const variables = defineEnvVars({
 	// Skips DID resolution when set (handy for a PDS you already know).
 	READER_PDS: { schema: optional },
 	/** How long a public read is reused, in milliseconds. */
-	READ_CACHE_MS: { schema: (v) => Number(v || 2000) }
+	READ_CACHE_MS: { schema: (v) => Number(v || 2000) },
+
+	/** The forum's public https URL. Empty in development: OAuth then uses atproto's loopback client. */
+	PUBLIC_URL: { schema: optional },
+	/** Signs session cookies. Required when PUBLIC_URL is set: openssl rand -hex 32 */
+	SESSION_SECRET: { schema: optional },
+	/** The OAuth client's private key, a JSON-encoded JWK: pnpm exec atproto-oauth setup */
+	OAUTH_PRIVATE_KEY: { schema: optional },
+	/** Where signed-in sessions are kept. A persistent volume in production. */
+	DATA_DIR: { schema: (v) => v || 'data' }
 });

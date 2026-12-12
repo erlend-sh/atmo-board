@@ -1,21 +1,64 @@
-import { redirect } from '@sveltejs/kit';
-import { getChannel, listMessages, listThreads } from '#lib/server/forum.ts';
-import { channelHref } from '#lib/colibri/space.ts';
-import type { PageServerLoad } from './$types';
+import { fail, redirect } from '@sveltejs/kit';
+import { community, forum, signedIn } from '#lib/server/forum.ts';
+import { postMessage } from '#lib/server/member.ts';
+import { readText, writeFailed } from '#lib/server/actions.ts';
+import { channelHref, threadHref } from '#lib/colibri/space.ts';
+import type { ThreadView } from '#lib/colibri/types.ts';
+import type { Actions, PageServerLoad } from './$types';
 
 // /c/{key}/{slug}       the channel's threads
 // /c/{key}/{slug}/chat  the channel's own message stream
-export const load: PageServerLoad = async ({ params, url }) => {
-	const channel = await getChannel(params.key);
+export const load: PageServerLoad = async ({ locals, params, url }) => {
+	const f = forum(locals);
+	const channel = await f.getChannel(params.key);
 	const chat = params.rest.split('/')[1] === 'chat';
 	const canonical = channelHref(channel, chat);
 	if (url.pathname !== canonical) redirect(301, canonical + url.search);
 
 	const cursor = url.searchParams.get('cursor') ?? undefined;
 	if (chat) {
-		const page = await listMessages(channel.space, { cursor });
+		const page = await f.listMessages(channel.space, { cursor });
 		return { channel, chat, messages: page.messages.toReversed(), threads: [], cursor: page.cursor };
 	}
-	const page = await listThreads({ channel: params.key, cursor });
+	const page = await f.listThreads({ channel: params.key, cursor });
 	return { channel, chat, messages: [], threads: page.threads, cursor: page.cursor };
+};
+
+export const actions: Actions = {
+	/** A message in the channel's chat. */
+	send: async ({ locals, params, request }) => {
+		const m = signedIn(locals);
+		const channel = await forum(locals).getChannel(params.key);
+		const input = readText(await request.formData());
+		if ('error' in input) return input.error;
+		try {
+			await postMessage(m, channel.space, input.text, input.parent);
+		} catch (e) {
+			return writeFailed(e);
+		}
+		return { sent: true };
+	},
+
+	/** A new thread: Colibri creates its space, then the first post goes into it. */
+	newThread: async ({ locals, params, request }) => {
+		const m = signedIn(locals);
+		const channel = await forum(locals).getChannel(params.key);
+		const data = await request.formData();
+		const name = String(data.get('title') ?? '').trim();
+		const input = readText(data);
+		if (!name || name.length > 128) return fail(400, { error: 'Give the thread a title of up to 128 characters.' });
+		if ('error' in input) return input.error;
+		let thread: ThreadView;
+		try {
+			({ thread } = await m.procedure<{ thread: ThreadView }>('social.colibri.beta.thread.create', {
+				community,
+				channel: channel.space,
+				name
+			}));
+			await postMessage(m, thread.space, input.text);
+		} catch (e) {
+			return writeFailed(e);
+		}
+		redirect(303, threadHref(thread));
+	}
 };

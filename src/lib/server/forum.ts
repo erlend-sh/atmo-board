@@ -1,7 +1,10 @@
-// The forum's reads, all through the reader account (see reader.ts).
+// The forum's reads. Anonymous visitors get the reader account's shared,
+// cached view (reader.ts); signed-in members get their own (member.ts).
 import { error, isHttpError } from '@sveltejs/kit';
 import { COLIBRI_COMMUNITY } from '$app/env/private';
-import { read, XrpcError } from './reader';
+import { read as readerRead, readerConfigured } from './reader.ts';
+import { member } from './member.ts';
+import { XrpcError, type Read } from './xrpc.ts';
 import { CHANNEL_TEXT, CHANNEL_THREAD, spaceKey, spaceUri } from '#lib/colibri/space.ts';
 import type {
 	CategoryView,
@@ -14,9 +17,6 @@ import type {
 
 const NS = 'social.colibri.beta';
 const community = COLIBRI_COMMUNITY;
-
-// Guard: anything Colibri marks private never reaches an anonymous page, even
-// if the reader account happens to be able to see it.
 
 /** Turns "you can't see this" and "no such thing" into a 404, and the rest into a 502. */
 function notFound(e: unknown): never {
@@ -34,66 +34,6 @@ export interface Section {
 	channels: ChannelView[];
 }
 
-export async function getCommunity() {
-	const { community: view } = await read<{ community: CommunityView }>(`${NS}.community.getCommunity`, {
-		community
-	}, 60_000);
-	return view;
-}
-
-/** The sidebar: readable text channels, grouped by category in the community's order. */
-export async function getSections(): Promise<Section[]> {
-	const [{ categories }, { channels }] = await Promise.all([
-		read<{ categories: CategoryView[] }>(`${NS}.community.listCategories`, { community }, 30_000),
-		read<{ channels: ChannelView[] }>(`${NS}.community.listChannels`, { community }, 30_000)
-	]);
-	const visible = (c: ChannelView) => c.type === CHANNEL_TEXT && c.viewer?.canRead !== false && !c.private;
-	const placed = new Set(categories.flatMap((c) => c.channels.map((ch) => ch.space)));
-	const loose = channels.filter((c) => visible(c) && !placed.has(c.space));
-	const sections = categories
-		.map((c) => ({ key: c.rkey, name: c.name, channels: c.channels.filter(visible) }))
-		.filter((s) => s.channels.length);
-	return loose.length ? [{ key: '', name: '', channels: loose }, ...sections] : sections;
-}
-
-export async function getChannel(key: string) {
-	try {
-		const { channel } = await read<{ channel: ChannelView }>(`${NS}.channel.getChannel`, {
-			channel: spaceUri(community, CHANNEL_TEXT, key)
-		});
-		if (channel.private) error(404, 'Not found');
-		return channel;
-	} catch (e) {
-		notFound(e);
-	}
-}
-
-export async function listThreads(opts: { channel?: string; cursor?: string; limit?: number } = {}) {
-	try {
-		const page = await read<{ threads: ThreadView[]; cursor?: string }>(`${NS}.thread.listThreads`, {
-			community,
-			channel: opts.channel ? spaceUri(community, CHANNEL_TEXT, opts.channel) : undefined,
-			cursor: opts.cursor,
-			limit: opts.limit ?? 50
-		});
-		return { ...page, threads: page.threads.filter((t) => !t.private) };
-	} catch (e) {
-		notFound(e);
-	}
-}
-
-export async function getThread(key: string) {
-	try {
-		const { thread } = await read<{ thread: ThreadView }>(`${NS}.thread.getThread`, {
-			thread: spaceUri(community, CHANNEL_THREAD, key)
-		});
-		if (thread.private) error(404, 'Not found');
-		return thread;
-	} catch (e) {
-		notFound(e);
-	}
-}
-
 export interface MessagePage {
 	messages: MessageView[];
 	threads?: ThreadView[];
@@ -102,33 +42,136 @@ export interface MessagePage {
 }
 
 /**
- * Messages in a channel or a thread. Colibri lists newest first; `oldestFirst`
- * reads from the start, as a forum thread does.
+ * The forum as one viewer sees it. `publicOnly` is a guard for anonymous
+ * pages: anything Colibri marks private never reaches them, even if the reader
+ * account happens to be able to see it.
  */
-export async function listMessages(
-	space: string,
-	opts: { cursor?: string; around?: string; oldestFirst?: boolean; limit?: number } = {}
-) {
-	try {
-		return await read<MessagePage>(`${NS}.channel.listMessages`, {
-			channel: space,
-			cursor: opts.cursor,
-			around: opts.around,
-			reverse: opts.oldestFirst || undefined,
-			limit: opts.limit ?? 50
-		});
-	} catch (e) {
-		notFound(e);
+export function createForum(read: Read, publicOnly: boolean) {
+	const hide = (x: { private?: boolean }) => publicOnly && !!x.private;
+
+	async function getCommunity() {
+		const { community: view } = await read<{ community: CommunityView }>(`${NS}.community.getCommunity`, {
+			community
+		}, 60_000);
+		return view;
 	}
+
+	/** The sidebar: readable text channels, grouped by category in the community's order. */
+	async function getSections(): Promise<Section[]> {
+		const [{ categories }, { channels }] = await Promise.all([
+			read<{ categories: CategoryView[] }>(`${NS}.community.listCategories`, { community }, 30_000),
+			read<{ channels: ChannelView[] }>(`${NS}.community.listChannels`, { community }, 30_000)
+		]).catch((e) => {
+			if (e instanceof XrpcError && /not a member/i.test(e.message))
+				error(503, publicOnly
+					? "This forum's reader account isn't a member of the community on Colibri yet."
+					: "You aren't a member of this community on Colibri yet. Join it there to read here.");
+			throw e;
+		});
+		const visible = (c: ChannelView) => c.type === CHANNEL_TEXT && c.viewer?.canRead !== false && !hide(c);
+		const placed = new Set(categories.flatMap((c) => c.channels.map((ch) => ch.space)));
+		const loose = channels.filter((c) => visible(c) && !placed.has(c.space));
+		const sections = categories
+			.map((c) => ({ key: c.rkey, name: c.name, channels: c.channels.filter(visible) }))
+			.filter((s) => s.channels.length);
+		return loose.length ? [{ key: '', name: '', channels: loose }, ...sections] : sections;
+	}
+
+	async function getChannel(key: string) {
+		try {
+			const { channel } = await read<{ channel: ChannelView }>(`${NS}.channel.getChannel`, {
+				channel: spaceUri(community, CHANNEL_TEXT, key)
+			});
+			if (hide(channel)) error(404, 'Not found');
+			return channel;
+		} catch (e) {
+			notFound(e);
+		}
+	}
+
+	async function listThreads(opts: { channel?: string; cursor?: string; limit?: number } = {}) {
+		try {
+			const page = await read<{ threads: ThreadView[]; cursor?: string }>(`${NS}.thread.listThreads`, {
+				community,
+				channel: opts.channel ? spaceUri(community, CHANNEL_TEXT, opts.channel) : undefined,
+				cursor: opts.cursor,
+				limit: opts.limit ?? 50
+			});
+			return { ...page, threads: page.threads.filter((t) => !hide(t)) };
+		} catch (e) {
+			notFound(e);
+		}
+	}
+
+	async function getThread(key: string) {
+		try {
+			const { thread } = await read<{ thread: ThreadView }>(`${NS}.thread.getThread`, {
+				thread: spaceUri(community, CHANNEL_THREAD, key)
+			});
+			if (hide(thread)) error(404, 'Not found');
+			return thread;
+		} catch (e) {
+			notFound(e);
+		}
+	}
+
+	
+	/**
+	 * Messages in a channel or a thread. Colibri lists newest first; `oldestFirst`
+	 * reads from the start, as a forum thread does.
+	 */
+	async function listMessages(
+		space: string,
+		opts: { cursor?: string; around?: string; oldestFirst?: boolean; limit?: number } = {}
+	) {
+		try {
+			return await read<MessagePage>(`${NS}.channel.listMessages`, {
+				channel: space,
+				cursor: opts.cursor,
+				around: opts.around,
+				reverse: opts.oldestFirst || undefined,
+				limit: opts.limit ?? 50
+			});
+		} catch (e) {
+			notFound(e);
+		}
+	}
+
+	async function getProfile(actor: string) {
+		try {
+			const { profile } = await read<{ profile: ProfileView }>(`${NS}.actor.getProfile`, { actor }, 60_000);
+			return profile;
+		} catch (e) {
+			notFound(e);
+		}
+	}
+
+	return { getCommunity, getSections, getChannel, listThreads, getThread, listMessages, getProfile };
 }
 
-export async function getProfile(actor: string) {
-	try {
-		const { profile } = await read<{ profile: ProfileView }>(`${NS}.actor.getProfile`, { actor }, 60_000);
-		return profile;
-	} catch (e) {
-		notFound(e);
-	}
+export type Forum = ReturnType<typeof createForum>;
+
+const publicForum = createForum(readerRead, true);
+
+/** The forum for this request: the member's own view when signed in. */
+export function forumFor(locals: App.Locals): Forum | null {
+	if (locals.session && locals.did) return createForum(member(locals.session, locals.did).read, false);
+	return readerConfigured() ? publicForum : null;
 }
+
+/** Like forumFor, but a page that can't be read answers 503. */
+export function forum(locals: App.Locals): Forum {
+	const f = forumFor(locals);
+	if (!f) error(503, 'This forum has no reader account configured yet.');
+	return f;
+}
+
+/** The signed-in member, for writes; 401 otherwise. */
+export function signedIn(locals: App.Locals) {
+	if (!locals.session || !locals.did) error(401, 'Sign in to post.');
+	return member(locals.session, locals.did);
+}
+
+export { community };
 
 export { spaceKey };

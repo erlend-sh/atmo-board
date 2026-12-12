@@ -5,10 +5,22 @@
 	import { afterNavigate } from '$app/navigation';
 	import { channelHref } from '#lib/colibri/space.ts';
 	import Poller from '#lib/components/Poller.svelte';
+	import { Avatar } from '@atmo-dev/kit';
+	import { logout } from '@svelte-atproto/oauth/client';
+	import { invalidateAll } from '$app/navigation';
 	import type { LayoutProps } from './$types';
 
 	let { children, data }: LayoutProps = $props();
 	let menuOpen = $state(false);
+	let signOutError = $state('');
+	async function signOut() {
+		try {
+			await logout();
+		} catch {
+			signOutError = 'Could not sign out. Try again.';
+			await invalidateAll();
+		}
+	}
 	afterNavigate(() => (menuOpen = false));
 	const title = $derived(data.configured ? data.community.name : 'atmo-board');
 </script>
@@ -35,6 +47,18 @@
 				{#if data.community.picture}<img src={data.community.picture} alt="" class="size-7 rounded-md" />{/if}
 				{data.community.name}
 			</a>
+			<div class="ml-auto flex items-center gap-3">
+				{#if signOutError}<span class="text-sm text-red-600">{signOutError}</span>{/if}
+				{#if data.viewer}
+					<a href="/u/{data.viewer.handle}" class="flex items-center gap-2 text-sm" title="Signed in as @{data.viewer.handle}">
+						<Avatar name={data.viewer.displayName || data.viewer.handle} src={data.viewer.avatar} size={28} />
+						<span class="hidden sm:inline">{data.viewer.displayName || data.viewer.handle}</span>
+					</a>
+					<button class="text-sm text-base-500 hover:underline" onclick={signOut}>Sign out</button>
+				{:else if data.signInEnabled}
+					<a href="/login?returnTo={encodeURIComponent(page.url.pathname)}" class="rounded-lg bg-accent-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-accent-700">Sign in</a>
+				{/if}
+			</div>
 		</header>
 		<div class="mx-auto flex max-w-6xl">
 			<nav

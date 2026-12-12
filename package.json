@@ -21,6 +21,7 @@
 		"@sveltejs/kit": "^3.2.0",
 		"@sveltejs/vite-plugin-svelte": "^7.3.1",
 		"@tailwindcss/vite": "^4.3.5",
+		"@types/node": "^22.20.8",
 		"svelte": "^5.57.3",
 		"svelte-check": "^4.7.8",
 		"tailwindcss": "^4.3.5",
@@ -31,6 +32,7 @@
 		"@atcute/client": "^6.0.0",
 		"@atcute/identity-resolver": "^3.0.0",
 		"@atcute/lexicons": "^3.0.0",
+		"@atcute/tid": "^1.1.4",
 		"@atmo-dev/kit": "^0.46.0",
 		"@svelte-atproto/oauth": "^0.9.0"
 	},

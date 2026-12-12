@@ -3,6 +3,7 @@
 // built from this account's reads, made through its PDS with an atproto-proxy
 // header naming the AppView (the PDS mints the service auth).
 import { error } from '@sveltejs/kit';
+import { cached, json, query, type Read } from './xrpc.ts';
 import {
 	COLIBRI_APPVIEW,
 	READER_APP_PASSWORD,
@@ -18,25 +19,9 @@ interface Session {
 	refreshJwt: string;
 }
 
-export class XrpcError extends Error {
-	constructor(
-		public status: number,
-		public code: string,
-		message: string
-	) {
-		super(message);
-	}
-}
-
 const PROXY = `${COLIBRI_APPVIEW}#colibri_appview`;
 
 export const readerConfigured = () => !!(READER_IDENTIFIER && READER_APP_PASSWORD);
-
-async function json(res: Response) {
-	const body = await res.json().catch(() => ({}));
-	if (!res.ok) throw new XrpcError(res.status, body.error ?? 'Error', body.message ?? res.statusText);
-	return body;
-}
 
 async function resolveDid(identifier: string): Promise<string> {
 	if (identifier.startsWith('did:')) return identifier;
@@ -90,8 +75,7 @@ function current() {
 }
 
 async function call<T>(method: string, params: Record<string, unknown>): Promise<T> {
-	const qs = new URLSearchParams();
-	for (const [k, v] of Object.entries(params)) if (v !== undefined && v !== null) qs.set(k, String(v));
+	const qs = query(params);
 	for (let attempt = 0; ; attempt++) {
 		const s = await current();
 		const res = await fetch(`${s.pds}/xrpc/${method}?${qs}`, {
@@ -108,19 +92,8 @@ async function call<T>(method: string, params: Record<string, unknown>): Promise
 	}
 }
 
-// Short-lived cache, so that however many people read a page, Colibri sees at
-// most one request per query per READ_CACHE_MS. Concurrent misses share a fetch.
-const cache = new Map<string, { at: number; value: Promise<unknown> }>();
-
-export function read<T>(method: string, params: Record<string, unknown> = {}, ttl = READ_CACHE_MS): Promise<T> {
-	const key = method + JSON.stringify(params);
-	const hit = cache.get(key);
-	if (hit && Date.now() - hit.at < ttl) return hit.value as Promise<T>;
-	const value = call<T>(method, params);
-	cache.set(key, { at: Date.now(), value });
-	value.catch(() => cache.delete(key));
-	if (cache.size > 2000) for (const [k, v] of cache) if (Date.now() - v.at > ttl) cache.delete(k);
-	return value;
-}
+/** The shared, cached read every anonymous page is built from. */
+export const read: Read = (method, params = {}, ttl = READ_CACHE_MS) =>
+	cached(`reader:${method}${JSON.stringify(params)}`, ttl, () => call(method, params));
 
 export const readerDid = async () => (await current()).did;
