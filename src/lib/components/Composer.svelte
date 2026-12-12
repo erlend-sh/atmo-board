@@ -2,9 +2,11 @@
 	import { enhance } from '$app/forms';
 	import { MAX_TEXT } from '#lib/limits.ts';
 
-	let { action, placeholder = 'Write a reply…', submit = 'Reply', title = false, parent = $bindable<{ uri: string; name: string } | null>(null),
+	let { action, placeholder = 'Write a reply…', submit = 'Reply', title = false, inline = false, parent = $bindable<{ uri: string; name: string } | null>(null),
 		error = null, textarea = $bindable(), onactive, onposted }: {
 		action: string; placeholder?: string; submit?: string; title?: boolean;
+		/** One row, Send on the right: the chat box. */
+		inline?: boolean;
 		parent?: { uri: string; name: string } | null; error?: string | null;
 		textarea?: HTMLTextAreaElement; onactive?: () => void; onposted?: () => void;
 	} = $props();
@@ -22,7 +24,7 @@
 	}
 </script>
 
-<form bind:this={form} method="POST" {action} class="composer" use:enhance={() => {
+<form bind:this={form} method="POST" {action} class="composer" class:inline use:enhance={() => {
 	busy = true;
 	return async ({ result, update }) => {
 		busy = false;
@@ -35,11 +37,13 @@
 		<input type="hidden" name="parent" value={parent.uri} />
 	{/if}
 	{#if title}<input name="title" required maxlength="128" placeholder="Thread title" autocomplete="off" />{/if}
-	<textarea name="text" bind:this={textarea} bind:value={text} {placeholder} rows={title ? 5 : 2} required maxlength={MAX_TEXT}
+	<div class="field">
+	<textarea name="text" bind:this={textarea} bind:value={text} {placeholder} rows={title ? 5 : inline ? 1 : 2} required maxlength={MAX_TEXT}
 		onkeydown={keydown} oninput={() => onactive?.()}></textarea>
 	<div class="row">
 		<span class="grow">{title || coarse ? '' : 'Enter sends, Shift+Enter for a new line.'}</span>
 		<button class="btn primary small" type="submit" disabled={busy || !text.trim()}>{busy ? 'Posting…' : submit}</button>
+	</div>
 	</div>
 	{#if error}<p class="error">{error}</p>{/if}
 </form>
@@ -55,5 +59,11 @@
 	.replying button { background: none; border: 0; color: var(--muted); cursor: pointer; }
 	.row { display: flex; gap: 8px; align-items: center; }
 	.grow { flex: 1; min-width: 0; font-size: 12.5px; color: var(--muted); }
+	.field { display: grid; gap: 6px; }
+	/* The chat box: one row with Send on the right, as tall as the profile box beside it. */
+	.inline .field { display: flex; align-items: flex-end; gap: 8px; }
+	.inline textarea { flex: 1; min-height: 34px; padding: 7px 8px; }
+	.inline .grow { display: none; }
+	.inline .row { flex: none; padding-bottom: 2px; }
 	.error { color: var(--danger); margin: 0; font-size: 14px; }
 </style>

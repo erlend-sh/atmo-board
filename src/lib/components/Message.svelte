@@ -15,9 +15,22 @@
 	// Links in plain text become anchors; everything else stays text.
 	const parts = $derived(message.text.split(/(https?:\/\/[^\s<>()]+[^\s<>().,!?;:'"])/g));
 	const parent = $derived(isMessage(message.parent) ? message.parent : undefined);
+	// A post's actions sit at its bottom right, on the reactions' line: icons on hover; a click on the post
+	// spells them out, until a click elsewhere or Escape.
+	let acts = $state(false);
+	let el: HTMLElement | undefined = $state();
+	function toggle(e: MouseEvent) {
+		if (!onreply || (e.target as Element).closest('a, button, input, textarea, img')) return;
+		if (getSelection()?.toString()) return;
+		acts = !acts;
+	}
 </script>
 
-<article class="post" class:compact class:target id={message.rkey}>
+<svelte:window onclick={(e) => { if (acts && !el?.contains(e.target as Node)) acts = false; }}
+	onkeydown={(e) => { if (e.key === 'Escape') acts = false; }} />
+
+<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
+<article class="post" class:compact class:target class:acts id={message.rkey} bind:this={el} onclick={toggle}>
 	{#if compact}<span class="gutter"></span>{:else}<a href="/u/{author.handle}" tabindex="-1"><Avatar {author} size={40} /></a>{/if}
 	<div class="main">
 		{#if !compact}
@@ -52,7 +65,7 @@
 		{/if}
 	</div>
 	{#if onreply}
-		<div class="actions"><button onclick={onreply}><Icon name="replyArrow" size={13} /> Reply</button></div>
+		<div class="actions"><button onclick={onreply} aria-label="Reply" title="Reply"><Icon name="replyArrow" size={13} /><span class="al">Reply</span></button></div>
 	{/if}
 </article>
 
@@ -79,11 +92,13 @@
 	.reactions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 	.reaction { font-size: 13px; padding: 1px 9px; border-radius: 999px; background: var(--surface-2); color: var(--text-2); font-variant-numeric: tabular-nums; }
 	.reaction.mine { background: var(--accent-soft); color: var(--accent-text); }
-	.actions { position: absolute; top: -12px; right: 0; display: flex; gap: 2px; padding: 3px; border-radius: 8px;
+	.actions { position: absolute; bottom: 6px; right: 0; display: flex; gap: 2px; padding: 3px; border-radius: 8px;
 		background: var(--surface); border: 1px solid var(--border); box-shadow: 0 2px 8px var(--shadow); opacity: 0; pointer-events: none; }
-	.post:hover .actions, .post:focus-within .actions { opacity: 1; pointer-events: auto; }
+	.post:hover .actions, .post:focus-within .actions, .post.acts .actions { opacity: 1; pointer-events: auto; }
+	.al { display: none; }
+	.post.acts .al { display: inline; }
 	@media (hover: none) { .actions { position: static; opacity: 1; pointer-events: auto; border: 0; box-shadow: none; align-self: flex-start; } }
-	.actions button { display: inline-flex; gap: 4px; align-items: center; background: none; border: 0; color: var(--muted); font: inherit; font-size: 13px;
-		padding: 2px 8px; border-radius: 6px; cursor: pointer; }
+	.actions button { display: inline-flex; gap: 5px; align-items: center; background: none; border: 0; color: var(--muted); font: inherit; font-size: 13px;
+		padding: 3px 7px; border-radius: 6px; cursor: pointer; }
 	.actions button:hover { background: var(--surface-2); color: var(--text); }
 </style>
