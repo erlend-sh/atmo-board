@@ -40,7 +40,7 @@ at:space/{community}/social.colibri.beta.channel.text/{key}
 at:space/{community}/social.colibri.beta.channel.thread/{key}
 ```
 
-Messages are `social.colibri.beta.message` records written into a channel's or thread's space by their author. Roles and channel permissions live in the community's configuration, and the AppView enforces them. See [atmospheric-group.md](atmospheric-group.md) for the Space model in detail, and for how it could later be linked to an Atmospheric Group.
+Messages are `social.colibri.beta.message` records written into a channel's or thread's space by their author. Roles and channel permissions live in the community's configuration, and the AppView enforces them. See [atmospheric-group.md](atmospheric-group.md) for how a Space compares with an Atmosphere Group, and how the two could be coupled.
 
 ### The methods we call
 
@@ -128,4 +128,4 @@ src/
 - **No database.** Everything shown is read from Colibri through the cache. The only things on disk are sign-in sessions.
 - **Same permissions as Colibri.** atmo-board never decides who can see or post. The AppView does, using the reader's role for guests and the member's roles for members.
 - **Forum on top of chat.** Colibri threads become forum topics, a channel's own messages become a "chat" row above its threads, and Latest gathers threads across channels. See [all-threads.md](all-threads.md).
-- **Atmospheric Groups later, as an add-on.** Colibri Spaces are the source of truth today. A link to an Atmospheric Group would be optional and additive. See [atmospheric-group.md](atmospheric-group.md).
+- **Colibri Space first, Atmosphere Group alongside.** Colibri Spaces are the source of truth today. The paired Atmosphere Group adds public content such as articles, and the aim is a tighter coupling with one shared member list. See [atmospheric-group.md](atmospheric-group.md).
