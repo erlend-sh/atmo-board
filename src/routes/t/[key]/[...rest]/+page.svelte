@@ -3,6 +3,7 @@
 	import { tick } from 'svelte';
 	import Composer from '#lib/components/Composer.svelte';
 	import Message from '#lib/components/Message.svelte';
+	import Rail from '#lib/components/Rail.svelte';
 	import TopBar from '#lib/components/TopBar.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import { channelHref, threadHref } from '#lib/colibri/space.ts';
@@ -23,48 +24,13 @@
 	let box: HTMLTextAreaElement | undefined = $state();
 	const startReply = async () => { docked = true; await tick(); box?.focus(); };
 	const ago = (iso?: string) => { if (!iso) return ''; const a = age(iso); return /^\d/.test(a) ? `${a} ago` : a; };
-	// The rail: one segment per post on this page, sized by a crude guess at
-	// the post's length, so the bar reads as a map of the thread.
-	// Each unit of length is UNIT px; a long thread is squeezed to fit MAX_TRACK.
-	const UNIT = 12, GAP = 3, MAX_TRACK = 260;
+	// The rail's posts: the anchor (when shown) and every message on this page.
 	const railPosts = $derived([
 		...(anchor && !data.cursor && !data.target ? [{ id: anchor.rkey, len: anchor.text.length }] : []),
 		...data.messages.map((m) => ({ id: m.rkey, len: isMessage(m) ? m.text.length : 0 }))
 	]);
-	const shown = $derived(railPosts.length);
-	const total = $derived(Math.max(t.messageCount, shown));
-	const segments = $derived.by(() => {
-		const weights = railPosts.map((p) => Math.min(6, Math.max(1, Math.ceil(p.len / 100))));
-		const gaps = GAP * Math.max(0, weights.length - 1);
-		const natural = weights.reduce((a, b) => a + b, 0) * UNIT;
-		const scale = natural + gaps > MAX_TRACK ? Math.max(0, MAX_TRACK - gaps) / natural : 1;
-		let top = 0;
-		return railPosts.map((p, i) => {
-			const h = Math.max(2, weights[i] * UNIT * scale);
-			const seg = { id: p.id, top, h };
-			top += h + GAP;
-			return seg;
-		});
-	});
-	const trackH = $derived(segments.length ? segments.at(-1)!.top + segments.at(-1)!.h : 0);
-	// The posts fully on screen (below the sticky header), lit on the rail. A
-	// post taller than the screen counts while it covers the middle.
+	const total = $derived(Math.max(t.messageCount, railPosts.length));
 	let lit = $state<number[]>([]);
-	$effect(() => {
-		const ids = railPosts.map((p) => p.id);
-		const onScroll = () => {
-			const top = document.querySelector('.top')?.getBoundingClientRect().bottom ?? 0;
-			const bottom = window.innerHeight, mid = (top + bottom) / 2;
-			const rects = ids.map((id) => document.getElementById(id)?.getBoundingClientRect());
-			let on = rects.flatMap((r, i) => (r && r.top >= top - 1 && r.bottom <= bottom + 1 ? [i] : []));
-			if (!on.length) on = rects.flatMap((r, i) => (r && r.top <= mid && r.bottom >= mid ? [i] : []));
-			lit = on;
-		};
-		onScroll();
-		window.addEventListener('scroll', onScroll, { passive: true });
-		window.addEventListener('resize', onScroll);
-		return () => { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); };
-	});
 	// The post you last hovered or clicked: subtly marked in the thread and on
 	// the rail, and the number the rail shows. Before that, the first one on screen.
 	let focused = $state<number | null>(null);
@@ -76,6 +42,10 @@
 		if (target) tick().then(() => document.getElementById(target)?.scrollIntoView({ block: 'center' }));
 	});
 </script>
+
+{#snippet replyAction()}
+	<button class="btn small icon-btn reply" onclick={startReply} aria-label="Reply"><Icon name="replyArrow" /><span class="lbl">Reply</span></button>
+{/snippet}
 
 <svelte:head>
 	<title>{t.name}</title>
@@ -131,21 +101,10 @@
 			{/if}
 		</div>
 
-		<aside class="rail" aria-label="Timeline">
-			{#if canPost}
-				<div class="rail-actions"><button class="btn small icon-btn reply" onclick={startReply} aria-label="Reply"><Icon name="replyArrow" /><span class="lbl">Reply</span></button></div>
-			{/if}
-			<a class="when" href={threadHref(t)} title={fullDate(t.createdAt)}>{ago(t.createdAt)}</a>
-			<div class="track" style:height="{trackH}px">
-				{#each segments as seg, i (seg.id)}
-					<a class="seg" class:on={lit.includes(i)} class:focus={i === picked} onclick={() => (focused = i)} href="#{seg.id}" style:top="{seg.top}px" style:height="{seg.h}px" aria-label="Post {i + 1}"></a>
-				{/each}
-				{#if segments[picked]}
-					<span class="pos" style:top="{segments[picked].top + segments[picked].h / 2 - 9}px">{picked + 1} / {total}</span>
-				{/if}
-			</div>
-			<span class="when" title={fullDate(t.lastActivityAt)}>{ago(t.lastActivityAt)}</span>
-		</aside>
+		<Rail posts={railPosts} {total} bind:focused bind:lit
+			from={{ label: ago(t.createdAt), href: threadHref(t), title: fullDate(t.createdAt) }}
+			to={{ label: ago(t.lastActivityAt), title: fullDate(t.lastActivityAt) }}
+			actions={canPost ? replyAction : undefined} />
 	</div>
 </div>
 
@@ -166,30 +125,10 @@
 	.dock.docked { position: sticky; bottom: 0; background: linear-gradient(transparent, var(--bg) 26%); }
 	.closed { color: var(--muted); padding: 16px 0; display: flex; gap: 8px; align-items: center; }
 	.closed a { color: var(--accent); }
-	/* The rail, far right: a grey map of the thread, one segment per post.
-	   Dates, the position and button labels appear on hover. */
-	.rail { position: sticky; top: 68px; align-self: start; padding-top: 12px; font-size: 13px; color: var(--muted); }
-	.when { display: block; opacity: 0; transition: opacity .15s; }
-	.rail:hover .when, .rail:focus-within .when { opacity: 1; }
-	a.when:hover { color: var(--text); }
-	.track { position: relative; margin: 10px 0 10px 4px; }
-	.seg { position: absolute; left: 0; width: 6px; border-radius: 3px; background: color-mix(in srgb, var(--muted) 28%, transparent); transition: background-color .15s; }
-	.seg:hover { background: color-mix(in srgb, var(--muted) 60%, transparent); }
-	.seg.on { background: var(--muted); }
-	.seg.focus { left: -1px; width: 8px; background: var(--text-2); }
 	.item { position: relative; isolation: isolate; }
 	.item::before { content: ""; position: absolute; inset: 0 -10px; z-index: -1; border-radius: 8px; background: transparent; transition: background-color .15s; }
 	.item.focus::before { background: color-mix(in srgb, var(--muted) 2.5%, transparent); }
-	.pos { position: absolute; left: 16px; color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; opacity: 0; transition: opacity .15s; pointer-events: none; }
-	.rail:hover .pos, .rail:focus-within .pos { opacity: 1; }
-	.rail-actions { display: grid; justify-items: start; gap: 6px; margin-bottom: 14px; }
-	.rail-actions :global(.btn.icon-btn) { gap: 0; height: 28px; padding: 0 7px; }
-	.lbl { max-width: 0; overflow: hidden; white-space: nowrap; opacity: 0; transition: max-width .2s, opacity .15s, margin .2s; }
-	.icon-btn:hover .lbl, .icon-btn:focus-visible .lbl { max-width: 100px; opacity: 1; margin-left: 6px; }
-	.rail-actions .reply { background: var(--surface-2); border-color: transparent; color: var(--text-2); }
-	.rail-actions .reply:hover { background: var(--border); color: var(--text); }
 	@media (max-width: 1100px) {
 		.grid { grid-template-columns: minmax(0, 1fr); }
-		.rail { display: none; }
 	}
 </style>

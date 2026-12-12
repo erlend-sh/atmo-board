@@ -2,6 +2,10 @@
 	import { joins } from '#lib/grouping.ts';
 	import Composer from '#lib/components/Composer.svelte';
 	import Message from '#lib/components/Message.svelte';
+	import Rail from '#lib/components/Rail.svelte';
+	import Icon from '#lib/components/Icon.svelte';
+	import { age, fullDate } from '#lib/time.ts';
+	import { tick } from 'svelte';
 	import ThreadList from '#lib/components/ThreadList.svelte';
 	import TopBar from '#lib/components/TopBar.svelte';
 	import { channelHref } from '#lib/colibri/space.ts';
@@ -15,6 +19,22 @@
 	let parent = $state<{ uri: string; name: string } | null>(null);
 	let composing = $state(false);
 	const chatHref = $derived(channelHref(ch, true));
+	// Chat mirrors a thread: the same layout, grouping and rail. The rail maps
+	// the last week of messages on this page, counted back from the newest.
+	const WEEK = 7 * 864e5;
+	const shown = $derived(data.messages.filter(isMessage));
+	const week = $derived.by(() => {
+		const newest = shown.at(-1) ? Date.parse(shown.at(-1)!.createdAt) : 0;
+		return shown.filter((m) => newest - Date.parse(m.createdAt) <= WEEK);
+	});
+	const railPosts = $derived(week.map((m) => ({ id: m.rkey, len: m.text.length })));
+	const ago = (iso?: string) => { if (!iso) return ''; const a = age(iso); return /^\d/.test(a) ? `${a} ago` : a; };
+	let lit = $state<number[]>([]);
+	let focused = $state<number | null>(null);
+	const picked = $derived(focused !== null && focused < railPosts.length ? focused : (lit[0] ?? 0));
+	const railIndex = $derived(new Map(week.map((m, i) => [m.rkey, i])));
+	let box: HTMLTextAreaElement | undefined = $state();
+	const focusBox = async () => { await tick(); box?.scrollIntoView({ block: 'center' }); box?.focus(); };
 	let chatEnd: HTMLElement | undefined = $state();
 	let first = true;
 	$effect(() => {
@@ -28,28 +48,45 @@
 	});
 </script>
 
+{#snippet messageAction()}
+	<button class="btn small icon-btn reply" onclick={focusBox} aria-label="Message"><Icon name="replyArrow" /><span class="lbl">Message</span></button>
+{/snippet}
+
 <svelte:head><title>#{ch.name}{data.chat ? '/chat' : ''}</title></svelte:head>
 
 {#if data.chat}
 	<TopBar icon="chat" title="{ch.name}/chat" href={channelHref(ch)} />
-	<div class="page">
-		{#if data.cursor}<a class="more" href="?cursor={encodeURIComponent(data.cursor)}">Earlier messages</a>{/if}
-		<section class="chat" aria-label="Messages">
-			{#each data.messages as m, i (m.rkey)}
-				{#if isMessage(m)}
-					<Message message={m} href="{chatHref}#{m.rkey}" compact={joins(m, data.messages[i - 1])}
-						onreply={canPost ? () => (parent = { uri: m.uri, name: displayName(m.author) }) : undefined} />
+	<div class="page wide">
+		<div class="grid">
+			<div class="content">
+				{#if data.cursor}<a class="more" href="?cursor={encodeURIComponent(data.cursor)}">Earlier messages</a>{/if}
+				<!-- Successive messages by one person read as one post: no divider, avatar or name inside the run. -->
+				<section class="chat" aria-label="Messages">
+					{#each data.messages as m, i (m.rkey)}
+						{#if isMessage(m)}
+							{@const r = railIndex.get(m.rkey)}
+							<div class="item" class:joined={joins(m, data.messages[i - 1])} class:run={joins(data.messages[i + 1], m)} class:focus={r !== undefined && r === picked}
+								role="presentation" onmouseenter={() => { if (r !== undefined) focused = r; }} onclick={() => { if (r !== undefined) focused = r; }}>
+								<Message message={m} href="{chatHref}#{m.rkey}" compact={joins(m, data.messages[i - 1])}
+									onreply={canPost ? () => { parent = { uri: m.uri, name: displayName(m.author) }; focusBox(); } : undefined} />
+							</div>
+						{/if}
+					{:else}
+						<p class="empty">No messages yet. Say hello.</p>
+					{/each}
+					<div bind:this={chatEnd}></div>
+				</section>
+				{#if canPost}
+					<div class="dock"><Composer action="?/send" placeholder="Message {ch.name}/chat" submit="Send" bind:parent bind:textarea={box} error={form?.error} /></div>
+				{:else if !data.viewer && data.signInEnabled}
+					<p class="hint"><a href="/login?returnTo={encodeURIComponent(chatHref)}">Sign in</a> with your atproto account to join the conversation.</p>
 				{/if}
-			{:else}
-				<p class="empty">No messages yet. Say hello.</p>
-			{/each}
-			<div bind:this={chatEnd}></div>
-		</section>
-		{#if canPost}
-			<div class="dock"><Composer action="?/send" placeholder="Message {ch.name}/chat" submit="Send" bind:parent error={form?.error} /></div>
-		{:else if !data.viewer && data.signInEnabled}
-			<p class="hint"><a href="/login?returnTo={encodeURIComponent(chatHref)}">Sign in</a> with your atproto account to join the conversation.</p>
-		{/if}
+			</div>
+			<Rail posts={railPosts} total={railPosts.length} bind:focused bind:lit
+				from={week[0] ? { label: shown.length > week.length || data.cursor ? '1 week ago' : ago(week[0].createdAt), title: fullDate(week[0].createdAt) } : undefined}
+				to={week.at(-1) ? { label: ago(week.at(-1)!.createdAt), title: fullDate(week.at(-1)!.createdAt) } : undefined}
+				actions={canPost ? messageAction : undefined} />
+		</div>
 	</div>
 {:else}
 	<TopBar icon={ch.private ? 'lock' : 'hash'} title={ch.name} description={ch.description}>
@@ -74,6 +111,15 @@
 <style>
 	.new-thread { padding: 0 0 16px; }
 	.chat { padding-bottom: 8px; }
+	.wide { max-width: 1200px; padding-top: 4px; }
+	.grid { display: grid; grid-template-columns: minmax(0, 1fr) 128px; gap: 48px; }
+	/* No dividers in chat; spacing alone separates people. */
+	.item { position: relative; isolation: isolate; padding: 6px 0; }
+	.item.run { padding-bottom: 0; }
+	.item.joined { padding-top: 0; }
+	.item::before { content: ""; position: absolute; inset: 0 -10px; z-index: -1; border-radius: 8px; background: transparent; transition: background-color .15s; }
+	.item.focus::before { background: color-mix(in srgb, var(--muted) 2.5%, transparent); }
+	@media (max-width: 1100px) { .grid { grid-template-columns: minmax(0, 1fr); } }
 	.more { display: block; padding: 10px 0; color: var(--accent); font-size: 14px; }
 	.dock { position: sticky; bottom: 0; padding: 12px 0 18px; background: linear-gradient(transparent, var(--bg) 26%); }
 	.hint { color: var(--muted); font-size: 14px; padding: 12px 0; }
