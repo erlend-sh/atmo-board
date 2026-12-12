@@ -1,0 +1,130 @@
+# Architecture
+
+atmo-board is a self-hosted web client for one [Colibri](https://colibri.social) community. It holds no content of its own. Colibri is the source of truth for channels, threads and messages. The atmosphere (atproto) provides identity, sign-in and the repos where members' messages live. atmo-board adds two things: pages that anyone can read without an account, and a forum-shaped UI for a community whose home app is a chat client.
+
+This page explains how those layers fit together and which tools each one uses.
+
+## The layers
+
+```mermaid
+flowchart LR
+  browser["Browser<br/>(guest or member)"] -->|HTML, then __data.json every 2 s| app
+  subgraph app["atmo-board (SvelteKit on Node, one per community)"]
+    cache["2-second shared read cache"]
+    reader["Reader client<br/>(app password)"]
+    oauth["Member sessions<br/>(atproto OAuth)"]
+  end
+  reader -->|XRPC + atproto-proxy| rpds["Reader's PDS"]
+  oauth -->|XRPC + atproto-proxy, DPoP| mpds["Member's PDS"]
+  rpds -->|service auth| appview["Colibri AppView<br/>did:web:api.colibri.social"]
+  mpds -->|service auth| appview
+  mpds -.->|space records| spaces[("Colibri Spaces")]
+  appview --- spaces
+```
+
+| Layer | What it owns | How atmo-board uses it |
+|---|---|---|
+| **atproto identity** | DIDs, handles, PDSes, OAuth | Members sign in with their own atproto account, and the reader account is an ordinary atproto account. |
+| **Colibri Spaces** | The community's structure (profile, configuration, members, moderation) and one space per channel and thread | Read through Colibri's AppView. Members' messages are written into these spaces. |
+| **Colibri AppView** | Indexing, permissions, the `social.colibri.beta.*` XRPC methods | Every read and every structural write (such as creating a thread) is a call to it, proxied through a PDS. |
+| **atmo-board** | Nothing persistent except sign-in sessions | Renders pages server-side, caches reads, keeps sessions. |
+
+## Building on Colibri
+
+### What Colibri gives us
+
+A Colibri community is a **Space** owned by the community's DID. Its configuration, member list and moderation state are spaces too. They are written by Colibri's AppView on the community's behalf. Each text channel and each thread is its own space:
+
+```
+at:space/{community}/social.colibri.beta.channel.text/{key}
+at:space/{community}/social.colibri.beta.channel.thread/{key}
+```
+
+Messages are `social.colibri.beta.message` records written into a channel's or thread's space by their author. Roles and channel permissions live in the community's configuration, and the AppView enforces them. See [atmospheric-group.md](atmospheric-group.md) for the Space model in detail, and for how it could later be linked to an Atmospheric Group.
+
+### The methods we call
+
+All of them are under `social.colibri.beta`, and all of them go to `did:web:api.colibri.social#colibri_appview` through a PDS, with an `atproto-proxy` header. The PDS mints the service-auth token, the same way colibri.social's own client works.
+
+| Purpose | Methods |
+|---|---|
+| Community and sidebar | `community.getCommunity`, `community.listCategories`, `community.listChannels`, `channel.getChannel` |
+| Threads | `thread.listThreads`, `thread.getThread`, `thread.create` |
+| Messages | `channel.listMessages`, for channels and threads alike (with `reverse` and `around` for paging and permalinks) |
+| People | `actor.getProfile` |
+| Writing messages | `com.atproto.space.createRecord` on the member's PDS, or Colibri's `polyfill.applyWrites` while that PDS doesn't host spaces yet. `polyfill.getStatus` says which. |
+
+The view types we rely on are in `src/lib/colibri/types.ts`. Space addressing and URL building are in `src/lib/colibri/space.ts`.
+
+### Reading without an account: the reader
+
+Colibri's AppView has no anonymous read path, so public pages are read as a **reader account**: a dedicated member of the community (for mu socials, `readerbot.mu.social`). The server logs in with an app password and makes every public read as that account (`src/lib/server/reader.ts`).
+
+- **What's public is what the reader can see.** Give the reader a role that can see exactly the public channels.
+- **A second guard.** Anything Colibri marks private is hidden from guests even if the reader can see it.
+- **One cache for everyone.** Reader answers are cached for `READ_CACHE_MS` (2 seconds) and shared by every visitor. Colibri sees the same load whether one person or a thousand have a page open.
+
+The Colibri team has approved public mirrors of this kind.
+
+### Members: their own view, their own writes
+
+A signed-in member's reads go through their own PDS (`src/lib/server/member.ts`), so they see the member-only channels their roles allow. `forumFor(locals)` in `src/lib/server/forum.ts` picks the member's client or the reader's for each request, so the pages don't need to know which one they got.
+
+Writes always use the member's session. Messages go into the right space, written by the author. New threads are created with `thread.create` on the AppView, and then the first message is posted.
+
+### Near-realtime without a socket
+
+Open pages call `invalidateAll()` every 2 seconds while the tab is visible (`src/lib/components/Poller.svelte`). The server answers from the shared cache, so this costs Colibri at most one call per page per cache window. Colibri's event stream for members is noted but not built. See [slow-realtime.md](slow-realtime.md).
+
+## Building on the atmosphere
+
+- **Identity.** Members are atproto accounts, known by DID and shown by handle. `/u/{handle}` resolves the handle through Colibri's `actor.getProfile`. The sign-in library resolves a handle to its PDS and authorization server with `@atcute/identity-resolver`.
+- **Sign-in.** Sign-in uses atproto OAuth as a confidential client, through `@svelte-atproto/oauth` (`src/lib/server/auth.ts`, `src/hooks.server.ts`). We ask for the same Colibri permission sets colibri.social's own client asks for (`permissionAccount`, `permissionCommunity`, `permissionMessaging`), minus voice, push and emoji. The client metadata and JWKS are served by the app itself.
+- **Data stays in repos.** Members' messages are records in their own repos and spaces. atmo-board never copies them into a database of its own. Removing atmo-board leaves the community exactly as it was.
+- **Sessions.** OAuth sessions and in-flight authorization state are stored as small JSON files under `DATA_DIR` (`src/lib/server/file-store.ts`). In production that is a persistent volume, so sign-ins survive redeploys.
+
+## Tech stack
+
+| Part | Choice | Notes |
+|---|---|---|
+| Framework | SvelteKit 3, Svelte 5 (runes), `adapter-node` | Server-rendered pages for fast first loads and link previews. Form actions handle posting. |
+| Starter | [atmo-kit](https://github.com/flo-bit/atmo-kit) | The project was seeded from it: its SvelteKit and Tailwind setup and its `@atmo-dev/kit` dependency. The UI itself follows the Atmo Board design (see below), and no kit components are in use yet. |
+| atproto | `@atcute` packages (`client`, `identity-resolver`, `lexicons`, `tid`) | Small, typed atproto building blocks. The app's own XRPC calls are plain `fetch` with an `atproto-proxy` header (`src/lib/server/xrpc.ts`), and `@atcute/tid` gives new messages sortable record keys. |
+| Sign-in | `@svelte-atproto/oauth` (on `@atcute/oauth-node-client`) | Two small pnpm patches live in `patches/`. One raises the token-response size cap, because Colibri's expanded permission sets exceed 8 KB. The other logs why an OAuth callback failed. |
+| Styling | Tailwind 4 plus `src/lib/styles/design.css` | The design tokens, prose and list styles are ported from the Atmo Board design. Components live in `src/lib/components/`. |
+| Config | `src/env.ts` via SvelteKit's `defineEnvVars` | Variables include `COLIBRI_COMMUNITY`, `COLIBRI_APPVIEW`, `READER_*`, `READ_CACHE_MS`, `PUBLIC_URL`, `SESSION_SECRET`, `OAUTH_PRIVATE_KEY` and `DATA_DIR`. |
+| Runtime | Node 22, pnpm 10, Docker | A two-stage `Dockerfile`. |
+| Hosting | Railway | Railway deploys `main` on merge. A volume is mounted at `/data`. |
+
+### Where things are
+
+```
+src/
+  env.ts                 environment variables
+  hooks.server.ts        sign-in handle, callback logging
+  lib/
+    colibri/             Colibri view types, space addresses, URLs
+    server/
+      reader.ts          the reader account's client and cache
+      member.ts          a signed-in member's client and writes
+      forum.ts           the pages' read API (sections, threads, messages, profiles)
+      xrpc.ts            fetch helpers, errors, the shared cache
+      auth.ts            OAuth setup and requested scopes
+      file-store.ts      on-disk store for sessions and OAuth state
+    components/          TopBar, ThreadList, Message, Composer, Avatar, Icon, Poller
+    styles/design.css    the Atmo Board design tokens
+  routes/
+    +page                Latest (all public threads)
+    c/[key]/[...rest]    a channel: chat row and threads, or its chat
+    t/[key]/[...rest]    a thread, with the timeline rail
+    u/[actor]            a profile
+    login                sign in with a handle
+```
+
+## Design choices, briefly
+
+- **One deployment per community.** The community is fixed by configuration, so a Colibri key alone rebuilds a full space address, and URLs stay short. See [url-design.md](url-design.md).
+- **No database.** Everything shown is read from Colibri through the cache. The only things on disk are sign-in sessions.
+- **Same permissions as Colibri.** atmo-board never decides who can see or post. The AppView does, using the reader's role for guests and the member's roles for members.
+- **Forum on top of chat.** Colibri threads become forum topics, a channel's own messages become a "chat" row above its threads, and Latest gathers threads across channels. See [all-threads.md](all-threads.md).
+- **Atmospheric Groups later, as an add-on.** Colibri Spaces are the source of truth today. A link to an Atmospheric Group would be optional and additive. See [atmospheric-group.md](atmospheric-group.md).
