@@ -25,17 +25,49 @@ export async function json(res: Response) {
 	return body;
 }
 
-// Short-lived cache: however many people read a page, Colibri sees at most one
-// request per query per ttl. Concurrent misses share one fetch.
-const cache = new Map<string, { at: number; ttl: number; value: Promise<unknown> }>();
+// Read cache, stale-while-revalidate. However many people read a page, Colibri
+// sees at most one request per query per ttl, and concurrent misses share one
+// fetch. Past its ttl an answer is still served at once (for up to STALE_MS)
+// while a fresh one loads in the background, so a page someone has already
+// seen, such as the one the back button returns to, never waits on Colibri.
+// The 2-second poll picks up the refreshed answer on its next tick.
+const STALE_MS = 10 * 60_000;
+interface Entry { at: number; ttl: number; value: Promise<unknown>; settled?: unknown; refreshing?: boolean }
+const cache = new Map<string, Entry>();
 
-export function cached<T>(key: string, ttl: number, load: () => Promise<T>): Promise<T> {
+function load<T>(key: string, ttl: number, fetcher: () => Promise<T>, prev?: Entry): Promise<T> {
+	const entry: Entry = { at: Date.now(), ttl, value: fetcher() };
+	entry.value.then(
+		(v) => {
+			entry.settled = v;
+			cache.set(key, entry);
+		},
+		() => {
+			// A failed refresh keeps the last good answer; a failed first load is forgotten.
+			if (prev?.settled !== undefined) cache.set(key, { ...prev, refreshing: false });
+			else if (cache.get(key) === entry) cache.delete(key);
+		}
+	);
+	if (!prev) cache.set(key, entry);
+	return entry.value as Promise<T>;
+}
+
+export function cached<T>(key: string, ttl: number, fetcher: () => Promise<T>): Promise<T> {
 	const now = Date.now();
 	const hit = cache.get(key);
 	if (hit && now - hit.at < hit.ttl) return hit.value as Promise<T>;
-	const value = load();
-	cache.set(key, { at: now, ttl, value });
-	value.catch(() => cache.delete(key));
-	if (cache.size > 5000) for (const [k, v] of cache) if (now - v.at > v.ttl) cache.delete(k);
-	return value;
+	if (hit && hit.settled !== undefined && now - hit.at < STALE_MS) {
+		if (!hit.refreshing) {
+			hit.refreshing = true;
+			load(key, ttl, fetcher, hit).catch(() => {});
+		}
+		return Promise.resolve(hit.settled as T);
+	}
+	if (cache.size > 5000) for (const [k, v] of cache) if (now - v.at > STALE_MS) cache.delete(k);
+	return load(key, ttl, fetcher);
+}
+
+/** Drops cached reads (not identity lookups), so the page after a write shows it. */
+export function forgetReads() {
+	for (const k of cache.keys()) if (!k.startsWith('host:')) cache.delete(k);
 }
