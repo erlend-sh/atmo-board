@@ -61,7 +61,13 @@ export function createForum(read: Read, publicOnly: boolean) {
 		const [{ categories }, { channels }] = await Promise.all([
 			read<{ categories: CategoryView[] }>(`${NS}.community.listCategories`, { community }, 30_000),
 			read<{ channels: ChannelView[] }>(`${NS}.community.listChannels`, { community }, 30_000)
-		]);
+		]).catch((e) => {
+			if (e instanceof XrpcError && /not a member/i.test(e.message))
+				error(503, publicOnly
+					? "This forum's reader account isn't a member of the community on Colibri yet."
+					: "You aren't a member of this community on Colibri yet. Join it there to read here.");
+			throw e;
+		});
 		const visible = (c: ChannelView) => c.type === CHANNEL_TEXT && c.viewer?.canRead !== false && !hide(c);
 		const placed = new Set(categories.flatMap((c) => c.channels.map((ch) => ch.space)));
 		const loose = channels.filter((c) => visible(c) && !placed.has(c.space));
