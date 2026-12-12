@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { joins } from '#lib/grouping.ts';
 	import { tick } from 'svelte';
 	import Composer from '#lib/components/Composer.svelte';
 	import Message from '#lib/components/Message.svelte';
@@ -103,9 +104,10 @@
 					</div>
 				{/if}
 				{#each data.messages as m, i (m.rkey)}
-					<div class="item" class:focus={picked === i + offset} role="presentation" onmouseenter={() => (focused = i + offset)} onclick={() => (focused = i + offset)}>
+					<!-- Successive posts by one person read as one post: no divider, avatar or name inside the run. -->
+					<div class="item" class:joined={joins(m, data.messages[i - 1])} class:run={joins(data.messages[i + 1], m)} class:focus={picked === i + offset} role="presentation" onmouseenter={() => (focused = i + offset)} onclick={() => (focused = i + offset)}>
 						{#if isMessage(m)}
-							<Message message={m} href={threadHref(t, m.rkey)} target={m.rkey === data.target}
+							<Message message={m} href={threadHref(t, m.rkey)} target={m.rkey === data.target} compact={joins(m, data.messages[i - 1])}
 								onreply={canPost ? () => { parent = { uri: m.uri, name: displayName(m.author) }; startReply(); } : undefined} />
 						{:else}
 							<p class="gone">Deleted message</p>
@@ -153,7 +155,9 @@
 	.flags { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 12px; }
 	.pill { font-size: 11px; font-weight: 500; letter-spacing: .03em; padding: 2px 7px; border-radius: 999px; background: var(--surface-2);
 		color: var(--muted); display: inline-flex; gap: 4px; align-items: center; }
-	.item { border-bottom: 1px solid var(--border); padding: 6px 0; }
+	.item { border-bottom: 1px solid color-mix(in srgb, var(--border) 55%, transparent); padding: 6px 0; }
+	.item.run { border-bottom: 0; padding-bottom: 0; }
+	.item.joined { padding-top: 0; }
 	.origin { margin: 6px 0 0 54px; font-size: 12.5px; color: var(--muted); }
 	.origin a { color: var(--accent); }
 	.gone { color: var(--muted); font-style: italic; padding: 8px 0 8px 54px; margin: 0; font-size: 14px; }

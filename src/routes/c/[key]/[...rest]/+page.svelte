@@ -1,10 +1,11 @@
 <script lang="ts">
+	import { joins } from '#lib/grouping.ts';
 	import Composer from '#lib/components/Composer.svelte';
 	import Message from '#lib/components/Message.svelte';
 	import ThreadList from '#lib/components/ThreadList.svelte';
 	import TopBar from '#lib/components/TopBar.svelte';
 	import { channelHref } from '#lib/colibri/space.ts';
-	import { isMessage, type MessageView } from '#lib/colibri/types.ts';
+	import { isMessage } from '#lib/colibri/types.ts';
 	import { displayName } from '#lib/names.ts';
 	import type { PageProps } from './$types';
 
@@ -14,10 +15,6 @@
 	let parent = $state<{ uri: string; name: string } | null>(null);
 	let composing = $state(false);
 	const chatHref = $derived(channelHref(ch, true));
-	// A message joins the one above it when the same person wrote it within five minutes.
-	const joins = (m: MessageView, prev: unknown) =>
-		isMessage(prev as MessageView) && (prev as MessageView).author.did === m.author.did && !isMessage(m.parent)
-		&& Date.parse(m.createdAt) - Date.parse((prev as MessageView).createdAt) < 5 * 60_000;
 	let chatEnd: HTMLElement | undefined = $state();
 	let first = true;
 	$effect(() => {
