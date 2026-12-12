@@ -1,16 +1,22 @@
 <script lang="ts">
 	import ThreadList from '#lib/components/ThreadList.svelte';
+	import TopBar from '#lib/components/TopBar.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
-	const channels = $derived(
-		new Map((data.sections ?? []).flatMap((s) => s.channels.map((c) => [c.space, c] as const)))
-	);
+	const channels = $derived(new Map((data.sections ?? []).flatMap((s) => s.channels.map((c) => [c.space, c] as const))));
 </script>
 
 {#if data.configured}
-	{#if data.community?.description}<p class="mb-4 text-base-600 dark:text-base-400">{data.community.description}</p>{/if}
-	<h1 class="mb-2 text-xl font-bold">Latest</h1>
-	<ThreadList threads={data.threads} {channels} />
-	{#if data.cursor}<a href="?cursor={encodeURIComponent(data.cursor)}" class="mt-4 inline-block text-accent-600 hover:underline">Older threads →</a>{/if}
+	<TopBar icon="home" title="index" description={data.community?.description}>
+		{#snippet pills()}<span class="pills"><a class="on" href="/">Latest</a></span>{/snippet}
+	</TopBar>
+	<div class="board">
+		<ThreadList threads={data.threads} people={data.people} faces={(t) => data.faces[t.space] ?? []} {channels} unread={!!data.viewer} />
+		{#if data.cursor}<a class="older" href="?cursor={encodeURIComponent(data.cursor)}">Older threads</a>{/if}
+	</div>
 {/if}
+
+<style>
+	.older { display: inline-block; margin-top: 14px; color: var(--accent); font-size: 14px; }
+</style>

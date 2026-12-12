@@ -146,7 +146,17 @@ export function createForum(read: Read, publicOnly: boolean) {
 		}
 	}
 
-	return { getCommunity, getSections, getChannel, listThreads, getThread, listMessages, getProfile };
+	/** Profiles for a set of DIDs, for avatar stacks. Unknown or failing ones are left out. */
+	async function getProfiles(dids: Iterable<string>, max = 80) {
+		const unique = [...new Set(dids)].slice(0, max);
+		const found = await Promise.all(unique.map((d) => getProfile(d).catch(() => undefined)));
+		return Object.fromEntries(found.filter((p) => !!p).map((p) => [p.did, p])) as Record<string, ProfileView>;
+	}
+
+	/** The people to show on a thread row: who started it, then the most recent posters. */
+	const facesOf = (t: ThreadView) => [...new Set([t.createdBy, t.lastMessage?.author, ...(t.participants ?? [])].filter((d) => !!d))].slice(0, 5) as string[];
+
+	return { getCommunity, getSections, getChannel, listThreads, getThread, listMessages, getProfile, getProfiles, facesOf };
 }
 
 export type Forum = ReturnType<typeof createForum>;

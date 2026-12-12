@@ -3,7 +3,7 @@ import { community, forum, signedIn } from '#lib/server/forum.ts';
 import { postMessage } from '#lib/server/member.ts';
 import { readText, writeFailed } from '#lib/server/actions.ts';
 import { channelHref, threadHref } from '#lib/colibri/space.ts';
-import type { ThreadView } from '#lib/colibri/types.ts';
+import { isMessage, type ThreadView } from '#lib/colibri/types.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 // /c/{key}/{slug}       the channel's threads
@@ -18,10 +18,24 @@ export const load: PageServerLoad = async ({ locals, params, url }) => {
 	const cursor = url.searchParams.get('cursor') ?? undefined;
 	if (chat) {
 		const page = await f.listMessages(channel.space, { cursor });
-		return { channel, chat, messages: page.messages.toReversed(), threads: [], cursor: page.cursor };
+		return { channel, chat, messages: page.messages.toReversed(), threads: [], cursor: page.cursor, people: {}, faces: {}, chatRow: null };
 	}
-	const page = await f.listThreads({ channel: params.key, cursor });
-	return { channel, chat, messages: [], threads: page.threads, cursor: page.cursor };
+	const [page, recent] = await Promise.all([
+		f.listThreads({ channel: params.key, cursor }),
+		f.listMessages(channel.space, { limit: 30 })
+	]);
+	const faces = Object.fromEntries(page.threads.map((t) => [t.space, f.facesOf(t)]));
+	const people = await f.getProfiles(Object.values(faces).flat());
+	// The chat row: who has spoken lately, newest first.
+	const latest = recent.messages.filter(isMessage);
+	const speakers = [...new Map(latest.map((m) => [m.author.did, m.author])).values()];
+	const dayAgo = Date.now() - 86_400_000;
+	const chatRow = {
+		participants: speakers.slice(0, 5),
+		active: new Set(latest.filter((m) => Date.parse(m.createdAt) > dayAgo).map((m) => m.author.did)).size,
+		lastActivityAt: latest[0]?.createdAt
+	};
+	return { channel, chat, messages: [], threads: page.threads, cursor: page.cursor, people, faces, chatRow };
 };
 
 export const actions: Actions = {

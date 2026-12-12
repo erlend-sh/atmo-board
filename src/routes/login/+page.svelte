@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { login } from '@svelte-atproto/oauth/client';
+	import TopBar from '#lib/components/TopBar.svelte';
 
 	let handle = $state('');
 	let busy = $state(false);
@@ -28,30 +29,34 @@
 
 <svelte:head><title>Sign in</title></svelte:head>
 
-<div class="mx-auto max-w-sm py-10">
-	<h1 class="text-2xl font-bold">Sign in</h1>
-	<p class="mt-2 text-base-600 dark:text-base-400">
-		Use your atproto account: the one you use for Bluesky or colibri.social. Your posts are written to your own
-		account, in this community's Colibri channels.
+<TopBar title="Sign in" />
+<div class="page narrow">
+	<h1>Sign in with your atproto account</h1>
+	<p class="lead">
+		The one you use for Bluesky or colibri.social. Your posts are written to your own account, in this community's
+		Colibri channels.
 	</p>
-	<form class="mt-6 space-y-3" onsubmit={submit}>
-		<label class="block">
-			<span class="text-sm font-semibold">Handle</span>
-			<input
-				bind:value={handle}
-				required
-				autocomplete="username"
-				autocapitalize="none"
-				spellcheck="false"
-				placeholder="you.bsky.social"
-				class="mt-1 w-full rounded-lg border border-base-300 bg-transparent px-3 py-2 dark:border-base-700"
-			/>
+	<form onsubmit={submit}>
+		<label>
+			<span>Handle</span>
+			<input bind:value={handle} required autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="you.bsky.social" />
 		</label>
-		<button disabled={busy} class="w-full rounded-lg bg-accent-600 py-2 font-semibold text-white hover:bg-accent-700 disabled:opacity-50">
-			{busy ? 'Redirecting…' : 'Continue'}
-		</button>
-		{#if failure}<p class="text-sm text-red-600">{failure}</p>{/if}
-		{#if callbackError === 'auth_denied'}<p class="text-sm text-red-600">Sign-in was cancelled.</p>
-		{:else if callbackError}<p class="text-sm text-red-600">Sign-in didn't complete ({callbackError}). Try again.</p>{/if}
+		<button class="btn primary" disabled={busy}>{busy ? 'Redirecting…' : 'Continue'}</button>
+		{#if failure}<p class="error">{failure}</p>{/if}
+		{#if callbackError === 'auth_denied'}<p class="error">Sign-in was cancelled.</p>
+		{:else if callbackError}<p class="error">Sign-in didn't complete ({callbackError}). Try again.</p>{/if}
 	</form>
 </div>
+
+<style>
+	.narrow { max-width: 440px; padding-top: 48px; }
+	h1 { font-size: 22px; font-weight: 600; }
+	.lead { color: var(--muted); margin: 8px 0 22px; text-wrap: pretty; }
+	form { display: grid; gap: 12px; }
+	label { display: grid; gap: 6px; }
+	label span { font-size: 13px; font-weight: 600; color: var(--text-2); }
+	input { height: 38px; padding: 0 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); font: inherit; }
+	input:focus { outline: none; border-color: var(--accent); }
+	.btn { justify-content: center; height: 38px; }
+	.error { color: var(--danger); font-size: 14px; margin: 0; }
+</style>
