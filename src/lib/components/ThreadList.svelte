@@ -28,9 +28,9 @@
 	<ol class="list" class:no-chan={!channels}>
 		{#if chat}
 			<li class="chat-row">
-				<span class="marks"></span>
+				<span class="marks"><span class="chat-ico"><Icon name="chat" size={14} /></span></span>
 				<a class="t" href={chat.href}><span class="tt">{#if chat.active}{chat.active} {chat.active === 1 ? 'person' : 'people'} recently active in chat{:else}No one recently active in chat{/if}</span></a>
-				<span class="faces">{#each chat.participants as p (p.did)}<span title={displayName(p)}><Avatar author={p} size={22} /></span>{/each}</span>
+				<span class="faces">{#each chat.participants as p (p.did)}<span title={displayName(p)}><Avatar author={p} size={18} /></span>{/each}</span>
 				{#if chat.lastActivityAt}<a class="age" href={chat.href} title={fullDate(chat.lastActivityAt)}>{age(chat.lastActivityAt)}</a>{:else}<span></span>{/if}
 			</li>
 		{/if}
@@ -81,7 +81,11 @@
 	.age { color: var(--muted); font-size: 13px; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 	/* The channel's chat: a plain row above the threads, set apart by its wording. */
 	.list li.chat-row { grid-template-columns: 28px minmax(0, 1fr) 110px 52px; }
-	.chat-row .t { font-weight: 400; color: var(--text-2); }
+	/* Smaller, italic and muted, with a quiet chat icon where unread marks go:
+	   distinct from the threads without a box around it. */
+	.chat-row .t { font-weight: 400; font-size: 14px; font-style: italic; color: var(--muted); }
+	.chat-row:hover .t { color: var(--text-2); }
+	.chat-ico { display: inline-flex; color: var(--muted); opacity: .8; }
 	@media (max-width: 1100px) {
 		li { grid-template-columns: 28px minmax(0, 1fr) 140px 52px; }
 		.no-chan li { grid-template-columns: 28px minmax(0, 1fr) 52px; }
