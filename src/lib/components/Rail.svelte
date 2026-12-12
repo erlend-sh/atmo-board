@@ -1,10 +1,9 @@
 <script lang="ts">
-	import type { Snippet } from 'svelte';
-	// The rail, far right of a thread or a chat: a grey map of the posts on the
+	// The rail, in the grey strip right of a thread or a chat: a grey map of the posts on the
 	// page, one segment per post sized by a crude guess at its length. Posts fully
 	// on screen are lit; the one last hovered or clicked (`focused`) is marked and
-	// numbered. Dates, the position and button labels appear on hover.
-	let { posts, total = posts.length, start = 0, from, to, focused = $bindable(null), lit = $bindable([]), actions }: {
+	// numbered. Dates and the position appear on hover.
+	let { posts, total = posts.length, start = 0, from, to, focused = $bindable(null), lit = $bindable([]) }: {
 		posts: { id: string; len: number }[];
 		total?: number;
 		/** How many posts come before the first one here, for the number shown. */
@@ -13,7 +12,6 @@
 		to?: { label: string; title?: string };
 		focused?: number | null;
 		lit?: number[];
-		actions?: Snippet;
 	} = $props();
 
 	// Each unit of length is UNIT px; a long run of posts is squeezed to fit MAX_TRACK.
@@ -51,8 +49,7 @@
 	const picked = $derived(focused !== null && focused < posts.length ? focused : (lit[0] ?? 0));
 </script>
 
-<aside class="rail" aria-label="Timeline">
-	{#if actions}<div class="rail-actions">{@render actions()}</div>{/if}
+<aside class="rail" aria-label="Timeline"><div class="col">
 	{#if from}
 		{#if from.href}<a class="when" href={from.href} title={from.title}>{from.label}</a>{:else}<span class="when" title={from.title}>{from.label}</span>{/if}
 	{/if}
@@ -61,15 +58,16 @@
 			<a class="seg" class:on={lit.includes(i)} class:focus={i === picked} onclick={() => (focused = i)} href="#{seg.id}" style:top="{seg.top}px" style:height="{seg.h}px" aria-label="Post {i + 1}"></a>
 		{/each}
 		{#if segments[picked]}
-			<span class="pos" style:top="{segments[picked].top + segments[picked].h / 2 - 9}px">{picked + 1 + start} / {total}</span>
+			<span class="pos" style:top="{segments[picked].top + segments[picked].h / 2 - 9}px">{picked + 1 + start} / {total}<small>posts</small></span>
 		{/if}
 	</div>
 	{#if to}<span class="when" title={to.title}>{to.label}</span>{/if}
-</aside>
+</div></aside>
 
 <style>
-	/* Centred in its column, on the reply button's axis. */
-	.rail { position: sticky; top: 68px; align-self: start; padding-top: 12px; font-size: 13px; color: var(--muted); display: flex; flex-direction: column; align-items: center; text-align: center; }
+	/* Pinned in the grey strip, under its search, towards the strip's left. */
+	.rail { position: fixed; top: 65px; right: 0; width: var(--strip); padding: 18px 24px 0 28px; font-size: 13px; color: var(--muted); z-index: 4; }
+	.col { width: max-content; display: flex; flex-direction: column; align-items: center; text-align: center; }
 	.when { display: block; opacity: 0; transition: opacity .15s; }
 	.rail:hover .when, .rail:focus-within .when { opacity: 1; }
 	a.when:hover { color: var(--text); }
@@ -78,13 +76,8 @@
 	.seg:hover { background: color-mix(in srgb, var(--muted) 60%, transparent); }
 	.seg.on { background: var(--muted); }
 	.seg.focus { left: -1px; width: 8px; background: var(--text-2); }
-	.pos { position: absolute; left: 16px; color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; opacity: 0; transition: opacity .15s; pointer-events: none; }
+	.pos { position: absolute; left: 16px; color: var(--text); font-weight: 600; line-height: 1.3; text-align: left; font-variant-numeric: tabular-nums; white-space: nowrap; opacity: 0; transition: opacity .15s; pointer-events: none; }
+	.pos small { display: block; font-weight: 400; font-size: 12px; line-height: 1.2; color: var(--muted); }
 	.rail:hover .pos, .rail:focus-within .pos { opacity: 1; }
-	.rail-actions { display: grid; justify-items: center; gap: 6px; margin-bottom: 14px; }
-	.rail-actions :global(.btn.icon-btn) { gap: 0; height: 28px; padding: 0 7px; }
-	.rail-actions :global(.lbl) { max-width: 0; overflow: hidden; white-space: nowrap; opacity: 0; transition: max-width .2s, opacity .15s, margin .2s; }
-	.rail-actions :global(.icon-btn:hover .lbl), .rail-actions :global(.icon-btn:focus-visible .lbl) { max-width: 100px; opacity: 1; margin-left: 6px; }
-	.rail-actions :global(.reply) { background: var(--surface-2); border-color: transparent; color: var(--text-2); }
-	.rail-actions :global(.reply:hover) { background: var(--border); color: var(--text); }
-	@media (max-width: 1100px) { .rail { display: none; } }
+	@media (max-width: 1099.98px) { .rail { display: none; } }
 </style>

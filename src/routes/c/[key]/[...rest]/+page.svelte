@@ -3,7 +3,6 @@
 	import Composer from '#lib/components/Composer.svelte';
 	import Message from '#lib/components/Message.svelte';
 	import Rail from '#lib/components/Rail.svelte';
-	import Icon from '#lib/components/Icon.svelte';
 	import { age, fullDate } from '#lib/time.ts';
 	import { tick } from 'svelte';
 	import ThreadList from '#lib/components/ThreadList.svelte';
@@ -48,15 +47,11 @@
 	});
 </script>
 
-{#snippet messageAction()}
-	<button class="btn small icon-btn reply" onclick={focusBox} aria-label="Message"><Icon name="replyArrow" /><span class="lbl">Message</span></button>
-{/snippet}
-
 <svelte:head><title>#{ch.name}{data.chat ? '/chat' : ''}</title></svelte:head>
 
 {#if data.chat}
 	<TopBar icon="chat" title="{ch.name}/chat" href={channelHref(ch)} />
-	<div class="page wide">
+	<div class="page wide chat-page">
 		<div class="grid">
 			<div class="content">
 				{#if data.cursor}<a class="more" href="?cursor={encodeURIComponent(data.cursor)}">Earlier messages</a>{/if}
@@ -77,15 +72,14 @@
 					<div bind:this={chatEnd}></div>
 				</section>
 				{#if canPost}
-					<div class="dock"><Composer action="?/send" placeholder="Message {ch.name}/chat" submit="Send" bind:parent bind:textarea={box} error={form?.error} /></div>
+					<div class="dock"><Composer inline action="?/send" placeholder="Message {ch.name}/chat" submit="Send" bind:parent bind:textarea={box} error={form?.error} /></div>
 				{:else if !data.viewer && data.signInEnabled}
 					<p class="hint"><a href="/login?returnTo={encodeURIComponent(chatHref)}">Sign in</a> with your atproto account to join the conversation.</p>
 				{/if}
 			</div>
 			<Rail posts={railPosts} total={railPosts.length} bind:focused bind:lit
 				from={week[0] ? { label: shown.length > week.length || data.cursor ? '1 week ago' : ago(week[0].createdAt), title: fullDate(week[0].createdAt) } : undefined}
-				to={week.at(-1) ? { label: ago(week.at(-1)!.createdAt), title: fullDate(week.at(-1)!.createdAt) } : undefined}
-				actions={canPost ? messageAction : undefined} />
+				to={week.at(-1) ? { label: ago(week.at(-1)!.createdAt), title: fullDate(week.at(-1)!.createdAt) } : undefined} />
 		</div>
 	</div>
 {:else}
@@ -112,16 +106,18 @@
 	.new-thread { padding: 0 0 16px; }
 	.chat { padding-bottom: 8px; }
 	.wide { max-width: 1200px; padding-top: 4px; }
-	.grid { display: grid; grid-template-columns: minmax(0, 1fr) 128px; gap: 48px; }
+	/* The page fills the card's height so the message box sits at the bottom, level with the profile box. */
+	.chat-page { flex: 1; display: flex; flex-direction: column; padding-bottom: 0; }
+	.grid { flex: 1; display: flex; flex-direction: column; }
+	.content { flex: 1; display: flex; flex-direction: column; }
 	/* No dividers in chat; spacing alone separates people. */
 	.item { position: relative; isolation: isolate; padding: 6px 0; }
 	.item.run { padding-bottom: 0; }
 	.item.joined { padding-top: 0; }
 	.item::before { content: ""; position: absolute; inset: 0 -10px; z-index: -1; border-radius: 8px; background: transparent; transition: background-color .15s; }
 	.item.focus::before { background: color-mix(in srgb, var(--muted) 2.5%, transparent); }
-	@media (max-width: 1100px) { .grid { grid-template-columns: minmax(0, 1fr); } }
 	.more { display: block; padding: 10px 0; color: var(--accent); font-size: 14px; }
-	.dock { position: sticky; bottom: 0; padding: 12px 0 18px; background: linear-gradient(transparent, var(--bg) 26%); }
+	.dock { position: sticky; bottom: 0; margin-top: auto; padding: 12px 0 8px; background: linear-gradient(transparent, var(--bg) 26%); }
 	.hint { color: var(--muted); font-size: 14px; padding: 12px 0; }
 	.hint a { color: var(--accent); }
 </style>

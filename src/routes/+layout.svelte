@@ -30,8 +30,6 @@
 	}
 	$effect(() => { page.url.pathname; drawer.open = false; });
 	const path = $derived(page.url.pathname);
-	// Threads and channel chat stretch to full width; every other page gets the narrow card.
-	const wide = $derived(path.startsWith('/t/') || (path.startsWith('/c/') && path.endsWith('/chat')));
 	// The channel this page belongs to: its own page, or the channel a thread is in.
 	const currentKey = $derived(
 		path.startsWith('/c/') ? page.params.key
@@ -56,7 +54,7 @@
 		</p>
 	</main>
 {:else}
-	<div class="shell" class:narrow={!wide}>
+	<div class="shell">
 		<aside class:open={drawer.open}>
 			<a class="side-head" href="/">
 				{#if data.community.picture}<img class="logo" src={data.community.picture} alt="" />
@@ -98,6 +96,14 @@
 		</aside>
 		{#if drawer.open}<button class="scrim" aria-label="Close channels" onclick={() => (drawer.open = false)}></button>{/if}
 		<main>{@render children()}</main>
+		<!-- The grey strip right of the card: search at the top; a thread's or chat's timeline sits below it. -->
+		<div class="strip">
+			<!-- Search: a placeholder for now; it doesn't search yet. -->
+			<form class="search" role="search" onsubmit={(e) => e.preventDefault()}>
+				<Icon name="search" size={14} />
+				<input type="search" placeholder="Search" aria-label="Search posts (coming soon)" title="Search is coming soon" autocomplete="off" />
+			</form>
+		</div>
 		<Poller />
 	</div>
 {/if}
@@ -106,13 +112,21 @@
 	/* Discourse's single-community shell with Discord's #channel sidebar. The
 	   content is a card on the sidebar's grey: rounded and boxed at the top,
 	   flowing straight down at the bottom. */
-	/* The sidebar stays at the left edge, so its divider runs to the screen's edge. The card keeps a comfortable
-	   right margin; on the index, list and directory pages it narrows until the grey on its right matches the
-	   sidebar's width (shrinking back below about 1310px wide). Threads and chat stretch to full width, and the
-	   card stretches and contracts between the two. */
-	.shell { display: grid; grid-template-columns: 268px minmax(0, 1fr); min-height: 100vh; padding-right: 24px; transition: padding-right .25s ease; }
-	.shell.narrow { padding-right: clamp(24px, calc(100vw - 1040px), 268px); }
-	@media (prefers-reduced-motion: reduce) { .shell { transition: none; } }
+	/* The sidebar stays at the left edge, so its divider runs to the screen's edge. On every page the card leaves
+	   a grey strip on its right, as wide as the sidebar on a wide screen (--strip, set in design.css). Search is
+	   pinned at the strip's top, and a thread's or chat's timeline sits below it. Below 1100px the strip shrinks
+	   to a margin and search moves back into the top bar. */
+	.shell { display: grid; grid-template-columns: 268px minmax(0, 1fr); min-height: 100vh; padding-right: var(--strip); }
+	.strip { display: none; }
+	@media (min-width: 1100px) {
+		.strip { display: flex; align-items: center; position: fixed; top: 8px; right: 0; width: var(--strip); height: 57px; padding: 0 24px; z-index: 5; }
+		.search { position: relative; flex: 1; display: flex; align-items: center; }
+		.search :global(svg) { position: absolute; left: 10px; color: var(--muted); pointer-events: none; }
+		/* A shade lighter than the grey, like the profile box: no white field, no border. */
+		.search input { width: 100%; height: 34px; border-radius: 6px; border: 1px solid transparent; background: color-mix(in srgb, var(--sidebar) 45%, var(--bg));
+			color: var(--text); padding: 0 10px 0 32px; font: inherit; font-size: 14px; }
+		.search input:focus { outline: none; border-color: var(--border); background: var(--bg); }
+	}
 	aside { display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; background: var(--sidebar); }
 	/* Its divider lines up with the top bar's: 8px shell padding + 1px card border + 56px bar. */
 	.side-head { flex: none; height: 65px; padding: 8px 14px 0; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; }
@@ -147,7 +161,7 @@
 	.setup h1 { font-size: 24px; }
 	.setup p { color: var(--muted); }
 	@media (max-width: 820px) {
-		.shell, .shell.narrow { grid-template-columns: minmax(0, 1fr); padding-right: 0; }
+		.shell { grid-template-columns: minmax(0, 1fr); padding-right: 0; }
 		aside { position: fixed; inset: 0 auto 0 0; width: min(300px, 86vw); height: auto; z-index: 40; transform: translateX(-105%);
 			transition: transform .2s; padding-top: env(safe-area-inset-top, 0px); }
 		aside.open { transform: none; box-shadow: 0 0 50px rgb(0 0 0 / .35); }

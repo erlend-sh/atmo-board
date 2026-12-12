@@ -43,10 +43,6 @@
 	});
 </script>
 
-{#snippet replyAction()}
-	<button class="btn small icon-btn reply" onclick={startReply} aria-label="Reply"><Icon name="replyArrow" /><span class="lbl">Reply</span></button>
-{/snippet}
-
 <svelte:head>
 	<title>{t.name}</title>
 	{#if description}<meta name="description" content={description} />{/if}
@@ -54,7 +50,11 @@
 	<link rel="canonical" href={threadHref(t)} />
 </svelte:head>
 
-<TopBar title={t.name} under={data.channel ? { icon: data.channel.private ? 'lock' : 'hash', label: data.channel.name, href: channelHref(data.channel) } : undefined} />
+<TopBar title={t.name} under={data.channel ? { icon: data.channel.private ? 'lock' : 'hash', label: data.channel.name, href: channelHref(data.channel) } : undefined}>
+	{#snippet actions()}
+		{#if canPost && !data.cursor}<button class="btn square" onclick={startReply} aria-label="Reply" title="Reply"><Icon name="replyArrow" /></button>{/if}
+	{/snippet}
+</TopBar>
 <div class="page wide">
 	<div class="grid">
 		<div class="content">
@@ -103,14 +103,12 @@
 
 		<Rail posts={railPosts} {total} bind:focused bind:lit
 			from={{ label: ago(t.createdAt), href: threadHref(t), title: fullDate(t.createdAt) }}
-			to={{ label: ago(t.lastActivityAt), title: fullDate(t.lastActivityAt) }}
-			actions={canPost ? replyAction : undefined} />
+			to={{ label: ago(t.lastActivityAt), title: fullDate(t.lastActivityAt) }} />
 	</div>
 </div>
 
 <style>
 	.wide { max-width: 1200px; padding-top: 4px; }
-	.grid { display: grid; grid-template-columns: minmax(0, 1fr) 128px; gap: 48px; }
 	.flags { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 12px; }
 	.pill { font-size: 11px; font-weight: 500; letter-spacing: .03em; padding: 2px 7px; border-radius: 999px; background: var(--surface-2);
 		color: var(--muted); display: inline-flex; gap: 4px; align-items: center; }
@@ -128,7 +126,4 @@
 	.item { position: relative; isolation: isolate; }
 	.item::before { content: ""; position: absolute; inset: 0 -10px; z-index: -1; border-radius: 8px; background: transparent; transition: background-color .15s; }
 	.item.focus::before { background: color-mix(in srgb, var(--muted) 2.5%, transparent); }
-	@media (max-width: 1100px) {
-		.grid { grid-template-columns: minmax(0, 1fr); }
-	}
 </style>
