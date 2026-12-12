@@ -71,23 +71,16 @@
 	<link rel="canonical" href={threadHref(t)} />
 </svelte:head>
 
-{#if data.channel}
-	<TopBar icon={data.channel.private ? 'lock' : 'hash'} title={data.channel.name} href={channelHref(data.channel)} />
-{:else}
-	<TopBar icon="hash" title={t.name} />
-{/if}
+<TopBar title={t.name} under={data.channel ? { icon: data.channel.private ? 'lock' : 'hash', label: data.channel.name, href: channelHref(data.channel) } : undefined} />
 <div class="page wide">
 	<div class="grid">
 		<div class="content">
-			<div class="head">
-				<h1>{t.name}</h1>
-				{#if t.locked || t.closedAt}
-					<p class="flags">
-						{#if t.locked}<span class="pill"><Icon name="lock" size={12} /> locked</span>{/if}
-						{#if t.closedAt}<span class="pill">✓ closed</span>{/if}
-					</p>
-				{/if}
-			</div>
+			{#if t.locked || t.closedAt}
+				<p class="flags">
+					{#if t.locked}<span class="pill"><Icon name="lock" size={12} /> locked</span>{/if}
+					{#if t.closedAt}<span class="pill">✓ closed</span>{/if}
+				</p>
+			{/if}
 
 			{#if data.target}<a class="more" href={threadHref(t)}>From the start</a>{/if}
 			<section class="posts" aria-label="Posts">
@@ -145,9 +138,7 @@
 <style>
 	.wide { max-width: 1200px; }
 	.grid { display: grid; grid-template-columns: minmax(0, 1fr) 128px; gap: 48px; }
-	.head { margin-bottom: 16px; }
-	h1 { font-size: 26px; font-weight: 600; letter-spacing: -.01em; text-wrap: balance; overflow-wrap: anywhere; }
-	.flags { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0 0; }
+	.flags { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 12px; }
 	.pill { font-size: 11px; font-weight: 500; letter-spacing: .03em; padding: 2px 7px; border-radius: 999px; background: var(--surface-2);
 		color: var(--muted); display: inline-flex; gap: 4px; align-items: center; }
 	.posts { border-top: 1px solid var(--border); }
