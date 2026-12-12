@@ -6,7 +6,7 @@
 	import Avatar from './Avatar.svelte';
 	import Icon from './Icon.svelte';
 
-	/** A channel's own chat, shown as a speech bubble above its threads. Chat never shows a count. */
+	/** A channel's own chat, shown as the first row above its threads. Chat never shows an unread count. */
 	type ChatRow = { href: string; participants: ProfileView[]; active: number; lastActivityAt?: string };
 	let { threads, people = {}, faces, channels, chat, unread = false, empty = 'No threads yet.' }: {
 		threads: ThreadView[];
@@ -28,11 +28,10 @@
 	<ol class="list" class:no-chan={!channels}>
 		{#if chat}
 			<li class="chat-row">
-				<span class="marks"></span>
-				<a class="t" href={chat.href}><span class="tt">chat</span>{#if chat.active}<span class="active">{chat.active} {chat.active === 1 ? 'person' : 'people'} recently active</span>{/if}</a>
-				<span class="faces">{#each chat.participants as p (p.did)}<span title={displayName(p)}><Avatar author={p} size={22} /></span>{/each}</span>
-				{#if chat.lastActivityAt}<a class="age" href={chat.href} title={fullDate(chat.lastActivityAt)}>{age(chat.lastActivityAt)}</a>{:else}<span></span>{/if}
-				<svg class="tail" viewBox="0 0 22 14" aria-hidden="true"><path class="fill" d="M19 -1.5V0C19 6 15 11.5 2 13C9 9.5 11 5 11 0V-1.5Z" /><path class="edge" d="M19 0C19 6 15 11.5 2 13C9 9.5 11 5 11 0" /></svg>
+				<span class="chat-ico"><Icon name="chat" size={14} /></span>
+				<a class="t" href={chat.href}>{#if chat.active}{chat.active} {chat.active === 1 ? 'person' : 'people'} recently active in chat{:else}No one recently active in chat{/if}</a>
+				{#if chat.participants.length}<span class="faces">{#each chat.participants as p (p.did)}<span title={displayName(p)}><Avatar author={p} size={18} /></span>{/each}</span>{/if}
+				{#if chat.lastActivityAt}<span class="sep" aria-hidden="true">·</span><a class="age" href={chat.href} title={fullDate(chat.lastActivityAt)}>{age(chat.lastActivityAt)}</a>{/if}
 			</li>
 		{/if}
 		{#each threads as t (t.space)}
@@ -62,8 +61,11 @@
 	   markers sit centred under its icon. The whole row is the thread's link. */
 	.list { list-style: none; margin: 0; padding: 0; }
 	li { position: relative; display: grid; grid-template-columns: 28px minmax(0, 1fr) 110px 170px 52px; gap: 14px; align-items: center;
-		padding: 9px 10px 9px max(0px, calc(var(--head-x) - 42px)); border-radius: 8px; transition: background-color .15s; }
-	.no-chan li { grid-template-columns: 28px minmax(0, 1fr) 110px 52px; }
+		padding: 9px 15px 9px max(0px, calc(var(--head-x) - 42px)); border-radius: 8px; transition: background-color .15s; }
+	/* Both views end the times at the same right edge, a few pixels inside the
+	   end of the top bar's button. Channel pages have no channel column, so the
+	   time column is narrow there to keep it close to the avatars. */
+	.no-chan li { grid-template-columns: 28px minmax(0, 1fr) 110px 28px; }
 	li:hover { background: var(--surface-2); }
 	.t::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
 	.chan, .age, .faces { position: relative; z-index: 1; }
@@ -79,28 +81,28 @@
 	.chan { color: var(--muted); font-size: 13px; display: inline-flex; gap: 3px; align-items: center; white-space: nowrap; min-width: 0; }
 	.cn { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 	.chan:hover, .age:hover { color: var(--text); }
-	.age { color: var(--muted); font-size: 13px; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
-	/* The channel's chat: a wide speech bubble, tail at the bottom right, inset
-	   16px with the marker column shrunk to match. */
-	.list li.chat-row { --bub: var(--bg); margin: 2px 0 14px 16px; grid-template-columns: 11px minmax(0, 1fr) 110px 52px;
-		border: 1px solid var(--border); border-radius: 14px; background: var(--bub); }
-	.list li.chat-row:hover { --bub: var(--surface-2); }
-	.chat-row .t { font-weight: 400; color: var(--text-2); }
-	.tail { position: absolute; right: 22px; bottom: -8.5px; width: 14.7px; height: 9.3px; overflow: visible; pointer-events: none; }
-	.tail .fill { fill: var(--bub); transition: fill .15s; }
-	.tail .edge { fill: none; stroke: var(--border); stroke-width: 1; vector-effect: non-scaling-stroke; }
-	.active { font-size: 13px; font-weight: 400; color: var(--muted); white-space: nowrap; }
+	.age { justify-self: end; color: var(--muted); font-size: 13px; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+	/* The channel's chat: a plain row above the threads, set apart by its wording. */
+	/* The channel's chat: one centred group (icon, text, faces, time) instead of
+	   a row stretched across the columns. Smaller, italic and muted, so it reads
+	   as a different kind of thing from the threads below. */
+	.list li.chat-row { display: flex; justify-content: center; align-items: center; gap: 10px; padding: 3px 10px; margin: -8px 0 2px; }
+	.chat-row .t { flex: 0 1 auto; display: inline; font-weight: 400; font-size: 14px; font-style: italic; color: var(--muted);
+		overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+	.chat-row:hover .t { color: var(--text-2); }
+	.chat-ico { display: inline-flex; color: var(--muted); opacity: .8; }
+	.chat-row .sep { color: var(--muted); margin: 0 -4px; }
+	.chat-row .age { text-align: left; }
 	@media (max-width: 1100px) {
 		li { grid-template-columns: 28px minmax(0, 1fr) 140px 52px; }
-		.no-chan li { grid-template-columns: 28px minmax(0, 1fr) 52px; }
-		.list li.chat-row { grid-template-columns: 11px minmax(0, 1fr) 52px; }
+		.no-chan li { grid-template-columns: 28px minmax(0, 1fr) 36px; }
+		.chat-row .faces { display: flex; }
 		.faces { display: none; }
 	}
 	@media (max-width: 820px) {
 		.list { margin-left: -10px; }
 		li, .no-chan li { grid-template-columns: 34px minmax(0, 1fr) auto auto; gap: 8px; padding-left: 10px; }
 		.no-chan li { grid-template-columns: 34px minmax(0, 1fr) auto; }
-		.list li.chat-row { margin-left: 0; grid-template-columns: 33px minmax(0, 1fr) auto; }
 		.marks { transform: none; }
 		.chan { max-width: 34vw; }
 		.tt { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.3; }
