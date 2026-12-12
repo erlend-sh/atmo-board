@@ -1,18 +1,8 @@
 # URL design
 
-atmo-board follows Discourse's URL design, with one change: the identity of a page is a key that comes first, and the slug after it is only decoration.
+atmo-board follows Discourse's URL design, with one change: the identity of a page is a key that comes first, and the slug after it is only decoration. Discourse's URLs (`/t/{slug}/{id}`) are short and readable, and they keep working after a rename because the ID, not the slug, identifies the page.
 
 This combines items 2 and 6 of `atmo-board-requirements.md` in the project notes. Discourse's own scheme is kept as a reference at the end.
-
-## Why not atmoBB's URLs
-
-[atmoBB's URLs are brittle](https://atmobb.app/t/atmobb-discussion/url-structure/did:plc:6cbrxnrfmwpb7rhjkihqezzh/3mvj3z46huj2c#post-3mxbfplkkuh2v). A thread URL there looks like
-
-```
-/t/atmobb-discussion/url-structure/did:plc:6cbrxnrfmwpb7rhjkihqezzh/3mvj3z46huj2c
-```
-
-It spells out the board, the slug, the author's DID and the record key. That makes links long and hard to read, and every part is something that can change or that a reader doesn't need. Discourse's URLs (`/t/{slug}/{id}`, `/c/{slug}/{id}`) are short and readable, and they keep working after a rename because the ID, not the slug, identifies the page.
 
 ## Keys
 
