@@ -148,12 +148,11 @@
 </div>
 
 <style>
-	.wide { max-width: 1200px; }
+	.wide { max-width: 1200px; padding-top: 4px; }
 	.grid { display: grid; grid-template-columns: minmax(0, 1fr) 128px; gap: 48px; }
 	.flags { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 12px; }
 	.pill { font-size: 11px; font-weight: 500; letter-spacing: .03em; padding: 2px 7px; border-radius: 999px; background: var(--surface-2);
 		color: var(--muted); display: inline-flex; gap: 4px; align-items: center; }
-	.posts { border-top: 1px solid var(--border); }
 	.item { border-bottom: 1px solid var(--border); padding: 6px 0; }
 	.origin { margin: 6px 0 0 54px; font-size: 12.5px; color: var(--muted); }
 	.origin a { color: var(--accent); }
@@ -165,7 +164,7 @@
 	.closed a { color: var(--accent); }
 	/* The rail, far right: a grey map of the thread, one segment per post.
 	   Dates, the position and button labels appear on hover. */
-	.rail { position: sticky; top: 76px; align-self: start; padding-top: 0; font-size: 13px; color: var(--muted); }
+	.rail { position: sticky; top: 68px; align-self: start; padding-top: 12px; font-size: 13px; color: var(--muted); }
 	.when { display: block; opacity: 0; transition: opacity .15s; }
 	.rail:hover .when, .rail:focus-within .when { opacity: 1; }
 	a.when:hover { color: var(--text); }
