@@ -43,20 +43,26 @@
 			return seg;
 		});
 	});
-	// The post at the middle of the screen, lit on the rail.
-	let current = $state(0);
+	// The posts fully on screen (below the sticky header), lit on the rail. A
+	// post taller than the screen counts while it covers the middle.
+	let lit = $state<number[]>([]);
 	$effect(() => {
 		const ids = railPosts.map((p) => p.id);
 		const onScroll = () => {
-			const mid = window.innerHeight / 2;
-			let at = 0;
-			ids.forEach((id, i) => { const el = document.getElementById(id); if (el && el.getBoundingClientRect().top < mid) at = i; });
-			current = at;
+			const top = document.querySelector('.top')?.getBoundingClientRect().bottom ?? 0;
+			const bottom = window.innerHeight, mid = (top + bottom) / 2;
+			const rects = ids.map((id) => document.getElementById(id)?.getBoundingClientRect());
+			let on = rects.flatMap((r, i) => (r && r.top >= top - 1 && r.bottom <= bottom + 1 ? [i] : []));
+			if (!on.length) on = rects.flatMap((r, i) => (r && r.top <= mid && r.bottom >= mid ? [i] : []));
+			lit = on;
 		};
 		onScroll();
 		window.addEventListener('scroll', onScroll, { passive: true });
-		return () => window.removeEventListener('scroll', onScroll);
+		window.addEventListener('resize', onScroll);
+		return () => { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); };
 	});
+	const litFirst = $derived(lit[0] ?? 0);
+	const litLast = $derived(lit.at(-1) ?? 0);
 
 	$effect(() => {
 		const target = data.target;
@@ -121,10 +127,10 @@
 			<a class="when" href={threadHref(t)} title={fullDate(t.createdAt)}>{ago(t.createdAt)}</a>
 			<div class="track" style:height="{TRACK}px">
 				{#each segments as seg, i (seg.id)}
-					<a class="seg" class:on={i === current} href="#{seg.id}" style:top="{seg.top}px" style:height="{seg.h}px" aria-label="Post {i + 1}"></a>
+					<a class="seg" class:on={lit.includes(i)} href="#{seg.id}" style:top="{seg.top}px" style:height="{seg.h}px" aria-label="Post {i + 1}"></a>
 				{/each}
-				{#if segments[current]}
-					<span class="pos" style:top="{segments[current].top + segments[current].h / 2 - 9}px">{current + 1} / {total}</span>
+				{#if segments[litFirst] && segments[litLast]}
+					<span class="pos" style:top="{(segments[litFirst].top + segments[litLast].top + segments[litLast].h) / 2 - 9}px">{litFirst === litLast ? litFirst + 1 : `${litFirst + 1}–${litLast + 1}`} / {total}</span>
 				{/if}
 			</div>
 			<span class="when" title={fullDate(t.lastActivityAt)}>{ago(t.lastActivityAt)}</span>
