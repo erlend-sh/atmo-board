@@ -1,0 +1,17 @@
+import { defineEnvVars } from '@sveltejs/kit/env';
+
+const optional = (value: string | undefined) => value || undefined;
+
+export const variables = defineEnvVars({
+	/** The Colibri community this forum shows. */
+	COLIBRI_COMMUNITY: { schema: (v) => v || 'did:plc:zsqhucgfr3vai5hzfatrto4m' },
+	/** The community's managing AppView. */
+	COLIBRI_APPVIEW: { schema: (v) => v || 'did:web:api.colibri.social' },
+	/** The reader account: a community member whose view is shown to everyone. */
+	READER_IDENTIFIER: { schema: optional },
+	READER_APP_PASSWORD: { schema: optional },
+	// Skips DID resolution when set (handy for a PDS you already know).
+	READER_PDS: { schema: optional },
+	/** How long a public read is reused, in milliseconds. */
+	READ_CACHE_MS: { schema: (v) => Number(v || 2000) }
+});

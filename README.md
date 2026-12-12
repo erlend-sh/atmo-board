@@ -1,62 +1,59 @@
 # atmo-board
 
-An atmospheric comms application: Discourse on atproto, a little more minimal, with Discord's channels. One install is one forum, and each forum is an [Atmospheric Group](https://tangled.org/opensocial.group/proposal).
+A web-first, anonymously readable forum for a [Colibri](https://colibri.social) community.
 
-- **Threads all the way down.** A channel is a thread with a sidebar entry. Its own posts are the channel's untitled chat, and its child threads are the named threads.
-- **Discourse URLs.** `/t/{key}/{slug}/{n}` points at post *n*, a channel is `/c/{key}/{slug}` and its chat `/c/{key}/{slug}/chat`, `/p/{key}` is a permalink, and stale slugs redirect. A key is 10 base32 characters of the sha256 of the record's at-uri.
-- **Slow realtime.** Pages are server-rendered, and an open tab polls for change hints every 15 seconds.
+A community makes its space on colibri.social and self-hosts this app on its own domain, for example `forum.atmosphere.community`. Anyone can read the public channels and threads without an account; members sign in with their atproto account to post (milestone 2). Content stays in Colibri: the forum is another client for the same community, built for fast first loads the way [atmoBB](https://github.com/keithk/atmoBB) is.
 
-The stack follows [atmoBB](https://github.com/keithk/atmoBB): SvelteKit (Svelte 5, adapter-node) for the web app, and [HappyView](https://github.com/gamesgamesgamesgamesgames/happyview) as the appview. The whole API is HappyView XRPC (`dev.atmoboard.*`), written in Lua, and forum content lives in HappyView's permissioned spaces.
+The first community is mu.social (`did:plc:zsqhucgfr3vai5hzfatrto4m`).
 
-## Run the local demo
+The full design is in the spec, *atmo-board on Colibri: architecture and build spec*. The old HappyView prototype is on `main` before this rewrite; `preview/` keeps its design mock.
 
-You need Docker (with Compose), [bun](https://bun.sh), Node 22.19 or newer, `curl`, `jq` and `openssl`. No PDS or atproto account is needed: the demo lets you sign in as a seeded member.
+## How reading works
+
+Colibri's AppView has no anonymous read path, so the server reads as a **reader account**: an ordinary member of the community. Each read goes to the reader's PDS with an `atproto-proxy` header naming Colibri's AppView, and the PDS adds the service auth. Answers are cached for 2 seconds and shared between everyone, so Colibri sees the same load whether one person or a thousand have a page open.
+
+**What's public is what the reader can see.** Give the reader a role (for example `public-reader`) and make exactly the channels you want public visible to it. As a second guard, anything Colibri marks private is never shown, even if the reader can see it. Use a dedicated account, never an admin's.
+
+Open pages refresh every 2 seconds while visible. See [docs/slow-realtime.md](docs/slow-realtime.md).
+
+## URLs
+
+| Path | Page |
+|---|---|
+| `/` | Latest threads across the public channels |
+| `/c/{channel}/{slug}` | A channel's threads |
+| `/c/{channel}/{slug}/chat` | A channel's own messages |
+| `/t/{thread}/{slug}` | A thread from the start |
+| `/t/{thread}/{slug}/{message}` | A thread opened at one message |
+| `/u/{handle}` | A profile |
+
+Keys are Colibri record keys. The slug is decoration: a wrong one redirects to the right one.
+
+## Run it
+
+Node 22 and pnpm 10.
 
 ```sh
-bun install
-sh appview/demo.sh   # starts Postgres and HappyView, configures them, seeds a demo forum
-bun run dev          # http://127.0.0.1:5173
+pnpm install
+cp .env.example .env   # fill in the reader account
+pnpm dev
 ```
 
-`appview/demo.sh` writes `.env` with fresh secrets, creates a HappyView operator key and API client, installs the lexicons, Lua endpoints and derived tables, and seeds a forum with five channels (one of them private) and some conversation, including a whisper and a flag waiting in the review queue. It's safe to rerun.
+Without a reader account the site shows a setup notice. Setting up the reader:
 
-On the sign-in page you can be **Alice** (admin), **Maya** (moderator), **Bob** or **Sam**, or arrive as a newcomer and join the forum. Open a second browser profile as someone else to watch posts arrive by polling.
+1. Create an atproto account for it (on bsky.social or any PDS that supports spaces) and an app password.
+2. Join the community with it, and give it the role your public channels are visible to.
+3. Set `READER_IDENTIFIER` (handle or DID) and `READER_APP_PASSWORD`.
 
-The same page also takes a real atproto handle. Sign-in is OAuth through HappyView's SDK, asking only for the bare `atproto` scope: it proves who you are, and your posts are written through the forum's space rather than to your PDS. Locally it uses atproto's loopback client, so it works from `http://127.0.0.1:5173` with no hosted metadata. In production, set `ATMOBOARD_APP_URL` to the https URL (its `/oauth-client-metadata.json` becomes the client_id, and the HappyView API client must be registered with it) and give `DATA_DIR` a persistent volume.
+`pnpm check` type-checks, `pnpm build` builds a Node server into `build/`, and `pnpm start` runs it. The `Dockerfile` builds the same thing as an image.
 
-To start over, run `docker compose down -v` and then `sh appview/demo.sh` again.
+## Stack
 
-## Layout
-
-| Path | What |
-|---|---|
-| `lexicons/` | `dev.atmoboard.*` records, queries and procedures, plus a vendored subset of the `group.opensocial.*` drafts. Generated: edit `scripts/lexicons.py` and rerun it |
-| `appview/lua/` | One Lua script per XRPC method. `_lib.lua` is prepended to each by `setup.sh` |
-| `appview/schema.sql` | Derived tables: items and keys, channels, read state, revisions, reports, trust inputs, the change log |
-| `appview/setup.sh` | Idempotent HappyView configuration; run after every deploy |
-| `appview/demo.sh`, `seed-dev.mjs` | The local demo |
-| `src/` | The SvelteKit web app |
-| `infra/`, `Dockerfile`, `.railway/` | The release stack: Compose bundle, app image, Caddy edge, Railway IaC |
-| `src/lib/server/oauth/` | atproto OAuth through `@happyview/oauth-client-node`, ported from atmoBB |
+SvelteKit 3 (Svelte 5, adapter-node), Tailwind 4 and [atmo-kit](https://github.com/flo-bit/atmo-kit) components. Colibri reads are in `src/lib/server/` and the view types in `src/lib/colibri/`.
 
 ## Status
 
-- Milestone 1: channels, chat, threads, replies, unread counts, polling, permalinks and the demo sign-in.
-- Milestone 2: reactions, edits with history, author deletes, search (`/search`, narrowable by member or thread), watching and muting threads and channels, and atproto OAuth sign-in.
-- Milestone 3: trust levels, moderation, and private spaces (below).
-
-Milestone 4 is the deployment: see [docs/deploy.md](docs/deploy.md) for Railway or self-hosted Compose.
-
-The interface takes Skyreader's look. Besides Index and the channels, the sidebar has pages that gather channels: **Working groups** and **Projects** (cards, plus one board of all their threads) and **Events** (upcoming events, then the event channels as tabs). Which sections and channels they gather, and which channels are pinned under MAIN, is set in `src/lib/directories.ts`.
-
-## Moderation, trust levels and private channels
-
-Trust levels are Discourse's, and in the group model they're **roles**: the appview computes TL0 to TL3 from private signals (posts read, topics entered, days visited, likes given and received) and publishes the result as a `tl0`–`tl4` role on the member's `group.opensocial.membership`. TL4 is granted by staff, and any level staff set by hand is locked until they unlock it. A new member (TL0) is sandboxed: at most two links in a post. TL1 can flag, TL3 can rename and move threads, TL4 can also pin, lock and hide.
-
-Every staff decision is a **forum-signed `dev.atmoboard.override`** record naming the staff member, applied on top of the authors' own records: move, rename, hide, unhide, lock, unlock, pin, unpin, `setTrustLevel` and `ban`. Authors' records are never changed by anyone else.
-
-**Flags** (`report`) are private appview state, like the opensocial proposal's moderation queue. Three open flags hide a post until staff settle it at `/review`; disagreeing there lifts a hide the flags caused.
-
-**Whispers** are staff-only posts in an ordinary thread: the record goes to the forum's `staff` space, and the post takes a number that non-staff never see (`last_public` is how far members can count). **Private channels** work the same way: each one is a channel whose subtree lives in its own space, with an access list of roles. A channel's privacy is fixed when it's created, because its records live in that space.
-
-`dev.atmoboard` is a placeholder namespace.
+- **Milestone 1, read-only forum:** done, pending a real reader account to test against Colibri.
+- Milestone 2: atproto OAuth sign-in, posting, new threads and reactions.
+- Milestone 3: Colibri's event socket for members, polish.
+- Milestone 4: deploy to Railway at the community's domain.
