@@ -14,6 +14,12 @@
 
 	let { children, data }: LayoutProps = $props();
 	let signOutError = $state('');
+	const signInErrors: Record<string, string> = {
+		auth_failed: "Sign-in didn't complete. Try again.",
+		auth_denied: 'Sign-in was cancelled.',
+		permissions_missing: "Sign-in didn't grant the permissions the forum needs."
+	};
+	const signInError = $derived(signInErrors[page.url.searchParams.get('error') ?? ''] ?? '');
 	async function signOut() {
 		try {
 			await logout();
@@ -80,6 +86,7 @@
 				{/if}
 			</div>
 			{#if signOutError}<p class="side-error">{signOutError}</p>{/if}
+			{#if signInError && !data.viewer}<p class="side-error">{signInError}</p>{/if}
 		</aside>
 		{#if drawer.open}<button class="scrim" aria-label="Close channels" onclick={() => (drawer.open = false)}></button>{/if}
 		<main>{@render children()}</main>
