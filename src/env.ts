@@ -10,6 +10,10 @@ export const variables = defineEnvVars({
 	/** The Atmosphere Group (org.atgrp) this forum is paired with. Optional and additive: its public
 	 *  spaces, such as articles, appear beside the forum. "off" turns the pairing off. */
 	ATGRP_GROUP: { schema: (v) => (v === 'off' ? undefined : v || 'did:plc:f7wkcbuhvjld7tb4w2zbdr2y') },
+	/** A lichen.wiki wiki shown as the Docs page: the at:// URI of its wiki.lichen.wiki record. "off" hides it. */
+	LICHEN_WIKI: {
+		schema: (v) => (v === 'off' ? undefined : v || 'at://did:plc:ad5bwszsc5m5jpj2sfa6uzjk/wiki.lichen.wiki/mu-socials')
+	},
 	/** The reader account: a community member whose view is shown to everyone. */
 	READER_IDENTIFIER: { schema: optional },
 	READER_APP_PASSWORD: { schema: optional },
