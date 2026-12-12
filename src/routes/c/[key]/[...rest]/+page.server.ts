@@ -1,6 +1,6 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { community, forum, signedIn } from '#lib/server/forum.ts';
-import { postMessage } from '#lib/server/member.ts';
+import { getMutes, member, postMessage, setMuted } from '#lib/server/member.ts';
 import { readText, writeFailed } from '#lib/server/actions.ts';
 import { channelHref, threadHref } from '#lib/colibri/space.ts';
 import { isMessage, type ThreadView } from '#lib/colibri/types.ts';
@@ -16,13 +16,18 @@ export const load: PageServerLoad = async ({ locals, params, url }) => {
 	if (url.pathname !== canonical) redirect(301, canonical + url.search);
 
 	const cursor = url.searchParams.get('cursor') ?? undefined;
+	// Whether a signed-in member has muted this channel, for the bell. A failure just leaves it at normal.
+	const muted = locals.session && locals.did
+		? getMutes(member(locals.session, locals.did)).then((ms) => ms.some((x) => x.subject.channel === channel.space), () => false)
+		: Promise.resolve(false);
 	if (chat) {
-		const page = await f.listMessages(channel.space, { cursor });
-		return { channel, chat, messages: page.messages.toReversed(), threads: [], cursor: page.cursor, people: {}, faces: {}, chatRow: null };
+		const [page, isMuted] = await Promise.all([f.listMessages(channel.space, { cursor }), muted]);
+		return { channel, chat, muted: isMuted, messages: page.messages.toReversed(), threads: [], cursor: page.cursor, people: {}, faces: {}, chatRow: null };
 	}
-	const [page, recent] = await Promise.all([
+	const [page, recent, isMuted] = await Promise.all([
 		f.listThreads({ channel: params.key, cursor }),
-		f.listMessages(channel.space, { limit: 30 })
+		f.listMessages(channel.space, { limit: 30 }),
+		muted
 	]);
 	const faces = Object.fromEntries(page.threads.map((t) => [t.space, f.facesOf(t)]));
 	const people = await f.getProfiles(Object.values(faces).flat());
@@ -35,7 +40,7 @@ export const load: PageServerLoad = async ({ locals, params, url }) => {
 		active: new Set(latest.filter((m) => Date.parse(m.createdAt) > dayAgo).map((m) => m.author.did)).size,
 		lastActivityAt: latest[0]?.createdAt
 	};
-	return { channel, chat, messages: [], threads: page.threads, cursor: page.cursor, people, faces, chatRow };
+	return { channel, chat, muted: isMuted, messages: [], threads: page.threads, cursor: page.cursor, people, faces, chatRow };
 };
 
 export const actions: Actions = {
@@ -51,6 +56,20 @@ export const actions: Actions = {
 			return writeFailed(e);
 		}
 		return { sent: true };
+	},
+
+	/** The bell: mute or unmute the channel. */
+	notify: async ({ locals, params, request }) => {
+		const m = signedIn(locals);
+		const channel = await forum(locals).getChannel(params.key);
+		const level = String((await request.formData()).get('level'));
+		if (!['normal', 'muted'].includes(level)) return fail(400, { error: 'Unknown notification level.' });
+		try {
+			await setMuted(m, { channel: channel.space }, level === 'muted');
+		} catch (e) {
+			return writeFailed(e);
+		}
+		return { notify: level };
 	},
 
 	/** A new thread: Colibri creates its space, then the first post goes into it. */

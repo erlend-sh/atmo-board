@@ -1,6 +1,6 @@
-import { redirect } from '@sveltejs/kit';
+import { fail, redirect } from '@sveltejs/kit';
 import { forum, signedIn, spaceKey } from '#lib/server/forum.ts';
-import { postMessage } from '#lib/server/member.ts';
+import { postMessage, setFollowing, setMuted } from '#lib/server/member.ts';
 import { readText, writeFailed } from '#lib/server/actions.ts';
 import { threadHref } from '#lib/colibri/space.ts';
 import type { Actions, PageServerLoad } from './$types';
@@ -36,5 +36,20 @@ export const actions: Actions = {
 			return writeFailed(e);
 		}
 		return { sent: true };
+	},
+
+	/** The bell: follow the thread, leave it at normal, or mute it. */
+	notify: async ({ locals, params, request }) => {
+		const m = signedIn(locals);
+		const thread = await forum(locals).getThread(params.key);
+		const level = String((await request.formData()).get('level'));
+		if (!['following', 'normal', 'muted'].includes(level)) return fail(400, { error: 'Unknown notification level.' });
+		try {
+			await setFollowing(m, thread.space, level === 'following');
+			await setMuted(m, { thread: thread.space }, level === 'muted');
+		} catch (e) {
+			return writeFailed(e);
+		}
+		return { notify: level };
 	}
 };

@@ -53,6 +53,7 @@ All of them are under `social.colibri.beta`, and all of them go to `did:web:api.
 | Messages | `channel.listMessages`, for channels and threads alike (with `reverse` and `around` for paging and permalinks) |
 | People | `actor.getProfile` |
 | Writing messages | `com.atproto.space.createRecord` on the member's PDS, or Colibri's `polyfill.applyWrites` while that PDS doesn't host spaces yet. `polyfill.getStatus` says which. |
+| Notifications (the bell) | `actor.getPreferences` and `actor.putMutes`, plus `thread.follow` and `actor.mute` records, written the same way as messages |
 
 The view types we rely on are in `src/lib/colibri/types.ts`. Space addressing and URL building are in `src/lib/colibri/space.ts`.
 
@@ -71,6 +72,13 @@ The Colibri team has approved public mirrors of this kind.
 A signed-in member's reads go through their own PDS (`src/lib/server/member.ts`), so they see the member-only channels their roles allow. `forumFor(locals)` in `src/lib/server/forum.ts` picks the member's client or the reader's for each request, so the pages don't need to know which one they got.
 
 Writes always use the member's session. Messages go into the right space, written by the author. New threads are created with `thread.create` on the AppView, and then the first message is posted.
+
+The bell in a channel's, chat's or thread's top bar uses Colibri's own notification options, so a choice made here holds in the Colibri app too:
+
+- **Threads** offer Following, Normal and Muted. Following writes a `thread.follow` record (key `self`) into the thread's space; Normal deletes it.
+- **Channels** offer Normal and Muted. There is no per-channel "every message" level in Colibri.
+- **Muting** writes an `actor.mute` record into the member's private preferences space (`at:space/{did}/social.colibri.beta.actor.preferences/self`, created on first use), then sends the whole mute list to the AppView with `actor.putMutes`. Unmuting deletes the record and sends the list again. Colibri's client does the same.
+- A thread's state comes from `thread.getThread` (`viewer.following`, `viewer.muted`); a channel's from the mutes in `actor.getPreferences`.
 
 ### Near-realtime without a socket
 
