@@ -4,7 +4,6 @@
 import { join } from 'node:path';
 import { dev } from '$app/env';
 import { createAtprotoAuth } from '@svelte-atproto/oauth/server';
-import { memory } from '@svelte-atproto/oauth/server/stores/memory';
 import { COLIBRI_APPVIEW, DATA_DIR, OAUTH_PRIVATE_KEY, PUBLIC_URL, SESSION_SECRET } from '$app/env/private';
 import { fileStore } from './file-store.ts';
 
@@ -32,5 +31,6 @@ export const atproto = signInEnabled ? createAtprotoAuth({
 	clientAssertionKey: OAUTH_PRIVATE_KEY,
 	scope,
 	sessions: fileStore(join(DATA_DIR, 'sessions')),
-	states: memory({ ttl: 600_000 })
+	// On disk too, so a sign-in that's in flight during a redeploy still completes.
+	states: fileStore(join(DATA_DIR, 'oauth-states'))
 }) : null;

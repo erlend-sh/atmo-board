@@ -22,10 +22,50 @@
 	let box: HTMLTextAreaElement | undefined = $state();
 	const startReply = async () => { docked = true; await tick(); box?.focus(); };
 	const ago = (iso?: string) => { if (!iso) return ''; const a = age(iso); return /^\d/.test(a) ? `${a} ago` : a; };
-	// The rail: how much of the thread this page shows.
-	const shown = $derived(data.messages.length + (anchor ? 1 : 0));
+	// The rail: one segment per post on this page, sized by a crude guess at
+	// the post's length, so the bar reads as a map of the thread.
+	// Each unit of length is UNIT px; a long thread is squeezed to fit MAX_TRACK.
+	const UNIT = 12, GAP = 3, MAX_TRACK = 260;
+	const railPosts = $derived([
+		...(anchor && !data.cursor && !data.target ? [{ id: anchor.rkey, len: anchor.text.length }] : []),
+		...data.messages.map((m) => ({ id: m.rkey, len: isMessage(m) ? m.text.length : 0 }))
+	]);
+	const shown = $derived(railPosts.length);
 	const total = $derived(Math.max(t.messageCount, shown));
-	const knobH = $derived(Math.max(30, Math.round((shown / Math.max(1, total)) * 220)));
+	const segments = $derived.by(() => {
+		const weights = railPosts.map((p) => Math.min(6, Math.max(1, Math.ceil(p.len / 100))));
+		const gaps = GAP * Math.max(0, weights.length - 1);
+		const natural = weights.reduce((a, b) => a + b, 0) * UNIT;
+		const scale = natural + gaps > MAX_TRACK ? Math.max(0, MAX_TRACK - gaps) / natural : 1;
+		let top = 0;
+		return railPosts.map((p, i) => {
+			const h = Math.max(2, weights[i] * UNIT * scale);
+			const seg = { id: p.id, top, h };
+			top += h + GAP;
+			return seg;
+		});
+	});
+	const trackH = $derived(segments.length ? segments.at(-1)!.top + segments.at(-1)!.h : 0);
+	// The posts fully on screen (below the sticky header), lit on the rail. A
+	// post taller than the screen counts while it covers the middle.
+	let lit = $state<number[]>([]);
+	$effect(() => {
+		const ids = railPosts.map((p) => p.id);
+		const onScroll = () => {
+			const top = document.querySelector('.top')?.getBoundingClientRect().bottom ?? 0;
+			const bottom = window.innerHeight, mid = (top + bottom) / 2;
+			const rects = ids.map((id) => document.getElementById(id)?.getBoundingClientRect());
+			let on = rects.flatMap((r, i) => (r && r.top >= top - 1 && r.bottom <= bottom + 1 ? [i] : []));
+			if (!on.length) on = rects.flatMap((r, i) => (r && r.top <= mid && r.bottom >= mid ? [i] : []));
+			lit = on;
+		};
+		onScroll();
+		window.addEventListener('scroll', onScroll, { passive: true });
+		window.addEventListener('resize', onScroll);
+		return () => { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); };
+	});
+	const litFirst = $derived(lit[0] ?? 0);
+	const litLast = $derived(lit.at(-1) ?? 0);
 
 	$effect(() => {
 		const target = data.target;
@@ -40,23 +80,16 @@
 	<link rel="canonical" href={threadHref(t)} />
 </svelte:head>
 
-{#if data.channel}
-	<TopBar icon={data.channel.private ? 'lock' : 'hash'} title={data.channel.name} href={channelHref(data.channel)} />
-{:else}
-	<TopBar icon="hash" title={t.name} />
-{/if}
+<TopBar title={t.name} under={data.channel ? { icon: data.channel.private ? 'lock' : 'hash', label: data.channel.name, href: channelHref(data.channel) } : undefined} />
 <div class="page wide">
 	<div class="grid">
 		<div class="content">
-			<div class="head">
-				<h1>{t.name}</h1>
-				{#if t.locked || t.closedAt}
-					<p class="flags">
-						{#if t.locked}<span class="pill"><Icon name="lock" size={12} /> locked</span>{/if}
-						{#if t.closedAt}<span class="pill">✓ closed</span>{/if}
-					</p>
-				{/if}
-			</div>
+			{#if t.locked || t.closedAt}
+				<p class="flags">
+					{#if t.locked}<span class="pill"><Icon name="lock" size={12} /> locked</span>{/if}
+					{#if t.closedAt}<span class="pill">✓ closed</span>{/if}
+				</p>
+			{/if}
 
 			{#if data.target}<a class="more" href={threadHref(t)}>From the start</a>{/if}
 			<section class="posts" aria-label="Posts">
@@ -94,15 +127,19 @@
 		</div>
 
 		<aside class="rail" aria-label="Timeline">
-			<a href={threadHref(t)} title={fullDate(t.createdAt)}>{ago(t.createdAt)}</a>
-			<div class="track">
-				<span class="knob" style:height="{knobH}px" style:top="{220 - knobH}px"></span>
-				<span class="pos" style:top="{220 - knobH / 2 - 10}px">{total} {total === 1 ? 'post' : 'posts'}</span>
-			</div>
-			<span title={fullDate(t.lastActivityAt)}>{ago(t.lastActivityAt)}</span>
 			{#if canPost}
-				<div class="rail-actions"><button class="btn small reply" onclick={startReply}><Icon name="replyArrow" />Reply</button></div>
+				<div class="rail-actions"><button class="btn small icon-btn reply" onclick={startReply} aria-label="Reply"><Icon name="replyArrow" /><span class="lbl">Reply</span></button></div>
 			{/if}
+			<a class="when" href={threadHref(t)} title={fullDate(t.createdAt)}>{ago(t.createdAt)}</a>
+			<div class="track" style:height="{trackH}px">
+				{#each segments as seg, i (seg.id)}
+					<a class="seg" class:on={lit.includes(i)} href="#{seg.id}" style:top="{seg.top}px" style:height="{seg.h}px" aria-label="Post {i + 1}"></a>
+				{/each}
+				{#if segments[litFirst] && segments[litLast]}
+					<span class="pos" style:top="{(segments[litFirst].top + segments[litLast].top + segments[litLast].h) / 2 - 9}px">{litFirst === litLast ? litFirst + 1 : `${litFirst + 1}–${litLast + 1}`} / {total}</span>
+				{/if}
+			</div>
+			<span class="when" title={fullDate(t.lastActivityAt)}>{ago(t.lastActivityAt)}</span>
 		</aside>
 	</div>
 </div>
@@ -110,9 +147,7 @@
 <style>
 	.wide { max-width: 1200px; }
 	.grid { display: grid; grid-template-columns: minmax(0, 1fr) 128px; gap: 48px; }
-	.head { margin-bottom: 16px; }
-	h1 { font-size: 26px; font-weight: 600; letter-spacing: -.01em; text-wrap: balance; overflow-wrap: anywhere; }
-	.flags { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0 0; }
+	.flags { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 12px; }
 	.pill { font-size: 11px; font-weight: 500; letter-spacing: .03em; padding: 2px 7px; border-radius: 999px; background: var(--surface-2);
 		color: var(--muted); display: inline-flex; gap: 4px; align-items: center; }
 	.posts { border-top: 1px solid var(--border); }
@@ -125,17 +160,24 @@
 	.dock.docked { position: sticky; bottom: 0; background: linear-gradient(transparent, var(--bg) 26%); }
 	.closed { color: var(--muted); padding: 16px 0; display: flex; gap: 8px; align-items: center; }
 	.closed a { color: var(--accent); }
-	/* The rail, far right: first and last dates, how much is shown, and Reply. */
-	.rail { position: sticky; top: 76px; align-self: start; padding-top: 6px; font-size: 13px; color: var(--muted); }
-	.rail > a, .rail > span { display: block; }
-	.rail > a:hover { color: var(--text); }
-	.track { position: relative; height: 220px; border-left: 2px solid var(--border); margin: 10px 0 10px 6px; }
-	.knob { position: absolute; left: -5px; width: 8px; border-radius: 4px; background: var(--accent); }
-	.pos { position: absolute; left: 14px; color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
-	.rail-actions { display: inline-grid; gap: 6px; margin-top: 18px; }
-	.rail-actions :global(.btn) { justify-content: flex-start; gap: 6px; height: 28px; padding: 0 10px; width: 100%; }
-	.rail-actions .reply { background: var(--accent-soft); border-color: transparent; color: var(--accent-text); }
-	.rail-actions .reply:hover { background: color-mix(in srgb, var(--accent) 18%, transparent); }
+	/* The rail, far right: a grey map of the thread, one segment per post.
+	   Dates, the position and button labels appear on hover. */
+	.rail { position: sticky; top: 76px; align-self: start; padding-top: 0; font-size: 13px; color: var(--muted); }
+	.when { display: block; opacity: 0; transition: opacity .15s; }
+	.rail:hover .when, .rail:focus-within .when { opacity: 1; }
+	a.when:hover { color: var(--text); }
+	.track { position: relative; margin: 10px 0 10px 4px; }
+	.seg { position: absolute; left: 0; width: 6px; border-radius: 3px; background: color-mix(in srgb, var(--muted) 28%, transparent); transition: background-color .15s; }
+	.seg:hover { background: color-mix(in srgb, var(--muted) 60%, transparent); }
+	.seg.on { background: var(--muted); }
+	.pos { position: absolute; left: 16px; color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; opacity: 0; transition: opacity .15s; pointer-events: none; }
+	.rail:hover .pos, .rail:focus-within .pos { opacity: 1; }
+	.rail-actions { display: grid; justify-items: start; gap: 6px; margin-bottom: 14px; }
+	.rail-actions :global(.btn.icon-btn) { gap: 0; height: 28px; padding: 0 7px; }
+	.lbl { max-width: 0; overflow: hidden; white-space: nowrap; opacity: 0; transition: max-width .2s, opacity .15s, margin .2s; }
+	.icon-btn:hover .lbl, .icon-btn:focus-visible .lbl { max-width: 100px; opacity: 1; margin-left: 6px; }
+	.rail-actions .reply { background: var(--surface-2); border-color: transparent; color: var(--text-2); }
+	.rail-actions .reply:hover { background: var(--border); color: var(--text); }
 	@media (max-width: 1100px) {
 		.grid { grid-template-columns: minmax(0, 1fr); }
 		.rail { display: none; }

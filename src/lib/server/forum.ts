@@ -163,6 +163,9 @@ export type Forum = ReturnType<typeof createForum>;
 
 const publicForum = createForum(readerRead, true);
 
+/** The reader's forum, for things that shouldn't depend on the member's own read working. */
+export const readerForum = () => (readerConfigured() ? publicForum : null);
+
 /** The forum for this request: the member's own view when signed in. */
 export function forumFor(locals: App.Locals): Forum | null {
 	if (locals.session && locals.did) return createForum(member(locals.session, locals.did).read, false);

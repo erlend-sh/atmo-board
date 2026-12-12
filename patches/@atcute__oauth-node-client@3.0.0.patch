@@ -1,0 +1,12 @@
+diff --git a/dist/constants.js b/dist/constants.js
+index 7f203c98e297dabee3dc4bc4ebe628b19f1332a4..d61894da14acae90e041d268896da3192088fd6e 100644
+--- a/dist/constants.js
++++ b/dist/constants.js
+@@ -5,6 +5,6 @@ export const AS_METADATA_MAX_SIZE = 8 * 1024; // 8KB
+ /** max size for protected resource metadata responses (~200B avg, 3x buffer) */
+ export const PR_METADATA_MAX_SIZE = 1024; // 1KB
+ /** max size for token endpoint responses */
+-export const TOKEN_RESPONSE_MAX_SIZE = 8 * 1024; // 8KB
++export const TOKEN_RESPONSE_MAX_SIZE = 64 * 1024; // 64KB: Colibri permission sets expand into long scope strings
+ /** max size for PAR responses */
+ export const PAR_RESPONSE_MAX_SIZE = 1024; // 1KB

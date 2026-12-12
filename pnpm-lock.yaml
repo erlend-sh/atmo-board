@@ -4,6 +4,14 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+patchedDependencies:
+  '@atcute/oauth-node-client@3.0.0':
+    hash: 76733a0254046127bc5febddc194d98a835e1ac13868237351f4f64b529579fb
+    path: patches/@atcute__oauth-node-client@3.0.0.patch
+  '@svelte-atproto/oauth@0.9.0':
+    hash: 1a4c3db63687b3b0eae8a8b5bccf27d5eac34062099295db1bf39cb78392a0ad
+    path: patches/@svelte-atproto__oauth@0.9.0.patch
+
 importers:
 
   .:
@@ -25,7 +33,7 @@ importers:
         version: 0.46.0(@atcute/cbor@2.3.8(@atcute/cid@2.5.0))(@sveltejs/kit@3.5.2(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.60.2)(vite@8.4.2(@types/node@22.20.8)(jiti@2.7.0)))(svelte@5.60.2)(typescript@6.0.3)(vite@8.4.2(@types/node@22.20.8)(jiti@2.7.0)))(@tiptap/extensions@3.35.2(@tiptap/core@3.35.2(@tiptap/pm@3.35.2))(@tiptap/pm@3.35.2))(svelte@5.60.2)(tailwindcss@4.3.5)(typescript@6.0.3)
       '@svelte-atproto/oauth':
         specifier: ^0.9.0
-        version: 0.9.0(@atcute/identity@3.0.0(@atcute/lexicons@3.0.0)(typescript@6.0.3))(@sveltejs/kit@3.5.2(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.60.2)(vite@8.4.2(@types/node@22.20.8)(jiti@2.7.0)))(svelte@5.60.2)(typescript@6.0.3)(vite@8.4.2(@types/node@22.20.8)(jiti@2.7.0)))(svelte@5.60.2)(typescript@6.0.3)
+        version: 0.9.0(patch_hash=1a4c3db63687b3b0eae8a8b5bccf27d5eac34062099295db1bf39cb78392a0ad)(@atcute/identity@3.0.0(@atcute/lexicons@3.0.0)(typescript@6.0.3))(@sveltejs/kit@3.5.2(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.60.2)(vite@8.4.2(@types/node@22.20.8)(jiti@2.7.0)))(svelte@5.60.2)(typescript@6.0.3)(vite@8.4.2(@types/node@22.20.8)(jiti@2.7.0)))(svelte@5.60.2)(typescript@6.0.3)
     devDependencies:
       '@sveltejs/adapter-node':
         specifier: ^6.0.7
@@ -1241,7 +1249,7 @@ snapshots:
     transitivePeerDependencies:
       - typescript
 
-  '@atcute/oauth-node-client@3.0.0(@atcute/identity-resolver@3.0.0(@atcute/identity@3.0.0(@atcute/lexicons@3.0.0)(typescript@6.0.3))(@atcute/lexicons@3.0.0)(typescript@6.0.3))(@atcute/lexicons@3.0.0)(typescript@6.0.3)':
+  '@atcute/oauth-node-client@3.0.0(patch_hash=76733a0254046127bc5febddc194d98a835e1ac13868237351f4f64b529579fb)(@atcute/identity-resolver@3.0.0(@atcute/identity@3.0.0(@atcute/lexicons@3.0.0)(typescript@6.0.3))(@atcute/lexicons@3.0.0)(typescript@6.0.3))(@atcute/lexicons@3.0.0)(typescript@6.0.3)':
     dependencies:
       '@atcute/client': 6.0.0(@atcute/lexicons@3.0.0)(typescript@6.0.3)
       '@atcute/identity': 3.0.0(@atcute/lexicons@3.0.0)(typescript@6.0.3)
@@ -1478,7 +1486,7 @@ snapshots:
 
   '@standard-schema/spec@1.1.0': {}
 
-  '@svelte-atproto/oauth@0.9.0(@atcute/identity@3.0.0(@atcute/lexicons@3.0.0)(typescript@6.0.3))(@sveltejs/kit@3.5.2(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.60.2)(vite@8.4.2(@types/node@22.20.8)(jiti@2.7.0)))(svelte@5.60.2)(typescript@6.0.3)(vite@8.4.2(@types/node@22.20.8)(jiti@2.7.0)))(svelte@5.60.2)(typescript@6.0.3)':
+  '@svelte-atproto/oauth@0.9.0(patch_hash=1a4c3db63687b3b0eae8a8b5bccf27d5eac34062099295db1bf39cb78392a0ad)(@atcute/identity@3.0.0(@atcute/lexicons@3.0.0)(typescript@6.0.3))(@sveltejs/kit@3.5.2(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.60.2)(vite@8.4.2(@types/node@22.20.8)(jiti@2.7.0)))(svelte@5.60.2)(typescript@6.0.3)(vite@8.4.2(@types/node@22.20.8)(jiti@2.7.0)))(svelte@5.60.2)(typescript@6.0.3)':
     dependencies:
       '@atcute/atproto': 5.0.0(@atcute/lexicons@3.0.0)
       '@atcute/bluesky': 5.0.1(@atcute/lexicons@3.0.0)
@@ -1486,7 +1494,7 @@ snapshots:
       '@atcute/identity-resolver': 3.0.0(@atcute/identity@3.0.0(@atcute/lexicons@3.0.0)(typescript@6.0.3))(@atcute/lexicons@3.0.0)(typescript@6.0.3)
       '@atcute/lexicons': 3.0.0
       '@atcute/oauth-browser-client': 6.0.0(@atcute/identity-resolver@3.0.0(@atcute/identity@3.0.0(@atcute/lexicons@3.0.0)(typescript@6.0.3))(@atcute/lexicons@3.0.0)(typescript@6.0.3))(@atcute/lexicons@3.0.0)(typescript@6.0.3)
-      '@atcute/oauth-node-client': 3.0.0(@atcute/identity-resolver@3.0.0(@atcute/identity@3.0.0(@atcute/lexicons@3.0.0)(typescript@6.0.3))(@atcute/lexicons@3.0.0)(typescript@6.0.3))(@atcute/lexicons@3.0.0)(typescript@6.0.3)
+      '@atcute/oauth-node-client': 3.0.0(patch_hash=76733a0254046127bc5febddc194d98a835e1ac13868237351f4f64b529579fb)(@atcute/identity-resolver@3.0.0(@atcute/identity@3.0.0(@atcute/lexicons@3.0.0)(typescript@6.0.3))(@atcute/lexicons@3.0.0)(typescript@6.0.3))(@atcute/lexicons@3.0.0)(typescript@6.0.3)
       '@atcute/tid': 1.1.4
       '@sveltejs/kit': 3.5.2(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.60.2)(vite@8.4.2(@types/node@22.20.8)(jiti@2.7.0)))(svelte@5.60.2)(typescript@6.0.3)(vite@8.4.2(@types/node@22.20.8)(jiti@2.7.0))
       svelte: 5.60.2

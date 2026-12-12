@@ -1,0 +1,26 @@
+diff --git a/dist/server/index.mjs b/dist/server/index.mjs
+index 4559bfa62377d940dacebe62c6db0e8060608a20..b49052a7ed9d2dce8686cf6fbbd37b00871b68c1 100644
+--- a/dist/server/index.mjs
++++ b/dist/server/index.mjs
+@@ -1629,7 +1629,10 @@ function createHandlers(config) {
+ 			redirect(303, "/?error=auth_failed");
+ 		}
+ 		const flow = authorizationState(stored?.userState);
+-		if (!id || !flow?.sessionId || !Number.isFinite(stored?.expiresAt) || stored.expiresAt <= Date.now() || !await matchesFlowCookie(cookies, id, flow.browserBindingHash, config.dev)) redirect(303, "/?error=auth_failed");
++		if (!id || !flow?.sessionId || !Number.isFinite(stored?.expiresAt) || stored.expiresAt <= Date.now() || !await matchesFlowCookie(cookies, id, flow.browserBindingHash, config.dev)) {
++			console.warn("atproto-oauth: callback state rejected:", JSON.stringify({ hasId: !!id, stored: !!stored, sessionId: !!flow?.sessionId, expired: !(stored?.expiresAt > Date.now()) }));
++			redirect(303, "/?error=auth_failed");
++		}
+ 		cookies.delete(flowCookieName(id, config.dev), { path: "/" });
+ 		const returnTo = safeReturnTo(flow.returnTo) ?? "/";
+ 		let missingPermissions = false;
+@@ -1648,7 +1651,8 @@ function createHandlers(config) {
+ 			}
+ 			await writeSessionCookie(cookies, config, session.did, flow.sessionId);
+ 			cookies.delete(COOKIE_SCOPE, { path: "/" });
+-		} catch {
++		} catch (e) {
++			console.warn("atproto-oauth: callback failed:", e?.name, e?.message ?? e, e?.cause?.message ?? "");
+ 			const code = oauthErrorCode(url.searchParams.get("error"));
+ 			redirect(303, errorReturnTo(returnTo, code === "access_denied" ? "auth_denied" : "auth_failed", code));
+ 		}

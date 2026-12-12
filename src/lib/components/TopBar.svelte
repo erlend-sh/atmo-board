@@ -5,8 +5,10 @@
 	// The page's heading lives in the top bar, beside its controls: icon and
 	// title, optional pills, the description on one line (cut, with "more" for
 	// the rest), then the page's actions.
-	let { icon, title, href, description, pills, actions }: {
+	// `under` puts a smaller link below the title: a thread's channel.
+	let { icon, title, href, description, pills, actions, under }: {
 		icon?: IconName; title: string; href?: string; description?: string; pills?: Snippet; actions?: Snippet;
+		under?: { icon?: IconName; label: string; href: string };
 	} = $props();
 	let desc: HTMLElement | undefined = $state();
 	let clipped = $state(false);
@@ -25,7 +27,13 @@
 
 <header class="top">
 	<button class="menu-btn" aria-label="Open channels" onclick={() => (drawer.open = !drawer.open)}><Icon name="menu" /></button>
-	<div class="top-title">
+	<div class="top-title" class:stacked={!!under}>
+		{#if under}
+			<div class="stack">
+				<h1>{#if icon}<span class="top-ico"><Icon name={icon} /></span>{/if}<span class="tt" {title}>{title}</span></h1>
+				<a class="under" href={under.href}>{#if under.icon}<Icon name={under.icon} size={12} />{/if}{under.label}</a>
+			</div>
+		{:else}
 		<h1>
 			{#if href}
 				<a class="link" {href}>{#if icon}<span class="top-ico"><Icon name={icon} /></span>{/if}{title}</a>
@@ -33,6 +41,7 @@
 				{#if icon}<span class="top-ico"><Icon name={icon} /></span>{/if}<span class="tt">{title}</span>
 			{/if}
 		</h1>
+		{/if}
 		{@render pills?.()}
 		{#if description}
 			<p class="top-desc">
@@ -53,6 +62,10 @@
 	h1 { font-size: 17px; line-height: 1.3; font-weight: 600; white-space: nowrap; min-width: 0; flex-shrink: 1 !important; }
 	h1, .link { display: inline-flex; align-items: center; gap: 6px; }
 	.tt { overflow: hidden; text-overflow: ellipsis; }
+	.stack { display: flex; flex-direction: column; min-width: 0; flex-shrink: 1 !important; }
+	.stack h1 { display: flex; font-size: 16px; line-height: 1.25; }
+	.under { display: inline-flex; align-items: center; gap: 4px; align-self: flex-start; font-size: 12.5px; line-height: 1.3; color: var(--muted); }
+	.under:hover { color: var(--accent-text); }
 	.link:hover, .link:hover .top-ico { color: var(--accent-text); }
 	.top-ico { color: var(--muted); display: inline-grid; place-items: center; width: 16px; font-size: 15px; }
 	.top-title > .top-desc { flex: 0 1 auto; min-width: 0; position: relative; display: flex; align-items: baseline; gap: 6px; margin: 0;
