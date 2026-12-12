@@ -28,10 +28,10 @@
 	<ol class="list" class:no-chan={!channels}>
 		{#if chat}
 			<li class="chat-row">
-				<span class="marks"><span class="chat-ico"><Icon name="chat" size={14} /></span></span>
-				<a class="t" href={chat.href}><span class="tt">{#if chat.active}{chat.active} {chat.active === 1 ? 'person' : 'people'} recently active in chat{:else}No one recently active in chat{/if}</span></a>
-				<span class="faces">{#each chat.participants as p (p.did)}<span title={displayName(p)}><Avatar author={p} size={18} /></span>{/each}</span>
-				{#if chat.lastActivityAt}<a class="age" href={chat.href} title={fullDate(chat.lastActivityAt)}>{age(chat.lastActivityAt)}</a>{:else}<span></span>{/if}
+				<span class="chat-ico"><Icon name="chat" size={14} /></span>
+				<a class="t" href={chat.href}>{#if chat.active}{chat.active} {chat.active === 1 ? 'person' : 'people'} recently active in chat{:else}No one recently active in chat{/if}</a>
+				{#if chat.participants.length}<span class="faces">{#each chat.participants as p (p.did)}<span title={displayName(p)}><Avatar author={p} size={18} /></span>{/each}</span>{/if}
+				{#if chat.lastActivityAt}<span class="sep" aria-hidden="true">·</span><a class="age" href={chat.href} title={fullDate(chat.lastActivityAt)}>{age(chat.lastActivityAt)}</a>{/if}
 			</li>
 		{/if}
 		{#each threads as t (t.space)}
@@ -80,23 +80,26 @@
 	.chan:hover, .age:hover { color: var(--text); }
 	.age { color: var(--muted); font-size: 13px; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 	/* The channel's chat: a plain row above the threads, set apart by its wording. */
-	.list li.chat-row { grid-template-columns: 28px minmax(0, 1fr) 110px 52px; }
-	/* Smaller, italic and muted, with a quiet chat icon where unread marks go:
-	   distinct from the threads without a box around it. */
-	.chat-row .t { font-weight: 400; font-size: 14px; font-style: italic; color: var(--muted); }
+	/* The channel's chat: one centred group (icon, text, faces, time) instead of
+	   a row stretched across the columns. Smaller, italic and muted, so it reads
+	   as a different kind of thing from the threads below. */
+	.list li.chat-row { display: flex; justify-content: center; align-items: center; gap: 10px; padding-left: 10px; margin-bottom: 4px; }
+	.chat-row .t { flex: 0 1 auto; display: inline; font-weight: 400; font-size: 14px; font-style: italic; color: var(--muted);
+		overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 	.chat-row:hover .t { color: var(--text-2); }
 	.chat-ico { display: inline-flex; color: var(--muted); opacity: .8; }
+	.chat-row .sep { color: var(--muted); margin: 0 -4px; }
+	.chat-row .age { text-align: left; }
 	@media (max-width: 1100px) {
 		li { grid-template-columns: 28px minmax(0, 1fr) 140px 52px; }
 		.no-chan li { grid-template-columns: 28px minmax(0, 1fr) 52px; }
-		.list li.chat-row { grid-template-columns: 28px minmax(0, 1fr) 52px; }
+		.chat-row .faces { display: flex; }
 		.faces { display: none; }
 	}
 	@media (max-width: 820px) {
 		.list { margin-left: -10px; }
 		li, .no-chan li { grid-template-columns: 34px minmax(0, 1fr) auto auto; gap: 8px; padding-left: 10px; }
 		.no-chan li { grid-template-columns: 34px minmax(0, 1fr) auto; }
-		.list li.chat-row { grid-template-columns: 34px minmax(0, 1fr) auto; }
 		.marks { transform: none; }
 		.chan { max-width: 34vw; }
 		.tt { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.3; }
