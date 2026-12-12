@@ -30,6 +30,8 @@
 	}
 	$effect(() => { page.url.pathname; drawer.open = false; });
 	const path = $derived(page.url.pathname);
+	// Threads and channel chat use the full width; every other page gets the narrow card.
+	const wide = $derived(path.startsWith('/t/') || (path.startsWith('/c/') && path.endsWith('/chat')));
 	// The channel this page belongs to: its own page, or the channel a thread is in.
 	const currentKey = $derived(
 		path.startsWith('/c/') ? page.params.key
@@ -54,7 +56,7 @@
 		</p>
 	</main>
 {:else}
-	<div class="shell">
+	<div class="shell" class:narrow={!wide}>
 		<aside class:open={drawer.open}>
 			<a class="side-head" href="/">
 				{#if data.community.picture}<img class="logo" src={data.community.picture} alt="" />
@@ -104,7 +106,11 @@
 	/* Discourse's single-community shell with Discord's #channel sidebar. The
 	   content is a card on the sidebar's grey: rounded and boxed at the top,
 	   flowing straight down at the bottom. */
-	.shell { display: grid; grid-template-columns: 268px minmax(0, 1fr); min-height: 100vh; padding-right: 8px; }
+	.shell { display: grid; grid-template-columns: 268px minmax(0, 1fr); min-height: 100vh; padding-right: 8px; transition: padding-right .25s ease; }
+	/* Index, list and directory pages: the card narrows until the grey on its right matches the sidebar's width,
+	   and below about 1310px wide that margin shrinks smoothly back to 8px. The card stretches and contracts between the two. */
+	.shell.narrow { padding-right: clamp(8px, calc(100vw - 1040px), 268px); }
+	@media (prefers-reduced-motion: reduce) { .shell { transition: none; } }
 	aside { display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; background: var(--sidebar); }
 	/* Its divider lines up with the top bar's: 8px shell padding + 1px card border + 56px bar. */
 	.side-head { flex: none; height: 65px; padding: 8px 14px 0; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; }
@@ -139,7 +145,7 @@
 	.setup h1 { font-size: 24px; }
 	.setup p { color: var(--muted); }
 	@media (max-width: 820px) {
-		.shell { grid-template-columns: minmax(0, 1fr); padding-right: 0; }
+		.shell, .shell.narrow { grid-template-columns: minmax(0, 1fr); padding-right: 0; }
 		aside { position: fixed; inset: 0 auto 0 0; width: min(300px, 86vw); height: auto; z-index: 40; transform: translateX(-105%);
 			transition: transform .2s; padding-top: env(safe-area-inset-top, 0px); }
 		aside.open { transform: none; box-shadow: 0 0 50px rgb(0 0 0 / .35); }
