@@ -24,7 +24,8 @@
 	const ago = (iso?: string) => { if (!iso) return ''; const a = age(iso); return /^\d/.test(a) ? `${a} ago` : a; };
 	// The rail: one segment per post on this page, sized by a crude guess at
 	// the post's length, so the bar reads as a map of the thread.
-	const TRACK = 220, GAP = 2;
+	// Each unit of length is UNIT px; a long thread is squeezed to fit MAX_TRACK.
+	const UNIT = 12, GAP = 3, MAX_TRACK = 260;
 	const railPosts = $derived([
 		...(anchor && !data.cursor && !data.target ? [{ id: anchor.rkey, len: anchor.text.length }] : []),
 		...data.messages.map((m) => ({ id: m.rkey, len: isMessage(m) ? m.text.length : 0 }))
@@ -33,16 +34,18 @@
 	const total = $derived(Math.max(t.messageCount, shown));
 	const segments = $derived.by(() => {
 		const weights = railPosts.map((p) => Math.min(6, Math.max(1, Math.ceil(p.len / 100))));
-		const sum = weights.reduce((a, b) => a + b, 0) || 1;
-		const room = TRACK - GAP * Math.max(0, weights.length - 1);
+		const gaps = GAP * Math.max(0, weights.length - 1);
+		const natural = weights.reduce((a, b) => a + b, 0) * UNIT;
+		const scale = natural + gaps > MAX_TRACK ? Math.max(0, MAX_TRACK - gaps) / natural : 1;
 		let top = 0;
 		return railPosts.map((p, i) => {
-			const h = Math.max(2, (weights[i] / sum) * room);
+			const h = Math.max(2, weights[i] * UNIT * scale);
 			const seg = { id: p.id, top, h };
 			top += h + GAP;
 			return seg;
 		});
 	});
+	const trackH = $derived(segments.length ? segments.at(-1)!.top + segments.at(-1)!.h : 0);
 	// The posts fully on screen (below the sticky header), lit on the rail. A
 	// post taller than the screen counts while it covers the middle.
 	let lit = $state<number[]>([]);
@@ -124,8 +127,11 @@
 		</div>
 
 		<aside class="rail" aria-label="Timeline">
+			{#if canPost}
+				<div class="rail-actions"><button class="btn small icon-btn reply" onclick={startReply} aria-label="Reply"><Icon name="replyArrow" /><span class="lbl">Reply</span></button></div>
+			{/if}
 			<a class="when" href={threadHref(t)} title={fullDate(t.createdAt)}>{ago(t.createdAt)}</a>
-			<div class="track" style:height="{TRACK}px">
+			<div class="track" style:height="{trackH}px">
 				{#each segments as seg, i (seg.id)}
 					<a class="seg" class:on={lit.includes(i)} href="#{seg.id}" style:top="{seg.top}px" style:height="{seg.h}px" aria-label="Post {i + 1}"></a>
 				{/each}
@@ -134,9 +140,6 @@
 				{/if}
 			</div>
 			<span class="when" title={fullDate(t.lastActivityAt)}>{ago(t.lastActivityAt)}</span>
-			{#if canPost}
-				<div class="rail-actions"><button class="btn small icon-btn reply" onclick={startReply} aria-label="Reply"><Icon name="replyArrow" /><span class="lbl">Reply</span></button></div>
-			{/if}
 		</aside>
 	</div>
 </div>
@@ -159,7 +162,7 @@
 	.closed a { color: var(--accent); }
 	/* The rail, far right: a grey map of the thread, one segment per post.
 	   Dates, the position and button labels appear on hover. */
-	.rail { position: sticky; top: 76px; align-self: start; padding-top: 6px; font-size: 13px; color: var(--muted); }
+	.rail { position: sticky; top: 76px; align-self: start; padding-top: 0; font-size: 13px; color: var(--muted); }
 	.when { display: block; opacity: 0; transition: opacity .15s; }
 	.rail:hover .when, .rail:focus-within .when { opacity: 1; }
 	a.when:hover { color: var(--text); }
@@ -169,7 +172,7 @@
 	.seg.on { background: var(--muted); }
 	.pos { position: absolute; left: 16px; color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; opacity: 0; transition: opacity .15s; pointer-events: none; }
 	.rail:hover .pos, .rail:focus-within .pos { opacity: 1; }
-	.rail-actions { display: grid; justify-items: start; gap: 6px; margin-top: 18px; }
+	.rail-actions { display: grid; justify-items: start; gap: 6px; margin-bottom: 14px; }
 	.rail-actions :global(.btn.icon-btn) { gap: 0; height: 28px; padding: 0 7px; }
 	.lbl { max-width: 0; overflow: hidden; white-space: nowrap; opacity: 0; transition: max-width .2s, opacity .15s, margin .2s; }
 	.icon-btn:hover .lbl, .icon-btn:focus-visible .lbl { max-width: 100px; opacity: 1; margin-left: 6px; }
