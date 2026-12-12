@@ -175,7 +175,7 @@
 	.seg.focus { left: -1px; width: 8px; background: var(--text-2); }
 	.item { position: relative; isolation: isolate; }
 	.item::before { content: ""; position: absolute; inset: 0 -10px; z-index: -1; border-radius: 8px; background: transparent; transition: background-color .15s; }
-	.item.focus::before { background: color-mix(in srgb, var(--muted) 7%, transparent); }
+	.item.focus::before { background: color-mix(in srgb, var(--muted) 2.5%, transparent); }
 	.pos { position: absolute; left: 16px; color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; opacity: 0; transition: opacity .15s; pointer-events: none; }
 	.rail:hover .pos, .rail:focus-within .pos { opacity: 1; }
 	.rail-actions { display: grid; justify-items: start; gap: 6px; margin-bottom: 14px; }
