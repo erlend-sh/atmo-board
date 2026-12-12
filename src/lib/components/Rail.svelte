@@ -68,18 +68,19 @@
 </aside>
 
 <style>
-	.rail { position: sticky; top: 68px; align-self: start; padding-top: 12px; font-size: 13px; color: var(--muted); }
+	/* Centred in its column, on the reply button's axis. */
+	.rail { position: sticky; top: 68px; align-self: start; padding-top: 12px; font-size: 13px; color: var(--muted); display: flex; flex-direction: column; align-items: center; text-align: center; }
 	.when { display: block; opacity: 0; transition: opacity .15s; }
 	.rail:hover .when, .rail:focus-within .when { opacity: 1; }
 	a.when:hover { color: var(--text); }
-	.track { position: relative; margin: 10px 0 10px 4px; }
+	.track { position: relative; width: 6px; margin: 10px 0; }
 	.seg { position: absolute; left: 0; width: 6px; border-radius: 3px; background: color-mix(in srgb, var(--muted) 28%, transparent); transition: background-color .15s; }
 	.seg:hover { background: color-mix(in srgb, var(--muted) 60%, transparent); }
 	.seg.on { background: var(--muted); }
 	.seg.focus { left: -1px; width: 8px; background: var(--text-2); }
 	.pos { position: absolute; left: 16px; color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; opacity: 0; transition: opacity .15s; pointer-events: none; }
 	.rail:hover .pos, .rail:focus-within .pos { opacity: 1; }
-	.rail-actions { display: grid; justify-items: start; gap: 6px; margin-bottom: 14px; }
+	.rail-actions { display: grid; justify-items: center; gap: 6px; margin-bottom: 14px; }
 	.rail-actions :global(.btn.icon-btn) { gap: 0; height: 28px; padding: 0 7px; }
 	.rail-actions :global(.lbl) { max-width: 0; overflow: hidden; white-space: nowrap; opacity: 0; transition: max-width .2s, opacity .15s, margin .2s; }
 	.rail-actions :global(.icon-btn:hover .lbl), .rail-actions :global(.icon-btn:focus-visible .lbl) { max-width: 100px; opacity: 1; margin-left: 6px; }
