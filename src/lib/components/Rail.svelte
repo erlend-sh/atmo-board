@@ -75,8 +75,8 @@
 	.when { display: block; opacity: 0; transition: opacity .15s; }
 	.rail:hover .when, .rail:focus-within .when { opacity: 1; }
 	a.when:hover { color: var(--text); }
-	/* The track's centre sits on the people list's avatar centres below it. */
-	.track { position: relative; width: 6px; margin: 10px 0 10px 7px; }
+	/* The track's centre and the avatars below it sit on the search icon's centre, 17px into the strip's content. */
+	.track { position: relative; width: 6px; margin: 10px 0 10px 10px; }
 	.seg { position: absolute; left: 0; width: 6px; border-radius: 3px; background: color-mix(in srgb, var(--muted) 28%, transparent); transition: background-color .15s; }
 	.seg:hover { background: color-mix(in srgb, var(--muted) 60%, transparent); }
 	.seg.on { background: var(--muted); }

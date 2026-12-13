@@ -9,7 +9,7 @@
 
 {#if people.length}
 	<section><h4>{title}</h4>
-		<ul>{#each people.slice(0, 5) as p (p.author.did)}<li><Avatar author={p.author} size={20} /><a class="grow" href="/u/{p.author.handle}">{displayName(p.author)}</a><span class="n">{p.n}</span></li>{/each}</ul>
+		<ul class="people">{#each people.slice(0, 5) as p (p.author.did)}<li><Avatar author={p.author} size={20} /><a class="grow" href="/u/{p.author.handle}">{displayName(p.author)}</a><span class="n">{p.n}</span></li>{/each}</ul>
 		{#if people.length > 5}<p>{people.length - 5} more</p>{/if}
 	</section>
 {/if}
