@@ -86,7 +86,7 @@ On wide screens (1100px and up), the grey strip right of the card holds search, 
 
 | Page | Context |
 |---|---|
-| Index | About the community (description, members, channels), who was active today, and "New here?" links to the wiki's welcome pages |
+| Index | About the community (description, members, channels), and "New here?" links to the wiki's welcome pages |
 | Channel | Its description and thread count, threads new and active this week, and whether its chat is active now |
 | Thread | Who's in it, with post counts; links posted in it; the chat message it started from |
 | Chat | Who spoke today, links shared this week, the channel's description |
