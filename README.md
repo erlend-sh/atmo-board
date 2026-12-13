@@ -30,12 +30,12 @@ Without a reader account the site shows a setup notice. Setting up the reader:
 
 SvelteKit 3 (Svelte 5, adapter-node), seeded from [atmo-kit](https://github.com/flo-bit/atmo-kit). The look comes from the Atmo Board design, in `src/lib/styles/design.css` and the components in `src/lib/components/`. Colibri reads are in `src/lib/server/` and the view types in `src/lib/colibri/`.
 
-## Docs
+## Why it's built this way
 
-- [docs/architecture.md](docs/architecture.md): how atmo-board builds on Colibri and the atmosphere (reading, signing in and posting, URLs), and the tech stack
-- [docs/web-first.md](docs/web-first.md): why the forum is web-first and slow, next to Colibri's app-first and fast
-- [docs/atmospheric-group.md](docs/atmospheric-group.md): coupling the Colibri Space with its Atmosphere Group: one member list, group content here, and a Discussion tab in atmo.garden
-- [docs/all-threads.md](docs/all-threads.md): chat and threads as one model
-- [docs/url-design.md](docs/url-design.md): keys, slugs and routes
-- [docs/slow-realtime.md](docs/slow-realtime.md): live updates by polling a shared cache
-- [docs/research-notes.md](docs/research-notes.md): Discord and Discourse, compared for an atproto design
+- The forum is web-first and slow, next to Colibri's app-first and fast: anyone can read it without an account or an app, and it's built for answers that come hours later. See [docs/web-first.md](docs/web-first.md).
+- It holds no content of its own. Colibri stores the community, members' repos store their messages, and the forum reads both, publicly through one reader account. See [docs/architecture.md](docs/architecture.md).
+- A channel's chat and its threads are one discussion, not two systems side by side, because that's how Colibri models them. See [docs/all-threads.md](docs/all-threads.md).
+- URLs put a lasting key first and a readable slug after it, so links survive renames and stay short. See [docs/url-design.md](docs/url-design.md).
+- Open pages update within a couple of seconds by polling a shared cache, instead of holding a live connection for every reader. See [docs/slow-realtime.md](docs/slow-realtime.md).
+- mu socials is both a Colibri Space and an Atmosphere Group, so the forum treats them as one community: one member list, with the group's articles, links and docs shown here. See [docs/atmospheric-group.md](docs/atmospheric-group.md).
+- The design draws on how Discord and Discourse work, compared for an atproto forum. See [docs/research-notes.md](docs/research-notes.md).
