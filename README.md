@@ -6,7 +6,7 @@ A community makes its space on colibri.social and self-hosts this app on its own
 
 The first community is mu.social (`did:plc:zsqhucgfr3vai5hzfatrto4m`).
 
-The full design is in the spec, *atmo-board on Colibri: architecture and build spec*. The old HappyView prototype is on `main` before this rewrite; `preview/` keeps its design mock.
+The full design is in the spec, *atmo-board on Colibri: architecture and build spec*. The old HappyView prototype is on `main` before this rewrite. The clickable design mockup the interface is built from lives on its own branch, [`preview`](https://github.com/erlend-sh/atmo-board/tree/preview), with one commit per saved revision.
 
 ## How reading works
 
