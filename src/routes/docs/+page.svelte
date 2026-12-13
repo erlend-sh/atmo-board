@@ -1,6 +1,5 @@
 <script lang="ts">
 	import TopBar from '#lib/components/TopBar.svelte';
-	import Icon from '#lib/components/Icon.svelte';
 	import Side from '#lib/components/Side.svelte';
 	import { age, fullDate } from '#lib/time.ts';
 	import type { PageProps } from './$types';
@@ -23,7 +22,6 @@
 			{#each data.wiki.pages as p (p.slug)}
 				<li>
 					<a class="row" href="/docs/{encodeURIComponent(p.slug)}">
-						<span class="ico"><Icon name="article" /></span>
 						<span class="text">
 							<b>{p.title}</b>
 							{#if p.excerpt}<span class="ex">{p.excerpt}</span>{/if}
@@ -49,9 +47,8 @@
 <style>
 	.pages { list-style: none; margin: 0; padding: 0; }
 	.pages li + li { border-top: 1px solid var(--border); }
-	.row { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 12px 15px; color: inherit; text-decoration: none; }
+	.row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 12px 15px 12px 42px; color: inherit; text-decoration: none; }
 	.row:hover { --band: color-mix(in srgb, var(--muted) 4%, transparent); background: var(--band); box-shadow: 0 0 0 100vmax var(--band); clip-path: inset(0 -100vmax); }
-	.ico { color: var(--muted); display: grid; place-items: center; }
 	.text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 	b { font-weight: 600; font-size: 15px; }
 	.row:hover b { color: var(--accent); }

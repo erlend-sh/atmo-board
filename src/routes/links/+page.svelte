@@ -63,7 +63,7 @@
 <style>
 	.links { list-style: none; margin: 0; padding: 0; }
 	.links li + li { border-top: 1px solid var(--border); }
-	.card { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px; align-items: center; padding: 16px 15px; color: inherit; text-decoration: none; }
+	.card { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px; align-items: center; padding: 16px 15px 16px 42px; color: inherit; text-decoration: none; }
 	.card:hover { --band: color-mix(in srgb, var(--muted) 4%, transparent); background: var(--band); box-shadow: 0 0 0 100vmax var(--band); clip-path: inset(0 -100vmax); }
 	h2 { margin: 0 0 4px; font-size: 16px; font-weight: 600; line-height: 1.3; }
 	.card:hover h2 { color: var(--accent); }

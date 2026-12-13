@@ -33,7 +33,6 @@
 								{#if a.publishedAt}<span class="dot">·</span><time datetime={a.publishedAt} title={fullDate(a.publishedAt)}>{day(a.publishedAt)}</time>{/if}
 							</div>
 						</div>
-						{#if a.cover}<img class="cover" src={a.cover} alt="" loading="lazy" />{/if}
 					</a>
 				</li>
 			{/each}
@@ -56,14 +55,12 @@
 <style>
 	.articles { list-style: none; margin: 0; padding: 0; }
 	.articles li + li { border-top: 1px solid var(--border); }
-	.card { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px; align-items: center; padding: 18px 15px; color: inherit; text-decoration: none; }
+	.card { display: block; padding: 18px 15px 18px 42px; color: inherit; text-decoration: none; }
 	.card:hover { --band: color-mix(in srgb, var(--muted) 4%, transparent); background: var(--band); box-shadow: 0 0 0 100vmax var(--band); clip-path: inset(0 -100vmax); }
 	h2 { margin: 0 0 4px; font-size: 17px; font-weight: 600; line-height: 1.3; }
 	.card:hover h2 { color: var(--accent); }
 	.desc { margin: 0 0 10px; color: var(--text-2); font-size: 14px; line-height: 1.45; }
 	.meta { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; flex-wrap: wrap; }
 	.by { color: var(--text-2); font-weight: 500; }
-	.cover { width: 148px; height: 92px; object-fit: cover; border-radius: 8px; background: var(--border); }
 	.empty { color: var(--muted); padding: 18px 15px; }
-	@media (max-width: 560px) { .cover { width: 88px; height: 64px; } .card { gap: 12px; } }
 </style>
