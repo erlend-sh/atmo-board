@@ -62,7 +62,7 @@ The view types we rely on are in `src/lib/colibri/types.ts`. Space addressing an
 Colibri's AppView has no anonymous read path, so public pages are read as a **reader account**: a dedicated member of the community (for mu socials, `readerbot.mu.social`). The server logs in with an app password and makes every public read as that account (`src/lib/server/reader.ts`).
 
 - **What's public is what the reader can see.** Give the reader a role that can see exactly the public channels.
-- **A second guard.** Anything Colibri marks private is hidden from guests even if the reader can see it.
+- **Two more guards.** A channel shows to guests only if it is also listed in `PUBLIC_CHANNELS` (channel keys, comma-separated; `*` allows every channel the reader can see, `off` hides everything). Threads follow their channel. And anything Colibri marks private is hidden from guests even if the reader can see it. A guest asking for an unlisted channel or one of its threads gets a 404.
 - **One cache for everyone.** Reader answers are cached for `READ_CACHE_MS` (2 seconds) and shared by every visitor. Colibri sees the same load whether one person or a thousand have a page open.
 
 The Colibri team has approved public mirrors of this kind.
@@ -106,7 +106,7 @@ Open pages call `invalidateAll()` every 2 seconds while the tab is visible (`src
 ## Building on the atmosphere
 
 - **Identity.** Members are atproto accounts, known by DID and shown by handle. `/u/{handle}` resolves the handle through Colibri's `actor.getProfile`. The sign-in library resolves a handle to its PDS and authorization server with `@atcute/identity-resolver`.
-- **Sign-in.** Sign-in uses atproto OAuth as a confidential client, through `@svelte-atproto/oauth` (`src/lib/server/auth.ts`, `src/hooks.server.ts`). We ask for the same Colibri permission sets colibri.social's own client asks for (`permissionAccount`, `permissionCommunity`, `permissionMessaging`), minus voice, push and emoji. The client metadata and JWKS are served by the app itself.
+- **Sign-in.** Sign-in uses atproto OAuth as a confidential client, through `@svelte-atproto/oauth` (`src/lib/server/auth.ts`, `src/hooks.server.ts`). Signing in and out are plain forms with server actions (`src/routes/login`, `src/routes/logout`), so they work without JavaScript, and the member's tokens stay on the server. We ask for the same Colibri permission sets colibri.social's own client asks for (`permissionAccount`, `permissionCommunity`, `permissionMessaging`), minus voice, push and emoji. The client metadata and JWKS are served by the app itself.
 - **Data stays in repos.** Members' messages are records in their own repos and spaces. atmo-board never copies them into a database of its own. Removing atmo-board leaves the community exactly as it was.
 - **Sessions.** OAuth sessions and in-flight authorization state are stored as small JSON files under `DATA_DIR` (`src/lib/server/file-store.ts`). In production that is a persistent volume, so sign-ins survive redeploys.
 - **Atmosphere Group, optional.** The forum can be paired with an Atmosphere Group (`org.atgrp`), set by `ATGRP_GROUP` (defaults to mu socials, `off` turns it off). A group is its own account on a group host, and each of its tabs is a space that members write records into from their own repos. The host indexes those records and lets any authenticated account list the spaces the group marks public, through `org.atgrp.internal.listSpaceRecords`. The reader account asks its PDS for a service-auth token for the group host and lists them (`src/lib/server/group.ts`). The first use is **Articles** (`/articles`): `garden.atmo.articleLink` records in the `garden.atmo.articles` space, each pointing at a `site.standard.document` that is read from its author's repo. Members-only spaces, such as events, need the reader to be a member of the group, or the tab to be public.
@@ -122,7 +122,7 @@ Open pages call `invalidateAll()` every 2 seconds while the tab is visible (`src
 | atproto | `@atcute` packages (`client`, `identity-resolver`, `lexicons`, `tid`) | Small, typed atproto building blocks. The app's own XRPC calls are plain `fetch` with an `atproto-proxy` header (`src/lib/server/xrpc.ts`), and `@atcute/tid` gives new messages sortable record keys. |
 | Sign-in | `@svelte-atproto/oauth` (on `@atcute/oauth-node-client`) | Two small pnpm patches live in `patches/`. One raises the token-response size cap, because Colibri's expanded permission sets exceed 8 KB. The other logs why an OAuth callback failed. |
 | Styling | Tailwind 4 plus `src/lib/styles/design.css` | The design tokens, prose and list styles are ported from the Atmo Board design. Components live in `src/lib/components/`. |
-| Config | `src/env.ts` via SvelteKit's `defineEnvVars` | Variables include `COLIBRI_COMMUNITY`, `COLIBRI_APPVIEW`, `READER_*`, `READ_CACHE_MS`, `PUBLIC_URL`, `SESSION_SECRET`, `OAUTH_PRIVATE_KEY` and `DATA_DIR`. |
+| Config | `src/env.ts` via SvelteKit's `defineEnvVars` | Variables include `COLIBRI_COMMUNITY`, `COLIBRI_APPVIEW`, `READER_*`, `PUBLIC_CHANNELS`, `READ_CACHE_MS`, `PUBLIC_URL`, `SESSION_SECRET`, `OAUTH_PRIVATE_KEY` and `DATA_DIR`. |
 | Runtime | Node 22, pnpm 10, Docker | A two-stage `Dockerfile`. |
 | Hosting | Railway | Railway deploys `main` on merge. A volume is mounted at `/data`. |
 

@@ -37,13 +37,13 @@ The community keeps one home. Members' messages live in their own repos and Coli
 ### Pages are documents
 
 - **Server-rendered HTML.** Every page arrives finished from the server (SvelteKit with `adapter-node`), so it loads fast and is readable with JavaScript off. JavaScript only adds things on top.
-- **Forms that work without JavaScript.** Posting a reply, a chat message or a new thread is an HTML form backed by a SvelteKit form action. With JavaScript on, the same form submits in place.
+- **Forms that work without JavaScript.** Signing in and out, posting a reply, a chat message or a new thread are all HTML forms backed by SvelteKit form actions. With JavaScript on, the same forms submit in place.
 - **Lasting, readable URLs.** Channels, threads and single messages have short URLs built from Colibri record keys plus a readable slug, and a wrong slug redirects to the right one. See [url-design.md](url-design.md).
 - **Made to be shared and found.** Every page has its own title, and a thread page also sets a description, an `og:title` and a canonical link, so search engines and link previews show the right thing.
 
 ### Reading needs no account
 
-- **The reader account.** Colibri has no anonymous read path, so the server reads public channels as one dedicated member of the community. What's public is exactly what that account's role can see.
+- **The reader account.** Colibri has no anonymous read path, so the server reads public channels as one dedicated member of the community. A channel is public only if that account's role can see it and it is listed in `PUBLIC_CHANNELS`.
 - **One shared cache.** Every public read goes through a short cache shared by all visitors. Colibri sees the same load whether one person or a thousand have a page open.
 - **Members get their own view.** Signing in (atproto OAuth) switches reads to the member's own session, so member-only channels appear. Writes always use the member's own session.
 

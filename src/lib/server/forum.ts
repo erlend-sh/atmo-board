@@ -1,7 +1,7 @@
 // The forum's reads. Anonymous visitors get the reader account's shared,
 // cached view (reader.ts); signed-in members get their own (member.ts).
 import { error, isHttpError } from '@sveltejs/kit';
-import { COLIBRI_COMMUNITY } from '$app/env/private';
+import { COLIBRI_COMMUNITY, PUBLIC_CHANNELS } from '$app/env/private';
 import { read as readerRead, readerConfigured } from './reader.ts';
 import { member } from './member.ts';
 import { XrpcError, type Read } from './xrpc.ts';
@@ -17,6 +17,12 @@ import type {
 
 const NS = 'social.colibri.beta';
 const community = COLIBRI_COMMUNITY;
+
+/** The channel keys guests may read, or null for every channel the reader can see ("*"). See PUBLIC_CHANNELS. */
+const publicChannels: Set<string> | null = PUBLIC_CHANNELS.trim() === '*' ? null
+	: new Set(PUBLIC_CHANNELS.trim() === 'off' ? [] : PUBLIC_CHANNELS.split(',').map((k) => k.trim()).filter(Boolean));
+/** Whether a channel, given by its space URI, is listed as public. */
+const listed = (channelSpace: string) => !publicChannels || publicChannels.has(spaceKey(channelSpace));
 
 /** Turns "you can't see this" and "no such thing" into a 404, and the rest into a 502. */
 function notFound(e: unknown): never {
@@ -42,12 +48,14 @@ export interface MessagePage {
 }
 
 /**
- * The forum as one viewer sees it. `publicOnly` is a guard for anonymous
- * pages: anything Colibri marks private never reaches them, even if the reader
- * account happens to be able to see it.
+ * The forum as one viewer sees it. `publicOnly` guards anonymous pages twice
+ * over, even if the reader account happens to be able to see more: anything
+ * Colibri marks private never reaches them, and neither does any channel, or a
+ * thread in a channel, that isn't listed in PUBLIC_CHANNELS.
  */
 export function createForum(read: Read, publicOnly: boolean) {
-	const hide = (x: { private?: boolean }) => publicOnly && !!x.private;
+	const hideChannel = (c: ChannelView) => publicOnly && (!!c.private || !listed(c.space));
+	const hideThread = (t: ThreadView) => publicOnly && (!!t.private || !listed(t.channel));
 
 	async function getCommunity() {
 		const { community: view } = await read<{ community: CommunityView }>(`${NS}.community.getCommunity`, {
@@ -68,7 +76,7 @@ export function createForum(read: Read, publicOnly: boolean) {
 					: "You aren't a member of this community on Colibri yet. Join it there to read here.");
 			throw e;
 		});
-		const visible = (c: ChannelView) => c.type === CHANNEL_TEXT && c.viewer?.canRead !== false && !hide(c);
+		const visible = (c: ChannelView) => c.type === CHANNEL_TEXT && c.viewer?.canRead !== false && !hideChannel(c);
 		const placed = new Set(categories.flatMap((c) => c.channels.map((ch) => ch.space)));
 		const loose = channels.filter((c) => visible(c) && !placed.has(c.space));
 		const sections = categories
@@ -82,7 +90,7 @@ export function createForum(read: Read, publicOnly: boolean) {
 			const { channel } = await read<{ channel: ChannelView }>(`${NS}.channel.getChannel`, {
 				channel: spaceUri(community, CHANNEL_TEXT, key)
 			});
-			if (hide(channel)) error(404, 'Not found');
+			if (hideChannel(channel)) error(404, 'Not found');
 			return channel;
 		} catch (e) {
 			notFound(e);
@@ -97,7 +105,7 @@ export function createForum(read: Read, publicOnly: boolean) {
 				cursor: opts.cursor,
 				limit: opts.limit ?? 50
 			});
-			return { ...page, threads: page.threads.filter((t) => !hide(t)) };
+			return { ...page, threads: page.threads.filter((t) => !hideThread(t)) };
 		} catch (e) {
 			notFound(e);
 		}
@@ -108,7 +116,7 @@ export function createForum(read: Read, publicOnly: boolean) {
 			const { thread } = await read<{ thread: ThreadView }>(`${NS}.thread.getThread`, {
 				thread: spaceUri(community, CHANNEL_THREAD, key)
 			});
-			if (hide(thread)) error(404, 'Not found');
+			if (hideThread(thread)) error(404, 'Not found');
 			return thread;
 		} catch (e) {
 			notFound(e);
