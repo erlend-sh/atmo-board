@@ -100,11 +100,12 @@ h1, h2, h3 { line-height: 1.25; margin: 0; }
 .ctx li { display: flex; align-items: center; gap: 7px; min-width: 0; }
 .ctx .grow { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ctx .n { font-variant-numeric: tabular-nums; }
-/* In a people list, post counts show only while the list is hovered, a little out to the right. */
-.ctx .people .n { margin-right: -10px; opacity: 0; transition: opacity .15s; }
+/* In a people list, post counts show only while the list is hovered, right-aligned with the search box above. */
+.ctx .people .n { opacity: 0; transition: opacity .15s; }
 .ctx section:hover .people .n, .ctx section:focus-within .people .n { opacity: 1; }
-/* Faces in a people list stay grey so the strip stays quiet. */
-.ctx .people .avatar { filter: grayscale(1); }
+/* Faces in a people list stay faint so the strip stays quiet, and come up fully while the list is hovered. */
+.ctx .people .avatar { opacity: .35; transition: opacity .15s; }
+.ctx section:hover .people .avatar, .ctx section:focus-within .people .avatar { opacity: 1; }
 .ctx .faces { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
 .ctx a { color: var(--muted); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--muted) 35%, transparent); text-underline-offset: 3px; }
 .ctx a:hover { color: var(--text); text-decoration-color: currentColor; }
