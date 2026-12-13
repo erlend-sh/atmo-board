@@ -5,7 +5,6 @@
 	import Rail from '#lib/components/Rail.svelte';
 	import Side from '#lib/components/Side.svelte';
 	import People from '#lib/components/People.svelte';
-	import Avatar from '#lib/components/Avatar.svelte';
 	import { WEEK, plural, tally, within } from '#lib/context.ts';
 	import { age, fullDate } from '#lib/time.ts';
 	import { tick } from 'svelte';
@@ -38,7 +37,7 @@
 	const railIndex = $derived(new Map(week.map((m, i) => [m.rkey, i])));
 	// Context in the grey strip. Chat: who spoke this week. Channel: about, this week, chat.
 	const newThreads = $derived(data.threads.filter((t) => within(t.createdAt, WEEK)).length);
-	// A young channel (five threads or fewer) puts its chat on top of the list, as before, to help seed threads; otherwise the chat's people sit last in the strip.
+	// A young channel (five threads or fewer) puts its chat on top of the list, as before, to help seed threads.
 	const young = $derived(!data.cursor && data.threads.length <= 5);
 	const activeThreads = $derived(data.threads.filter((t) => within(t.lastActivityAt, WEEK)).length);
 	let box: HTMLTextAreaElement | undefined = $state();
@@ -126,13 +125,6 @@
 				<section><h4>Recent chats</h4>
 					{#if data.chatRow.hour}<p><span class="live"></span><a href={chatHref}>Active now</a> · {plural(data.chatRow.hour, 'person', 'people')} in the last hour</p>
 					{:else}<p><a href={chatHref}>Last message {ago(data.chatRow.lastActivityAt)}</a></p>{/if}
-				</section>
-			{/if}
-			{#if !young && data.chatRow?.participants.length}
-				<!-- Last in the strip: who has been in the chat lately. -->
-				<section class="chat-people">
-					<div class="faces">{#each data.chatRow.participants as p (p.did)}<span title={displayName(p)}><Avatar author={p} size={20} /></span>{/each}</div>
-					<p><a href={chatHref}>{data.chatRow.active ? `${plural(data.chatRow.active, 'person', 'people')} recently active in chat` : 'No one recently active in chat'}</a></p>
 				</section>
 			{/if}
 		</div>
