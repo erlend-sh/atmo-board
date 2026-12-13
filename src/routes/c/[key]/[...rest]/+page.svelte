@@ -58,7 +58,7 @@
 <svelte:head><title>#{ch.name}{data.chat ? '/chat' : ''}</title></svelte:head>
 
 {#if data.chat}
-	<TopBar icon="chat" title="{ch.name}/chat" href={channelHref(ch)}>
+	<TopBar icon="chat" title="chat" over={{ icon: ch.private ? 'lock' : undefined, label: ch.name, href: channelHref(ch) }}>
 		{#snippet actions()}
 			{#if data.viewer}<NotifyBell levels={CHANNEL_LEVELS} level={data.muted ? 'muted' : 'normal'} />{/if}
 		{/snippet}
@@ -98,7 +98,7 @@
 		</div>
 	</div>
 {:else}
-	<TopBar icon={ch.private ? 'lock' : 'hash'} title={ch.name} description={ch.description}>
+	<TopBar icon={ch.private ? 'lock' : 'hash'} title={ch.name}>
 		{#snippet actions()}
 			{#if data.viewer}<NotifyBell levels={CHANNEL_LEVELS} level={data.muted ? 'muted' : 'normal'} />{/if}
 			{#if canPost}

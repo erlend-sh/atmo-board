@@ -57,7 +57,7 @@
 	<link rel="canonical" href={threadHref(t)} />
 </svelte:head>
 
-<TopBar title={t.name} under={data.channel ? { icon: data.channel.private ? 'lock' : 'hash', label: data.channel.name, href: channelHref(data.channel) } : undefined}>
+<TopBar title={t.name} under={data.channel ? { icon: data.channel.private ? 'lock' : undefined, label: data.channel.name, href: channelHref(data.channel) } : undefined}>
 	{#snippet actions()}
 		{#if data.viewer}<NotifyBell levels={THREAD_LEVELS} level={t.viewer?.muted ? 'muted' : t.viewer?.following ? 'following' : 'normal'} />{/if}
 		{#if canPost && !data.cursor}<button class="btn square" onclick={startReply} aria-label="Reply" title="Reply"><Icon name="replyArrow" /></button>{/if}

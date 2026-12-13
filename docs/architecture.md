@@ -80,6 +80,10 @@ The bell in a channel's, chat's or thread's top bar uses Colibri's own notificat
 - **Muting** writes an `actor.mute` record into the member's private preferences space (`at:space/{did}/social.colibri.beta.actor.preferences/self`, created on first use), then sends the whole mute list to the AppView with `actor.putMutes`. Unmuting deletes the record and sends the list again. Colibri's client does the same.
 - A thread's state comes from `thread.getThread` (`viewer.following`, `viewer.muted`); a channel's from the mutes in `actor.getPreferences`.
 
+### Headers and the index
+
+A channel's header is its icon and name. A thread's header stacks its title over its channel's name, and a chat's stacks the channel's name over "chat"; both start their text where a channel's name does, with any icon to the left. Page descriptions live in the strip's About, not the header. The index has two tabs: Latest (a hover menu of sorts: Latest, and Unread for a signed-in member) and Categories, every category and its channels in the space's order (`/?view=categories`).
+
 ### Context in the grey strip
 
 On wide screens (1100px and up), the grey strip right of the card holds search, a thread's or chat's timeline, and a little context about the page in view (`src/lib/components/Side.svelte`, helpers in `src/lib/context.ts`). It is optional: nothing there is the only way to reach anything, and it hides on narrower screens. It uses data each page already loads, plus the wiki's page list on the index.
@@ -88,7 +92,7 @@ On wide screens (1100px and up), the grey strip right of the card holds search, 
 |---|---|
 | Index | About the community (description, members, channels), and "New here?" links to the wiki's welcome pages |
 | Channel | Its description, threads new and active this week, and, under Recent chats, whether its chat is active now. To do: the three most recent topics in the chat, picked out by a local model or vector search. A channel with five threads or fewer also shows who has been in its chat as the first row of its thread list, to help seed threads |
-| Thread | The timeline, filling the strip to about the middle of the screen, then the five people who posted most recently, with post counts, and how many more |
+| Thread | The timeline (about 3/5 down the screen at most, and short for short threads; dates and position show on hover from five posts), then the five people who posted most recently in grey, with post counts on hover, and how many more |
 | Chat | The same as a thread, for the last week of messages |
 | Docs | Recently edited pages, and the wiki on lichen.wiki |
 | A doc | Its headings as an outline, and when it was last edited |
