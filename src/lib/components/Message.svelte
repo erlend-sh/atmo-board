@@ -70,17 +70,19 @@
 </article>
 
 <style>
-	.post { position: relative; display: flex; gap: 14px; padding: 10px 0; border-radius: 6px; scroll-margin-top: 72px; }
+	.post { position: relative; display: flex; gap: 10px; padding: 10px 0; border-radius: 6px; scroll-margin-top: 72px; }
 	.post.compact { padding-top: 0; }
 	.post.target { background: linear-gradient(90deg, var(--accent-soft), transparent 70%); }
 	.gutter { width: 40px; flex: none; }
 	.main { min-width: 0; flex: 1; }
-	header { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 3px; }
-	.name { font-weight: 600; color: var(--text); }
+	header { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 1px; }
+	/* The name sits at the avatar's top-left: a tight line, so its letters start level with the avatar's top. */
+	.name { font-weight: 600; color: var(--text); font-size: 14px; line-height: 1.15; }
 	.name:hover { text-decoration: underline; }
 	.handle { color: var(--muted); font-size: 13px; }
 	.reply-to { display: inline-flex; gap: 4px; align-items: center; color: var(--muted); font-size: 13px; }
-	.when { margin-left: auto; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+	/* The time reaches out to the right edge of the top bar's buttons (the bar's 20px padding). */
+	.when { margin-left: auto; margin-right: -20px; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
 	.when:hover, .reply-to:hover { color: var(--text); text-decoration: underline; }
 	.quote { display: block; margin: 2px 0 6px; padding: 6px 12px; border-left: 3px solid var(--border); background: var(--surface-2);
 		border-radius: 0 6px 6px 0; color: var(--text-2); font-size: 14px; }

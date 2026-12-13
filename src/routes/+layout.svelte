@@ -66,6 +66,9 @@
 				{#if data.group}
 					<a class="nav-item" class:on={path.startsWith('/articles')} href="/articles"><span class="ico"><Icon name="article" /></span><span class="lbl">Articles</span></a>
 				{/if}
+				{#if data.links}
+					<a class="nav-item" class:on={path.startsWith('/links')} href="/links"><span class="ico"><Icon name="link" /></span><span class="lbl">Links</span></a>
+				{/if}
 				{#if data.wiki}
 					<a class="nav-item" class:on={path.startsWith('/docs')} href="/docs"><span class="ico"><Icon name="book" /></span><span class="lbl">Docs</span></a>
 				{/if}
@@ -140,8 +143,8 @@
 	.nav-item { display: flex; align-items: center; gap: 10px; padding: 6px 12px; border-radius: 12px; color: var(--text-2);
 		font-size: 14px; font-weight: 500; transition: background-color .15s; }
 	.nav-item:hover { background: var(--hover); color: var(--text); }
-	.nav-item.on { background: var(--accent-soft); color: var(--accent-text); }
-	.nav-item.on .ico { color: var(--accent-text); }
+	.nav-item.on, .nav-item.on:hover { background: var(--nav-on); color: var(--text); box-shadow: var(--nav-on-shadow); }
+	.nav-item.on .ico { color: var(--text-2); }
 	.ico { width: 18px; display: grid; place-items: center; color: var(--muted); font-size: 14px; }
 	.lbl { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 	.sec { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 18px 12px 4px; }

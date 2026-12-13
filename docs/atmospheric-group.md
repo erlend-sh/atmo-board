@@ -125,6 +125,7 @@ Each case starts with the affordance we want, then how we intend to get there.
 
 - **Articles (built).** atmo-board's `/articles` lists the group's `garden.atmo.articles` space. Those are `garden.atmo.articleLink` records pointing at `site.standard.document` records, read from each author's repo. The space is `publicRead`, so the reader account can list it (`src/lib/server/group.ts`).
 - **Posts.** The `garden.atmo.posts` space is public too, and empty today.
+- **Links (built, outside the group for now).** atmo-board's `/links` shows a Semble collection (`network.cosmik.collection`), which Margin and other bookmarkers can read too. Until the group can hold links itself, the collection is one member's, set by `SEMBLE_COLLECTION`.
 - **Events.** The events tab is members-only. Its space type isn't one we have guessed (`community.lexicon.calendar.event(s)`, `garden.atmo.event(s)` and others answer "not one of this group's spaces"). It will show up in the group's space index (`org.atgrp.space` records in `members`) to anyone who can read that.
 
 #### Public versus members-only, done right
