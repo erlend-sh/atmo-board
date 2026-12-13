@@ -119,7 +119,8 @@
 			{#if ch.description}<section><h4>About {ch.name}</h4><p>{ch.description}</p></section>{/if}
 			<section><h4>This week</h4><p>{plural(newThreads, 'new thread')} · {plural(activeThreads, 'active thread')}</p></section>
 			{#if data.chatRow?.lastActivityAt}
-				<section><h4>Chat</h4>
+				<!-- TODO: list the three most recent topics in the chat below this line, as a local model or vector search picks them out. -->
+				<section><h4>Recent chats</h4>
 					{#if data.chatRow.hour}<p><span class="live"></span><a href={chatHref}>Active now</a> · {plural(data.chatRow.hour, 'person', 'people')} in the last hour</p>
 					{:else}<p><a href={chatHref}>Last message {ago(data.chatRow.lastActivityAt)}</a></p>{/if}
 				</section>
