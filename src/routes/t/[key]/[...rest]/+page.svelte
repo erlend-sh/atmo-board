@@ -4,6 +4,9 @@
 	import Composer from '#lib/components/Composer.svelte';
 	import Message from '#lib/components/Message.svelte';
 	import Rail from '#lib/components/Rail.svelte';
+	import Side from '#lib/components/Side.svelte';
+	import People from '#lib/components/People.svelte';
+	import { tally } from '#lib/context.ts';
 	import TopBar from '#lib/components/TopBar.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import NotifyBell, { THREAD_LEVELS } from '#lib/components/NotifyBell.svelte';
@@ -37,6 +40,9 @@
 	let focused = $state<number | null>(null);
 	const picked = $derived(focused !== null && focused < railPosts.length ? focused : (lit[0] ?? 0));
 	const offset = $derived(railPosts.length - data.messages.length);
+	// Context in the grey strip: who's here.
+	const shownPosts = $derived([...(anchor && !data.cursor && !data.target ? [anchor] : []), ...data.messages.filter(isMessage)]);
+	const people = $derived(tally(shownPosts));
 
 	$effect(() => {
 		const target = data.target;
@@ -51,7 +57,7 @@
 	<link rel="canonical" href={threadHref(t)} />
 </svelte:head>
 
-<TopBar title={t.name} under={data.channel ? { icon: data.channel.private ? 'lock' : 'hash', label: data.channel.name, href: channelHref(data.channel) } : undefined}>
+<TopBar title={t.name} under={data.channel ? { icon: data.channel.private ? 'lock' : undefined, label: data.channel.name, href: channelHref(data.channel) } : undefined}>
 	{#snippet actions()}
 		{#if data.viewer}<NotifyBell levels={THREAD_LEVELS} level={t.viewer?.muted ? 'muted' : t.viewer?.following ? 'following' : 'normal'} />{/if}
 		{#if canPost && !data.cursor}<button class="btn square" onclick={startReply} aria-label="Reply" title="Reply"><Icon name="replyArrow" /></button>{/if}
@@ -103,9 +109,12 @@
 			{/if}
 		</div>
 
-		<Rail posts={railPosts} {total} bind:focused bind:lit
-			from={{ label: ago(t.createdAt), href: threadHref(t), title: fullDate(t.createdAt) }}
-			to={{ label: ago(t.lastActivityAt), title: fullDate(t.lastActivityAt) }} />
+		<Side>
+			<Rail posts={railPosts} {total} bind:focused bind:lit
+				from={{ label: ago(t.createdAt), href: threadHref(t), title: fullDate(t.createdAt) }}
+				to={{ label: ago(t.lastActivityAt), title: fullDate(t.lastActivityAt) }} />
+			<div class="ctx"><People title="In this thread" {people} /></div>
+		</Side>
 	</div>
 </div>
 

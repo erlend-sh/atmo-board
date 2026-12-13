@@ -1,10 +1,12 @@
 <script lang="ts">
 	import TopBar from '#lib/components/TopBar.svelte';
 	import Icon from '#lib/components/Icon.svelte';
+	import Side from '#lib/components/Side.svelte';
 	import { age, fullDate } from '#lib/time.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
+	const recent = $derived(data.wiki.pages.filter((p) => p.updatedAt).toSorted((a, b) => Date.parse(b.updatedAt!) - Date.parse(a.updatedAt!)).slice(0, 4));
 </script>
 
 <svelte:head><title>Docs · {data.community?.name}</title></svelte:head>
@@ -35,6 +37,14 @@
 		<p class="empty">This wiki has no pages yet.</p>
 	{/if}
 </div>
+<Side>
+	<div class="ctx">
+		{#if recent.length}
+			<section><h4>Recently edited</h4><ul>{#each recent as p (p.slug)}<li><a class="grow" href="/docs/{p.slug}">{p.title}</a><time class="n" datetime={p.updatedAt} title={fullDate(p.updatedAt!)}>{age(p.updatedAt!)}</time></li>{/each}</ul></section>
+		{/if}
+		<section><h4>Wiki</h4><p><a href={data.wiki.url} target="_blank" rel="noopener">{data.wiki.name} on lichen.wiki</a></p></section>
+	</div>
+</Side>
 
 <style>
 	.pages { list-style: none; margin: 0; padding: 0; }

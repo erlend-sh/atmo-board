@@ -3,6 +3,9 @@
 	import Composer from '#lib/components/Composer.svelte';
 	import Message from '#lib/components/Message.svelte';
 	import Rail from '#lib/components/Rail.svelte';
+	import Side from '#lib/components/Side.svelte';
+	import People from '#lib/components/People.svelte';
+	import { WEEK, plural, tally, within } from '#lib/context.ts';
 	import { age, fullDate } from '#lib/time.ts';
 	import { tick } from 'svelte';
 	import ThreadList from '#lib/components/ThreadList.svelte';
@@ -21,7 +24,6 @@
 	const chatHref = $derived(channelHref(ch, true));
 	// Chat mirrors a thread: the same layout, grouping and rail. The rail maps
 	// the last week of messages on this page, counted back from the newest.
-	const WEEK = 7 * 864e5;
 	const shown = $derived(data.messages.filter(isMessage));
 	const week = $derived.by(() => {
 		const newest = shown.at(-1) ? Date.parse(shown.at(-1)!.createdAt) : 0;
@@ -33,6 +35,11 @@
 	let focused = $state<number | null>(null);
 	const picked = $derived(focused !== null && focused < railPosts.length ? focused : (lit[0] ?? 0));
 	const railIndex = $derived(new Map(week.map((m, i) => [m.rkey, i])));
+	// Context in the grey strip. Chat: who spoke this week. Channel: about, this week, chat.
+	const newThreads = $derived(data.threads.filter((t) => within(t.createdAt, WEEK)).length);
+	// A young channel (five threads or fewer) puts its chat on top of the list, as before, to help seed threads.
+	const young = $derived(!data.cursor && data.threads.length <= 5);
+	const activeThreads = $derived(data.threads.filter((t) => within(t.lastActivityAt, WEEK)).length);
 	let box: HTMLTextAreaElement | undefined = $state();
 	const focusBox = async () => { await tick(); box?.scrollIntoView({ block: 'center' }); box?.focus(); };
 	let chatEnd: HTMLElement | undefined = $state();
@@ -51,7 +58,7 @@
 <svelte:head><title>#{ch.name}{data.chat ? '/chat' : ''}</title></svelte:head>
 
 {#if data.chat}
-	<TopBar icon="chat" title="{ch.name}/chat" href={channelHref(ch)}>
+	<TopBar icon="chat" title="chat" over={{ icon: ch.private ? 'lock' : undefined, label: ch.name, href: channelHref(ch) }}>
 		{#snippet actions()}
 			{#if data.viewer}<NotifyBell levels={CHANNEL_LEVELS} level={data.muted ? 'muted' : 'normal'} />{/if}
 		{/snippet}
@@ -82,13 +89,16 @@
 					<p class="hint"><a href="/login?returnTo={encodeURIComponent(chatHref)}">Sign in</a> with your atproto account to join the conversation.</p>
 				{/if}
 			</div>
-			<Rail posts={railPosts} total={railPosts.length} bind:focused bind:lit
-				from={week[0] ? { label: shown.length > week.length || data.cursor ? '1 week ago' : ago(week[0].createdAt), title: fullDate(week[0].createdAt) } : undefined}
-				to={week.at(-1) ? { label: ago(week.at(-1)!.createdAt), title: fullDate(week.at(-1)!.createdAt) } : undefined} />
+			<Side>
+				<Rail posts={railPosts} total={railPosts.length} bind:focused bind:lit
+					from={week[0] ? { label: shown.length > week.length || data.cursor ? '1 week ago' : ago(week[0].createdAt), title: fullDate(week[0].createdAt) } : undefined}
+					to={week.at(-1) ? { label: ago(week.at(-1)!.createdAt), title: fullDate(week.at(-1)!.createdAt) } : undefined} />
+				<div class="ctx"><People title="In chat this week" people={tally(week)} /></div>
+			</Side>
 		</div>
 	</div>
 {:else}
-	<TopBar icon={ch.private ? 'lock' : 'hash'} title={ch.name} description={ch.description}>
+	<TopBar icon={ch.private ? 'lock' : 'hash'} title={ch.name}>
 		{#snippet actions()}
 			{#if data.viewer}<NotifyBell levels={CHANNEL_LEVELS} level={data.muted ? 'muted' : 'normal'} />{/if}
 			{#if canPost}
@@ -103,9 +113,22 @@
 			<div class="new-thread"><Composer action="?/newThread" title submit="Create thread" placeholder="What's this thread about?" error={form?.error} /></div>
 		{/if}
 		<ThreadList threads={data.threads} people={data.people} faces={(t) => data.faces[t.space] ?? []} unread={!!data.viewer}
-			chat={data.chatRow ? { href: chatHref, ...data.chatRow } : undefined} />
+			chat={young && data.chatRow ? { href: chatHref, ...data.chatRow } : undefined} />
 		{#if data.cursor}<a class="more" href="?cursor={encodeURIComponent(data.cursor)}">Older threads</a>{/if}
 	</div>
+	<Side>
+		<div class="ctx">
+			{#if ch.description}<section><h4>About {ch.name}</h4><p>{ch.description}</p></section>{/if}
+			<section><h4>This week</h4><p>{plural(newThreads, 'new thread')} · {plural(activeThreads, 'active thread')}</p></section>
+			{#if data.chatRow?.lastActivityAt}
+				<!-- TODO: list the three most recent topics in the chat below this line, as a local model or vector search picks them out. -->
+				<section><h4>Recent chats</h4>
+					{#if data.chatRow.hour}<p><span class="live"></span><a href={chatHref}>Active now</a> · {plural(data.chatRow.hour, 'person', 'people')} in the last hour</p>
+					{:else}<p><a href={chatHref}>Last message {ago(data.chatRow.lastActivityAt)}</a></p>{/if}
+				</section>
+			{/if}
+		</div>
+	</Side>
 {/if}
 
 <style>

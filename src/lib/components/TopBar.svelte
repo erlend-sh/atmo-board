@@ -5,20 +5,25 @@
 	import { shortDesc } from '#lib/describe.ts';
 	// The page's heading lives in the top bar, beside its controls: icon and
 	// title, optional pills, a short description, then the page's actions.
-	// `under` puts a smaller link below the title: a thread's channel.
-	let { icon, title, href, description, pills, actions, under }: {
+	// `under` puts a smaller link below the title (a thread's channel); `over` puts it above (a chat's channel).
+	// Either way the text lines up with a channel header's name, and the icon, if any, hangs to its left.
+	type Small = { icon?: IconName; label: string; href: string };
+	let { icon, title, href, description, pills, actions, under, over }: {
 		icon?: IconName; title: string; href?: string; description?: string; pills?: Snippet; actions?: Snippet;
-		under?: { icon?: IconName; label: string; href: string };
+		under?: Small; over?: Small;
 	} = $props();
 </script>
 
 <header class="top">
 	<button class="menu-btn" aria-label="Open channels" onclick={() => (drawer.open = !drawer.open)}><Icon name="menu" /></button>
-	<div class="top-title" class:stacked={!!under}>
-		{#if under}
+	<div class="top-title" class:stacked={!!(under || over)}>
+		{#snippet small(l: Small)}<a class="under" href={l.href}>{#if l.icon}<Icon name={l.icon} size={12} />{/if}{l.label}</a>{/snippet}
+		{#if under || over}
 			<div class="stack">
-				<h1>{#if icon}<span class="top-ico"><Icon name={icon} /></span>{/if}<span class="tt" {title}>{title}</span></h1>
-				<a class="under" href={under.href}>{#if under.icon}<Icon name={under.icon} size={12} />{/if}{under.label}</a>
+				{#if over}{@render small(over)}{/if}
+				{#if icon}<span class="top-ico hang"><Icon name={icon} /></span>{/if}
+				<h1><span class="tt" {title}>{title}</span></h1>
+				{#if under}{@render small(under)}{/if}
 			</div>
 		{:else}
 		<h1>
@@ -53,9 +58,11 @@
 	/* Lowercase titles sit low against the icon and the description: lift the words, leave the icon. */
 	.tt { overflow: hidden; text-overflow: ellipsis; }
 	.top-title:not(.stacked) .tt { position: relative; top: -1.5px; }
-	.stack { display: flex; flex-direction: column; min-width: 0; flex-shrink: 1 !important; }
-	.stack h1 { display: flex; font-size: 16px; line-height: 1.25; }
-	.under { display: inline-flex; align-items: center; gap: 4px; align-self: flex-start; font-size: 12.5px; line-height: 1.3; color: var(--muted); }
+	/* 22px: a channel header's icon plus its gap, so the text starts where a channel's name does. */
+	.stack { position: relative; display: flex; flex-direction: column; min-width: 0; flex-shrink: 1 !important; padding-left: 22px; }
+	.stack h1 { display: flex; font-size: 17px; line-height: 1.25; }
+	.stack .hang { position: absolute; left: 0; bottom: 3px; }
+	.under { display: inline-flex; align-items: center; gap: 4px; align-self: flex-start; font-size: 12px; line-height: 1.3; color: var(--muted); }
 	.under:hover { color: var(--accent-text); }
 	.link:hover, .link:hover .top-ico { color: var(--accent-text); }
 	.top-ico { color: var(--muted); display: inline-grid; place-items: center; width: 16px; font-size: 15px; }

@@ -31,13 +31,14 @@ export const load: PageServerLoad = async ({ locals, params, url }) => {
 	]);
 	const faces = Object.fromEntries(page.threads.map((t) => [t.space, f.facesOf(t)]));
 	const people = await f.getProfiles(Object.values(faces).flat());
-	// The chat row: who has spoken lately, newest first.
+	// For the grey strip: who has spoken lately, newest first; how many this past week and this past hour.
 	const latest = recent.messages.filter(isMessage);
 	const speakers = [...new Map(latest.map((m) => [m.author.did, m.author])).values()];
-	const dayAgo = Date.now() - 86_400_000;
+	const weekAgo = Date.now() - 7 * 86_400_000;
 	const chatRow = {
 		participants: speakers.slice(0, 5),
-		active: new Set(latest.filter((m) => Date.parse(m.createdAt) > dayAgo).map((m) => m.author.did)).size,
+		active: new Set(latest.filter((m) => Date.parse(m.createdAt) > weekAgo).map((m) => m.author.did)).size,
+		hour: new Set(latest.filter((m) => Date.parse(m.createdAt) > Date.now() - 3_600_000).map((m) => m.author.did)).size,
 		lastActivityAt: latest[0]?.createdAt
 	};
 	return { channel, chat, muted: isMuted, messages: [], threads: page.threads, cursor: page.cursor, people, faces, chatRow };
