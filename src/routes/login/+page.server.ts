@@ -2,11 +2,9 @@
 // the sign-in library for the member's authorization URL and redirects there.
 import { fail, isHttpError, isRedirect, redirect } from '@sveltejs/kit';
 import { atproto } from '#lib/server/auth.ts';
+import { localPath } from '#lib/sidebar.ts';
 import type { Actions } from './$types';
 
-/** Only a local path: never send someone off-site after signing in. */
-const localPath = (r: string | null | undefined) =>
-	r && r.startsWith('/') && !r.startsWith('//') && !r.startsWith('/\\') ? r : '/';
 
 export const actions: Actions = {
 	default: async ({ request }) => {

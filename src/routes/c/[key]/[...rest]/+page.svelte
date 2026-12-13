@@ -29,7 +29,7 @@
 		const newest = shown.at(-1) ? Date.parse(shown.at(-1)!.createdAt) : 0;
 		return shown.filter((m) => newest - Date.parse(m.createdAt) <= WEEK);
 	});
-	const railPosts = $derived(week.map((m) => ({ id: m.rkey, len: m.text.length })));
+	const railPosts = $derived(week.map((m, i) => ({ id: m.rkey, len: m.text.length, joined: joins(m, week[i - 1]) })));
 	const ago = (iso?: string) => { if (!iso) return ''; const a = age(iso); return /^\d/.test(a) ? `${a} ago` : a; };
 	let lit = $state<number[]>([]);
 	let focused = $state<number | null>(null);

@@ -36,7 +36,7 @@
 	// The rail's posts: the anchor (when shown) and every message on this page.
 	const railPosts = $derived([
 		...(anchor && !data.cursor && !data.target ? [{ id: anchor.rkey, len: anchor.text.length }] : []),
-		...data.messages.map((m) => ({ id: m.rkey, len: isMessage(m) ? m.text.length : 0 }))
+		...data.messages.map((m, i) => ({ id: m.rkey, len: isMessage(m) ? m.text.length : 0, joined: joins(m, data.messages[i - 1]) }))
 	]);
 	const total = $derived(Math.max(t.messageCount, railPosts.length));
 	let lit = $state<number[]>([]);

@@ -92,7 +92,7 @@ On wide screens (1100px and up), the grey strip right of the card holds search, 
 |---|---|
 | Index | About the community (description, members, channels), and "New here?" links to the wiki's welcome pages |
 | Channel | Its description, threads new and active this week, and, under Recent chats, whether its chat is active now. To do: the three most recent topics in the chat, picked out by a local model or vector search. A channel with five threads or fewer also shows who has been in its chat as the first row of its thread list, to help seed threads |
-| Thread | The timeline (about 3/5 down the screen at most, and short for short threads; dates and position show on hover from five posts), then the five people who posted most recently in grey, with post counts on hover, and how many more |
+| Thread | The timeline (one segment per run of posts that read as one, so a person's successive posts share a segment unless a long gap or a reply splits them; about 3/5 down the screen at most, and short for short threads; dates and position show on hover from five posts), then the five people who posted most recently in grey, with post counts on hover, and how many more |
 | Chat | The same as a thread, for the last week of messages |
 | Docs | Recently edited pages, and the wiki on lichen.wiki |
 | A doc | Its headings as an outline, and when it was last edited |
@@ -122,7 +122,7 @@ Open pages call `invalidateAll()` every 2 seconds while the tab is visible (`src
 | atproto | `@atcute` packages (`client`, `identity-resolver`, `lexicons`, `tid`) | Small, typed atproto building blocks. The app's own XRPC calls are plain `fetch` with an `atproto-proxy` header (`src/lib/server/xrpc.ts`), and `@atcute/tid` gives new messages sortable record keys. |
 | Sign-in | `@svelte-atproto/oauth` (on `@atcute/oauth-node-client`) | Two small pnpm patches live in `patches/`. One raises the token-response size cap, because Colibri's expanded permission sets exceed 8 KB. The other logs why an OAuth callback failed. |
 | Styling | Tailwind 4 plus `src/lib/styles/design.css` | The design tokens, prose and list styles are ported from the Atmo Board design. Components live in `src/lib/components/`. |
-| Config | `src/env.ts` via SvelteKit's `defineEnvVars` | Variables include `COLIBRI_COMMUNITY`, `COLIBRI_APPVIEW`, `READER_*`, `PUBLIC_CHANNELS`, `READ_CACHE_MS`, `PUBLIC_URL`, `SESSION_SECRET`, `OAUTH_PRIVATE_KEY` and `DATA_DIR`. |
+| Config | `src/env.ts` via SvelteKit's `defineEnvVars` | Variables include `COLIBRI_COMMUNITY`, `COLIBRI_APPVIEW`, `READER_*`, `PUBLIC_CHANNELS`, `MY_CHANNELS`, `READ_CACHE_MS`, `PUBLIC_URL`, `SESSION_SECRET`, `OAUTH_PRIVATE_KEY` and `DATA_DIR`. |
 | Runtime | Node 22, pnpm 10, Docker | A two-stage `Dockerfile`. |
 | Hosting | Railway | Railway deploys `main` on merge. A volume is mounted at `/data`. |
 

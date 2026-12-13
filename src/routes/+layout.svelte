@@ -2,6 +2,8 @@
 	import '../app.css';
 	import favicon from '#lib/assets/favicon.svg';
 	import { page } from '$app/state';
+	import { enhance } from '$app/forms';
+	import { FOLD, formatFold } from '#lib/sidebar.ts';
 	import { channelHref, spaceKey } from '#lib/colibri/space.ts';
 	import Avatar from '#lib/components/Avatar.svelte';
 	import Icon from '#lib/components/Icon.svelte';
@@ -25,6 +27,26 @@
 		: (page.data as { channel?: { space: string } }).channel ? spaceKey((page.data as { channel: { space: string } }).channel.space)
 		: undefined
 	);
+	// The sidebar: My channels by default (at most five), the rest behind "show all" or the switch beside My channels.
+	// Every category folds; My channels folds by itself while every channel shows. See src/lib/sidebar.ts.
+	const everyChannel = $derived(data.configured ? data.sections.flatMap((s) => s.channels) : []);
+	const mine = $derived(data.configured
+		? data.side.mine.map((k) => everyChannel.find((c) => spaceKey(c.space) === k)).filter((c) => !!c) : []);
+	const showAll = $derived(data.configured && (data.side.all || !mine.length));
+	let fold = $derived(data.configured ? data.side.fold : {});
+	const isOpen = (k: string) => fold[k] ?? !(k === 'my' && showAll);
+	const mineOpen = $derived(isOpen('my'));
+	const shownSections = $derived(!data.configured || !showAll ? []
+		: data.sections.map((s) => ({ ...s, channels: mine.length && mineOpen ? s.channels.filter((c) => !mine.includes(c)) : s.channels }))
+			.filter((s) => s.channels.length));
+	// The channel you're in stays visible even when it isn't one of yours.
+	const strayChannel = $derived(showAll ? undefined : everyChannel.find((c) => spaceKey(c.space) === currentKey && !mine.includes(c)));
+	function toggled(k: string, e: Event) {
+		const open = (e.currentTarget as HTMLDetailsElement).open;
+		if (open === isOpen(k)) return;
+		fold = { ...fold, [k]: open };
+		document.cookie = `${FOLD}=${formatFold(fold)}; path=/; max-age=31536000; samesite=lax`;
+	}
 	const title = $derived(data.configured ? data.community.name : 'atmo-board');
 </script>
 
@@ -61,14 +83,49 @@
 				{#if data.wiki}
 					<a class="nav-item" class:on={path.startsWith('/docs')} href="/docs"><span class="ico"><Icon name="book" /></span><span class="lbl">Docs</span></a>
 				{/if}
-				{#each data.sections as s (s.key)}
-					{#if s.name}<h2 class="sec">{s.name}</h2>{:else}<div class="gap"></div>{/if}
-					{#each s.channels as c (c.space)}
-						<a class="nav-item" class:on={currentKey === spaceKey(c.space)} href={channelHref(c)}>
-							<span class="ico"><Icon name={c.private ? 'lock' : 'hash'} /></span><span class="lbl">{c.name}</span>
-						</a>
-					{/each}
+				{#snippet item(c: (typeof everyChannel)[number])}
+					<a class="nav-item" class:on={currentKey === spaceKey(c.space)} href={channelHref(c)}>
+						<span class="ico"><Icon name={c.private ? 'lock' : 'hash'} /></span><span class="lbl">{c.name}</span>
+					</a>
+				{/snippet}
+				{#snippet allForm(all: boolean, cls: string, label: string)}
+					<!-- A plain form, so the switch works without JavaScript. -->
+					<form method="POST" action="/sidebar" use:enhance={() => async ({ update }) => update({ invalidateAll: true })}>
+						<input type="hidden" name="all" value={all ? '1' : '0'} />
+						<input type="hidden" name="returnTo" value={page.url.pathname + page.url.search} />
+						{#if cls === 'sw'}
+							<button class="sw" class:on={showAll} role="switch" aria-checked={showAll} aria-label={label} title={label}></button>
+						{:else}
+							<button class={cls}>{label}</button>
+						{/if}
+					</form>
+				{/snippet}
+				{#if mine.length}
+					<div class="cat">
+						<details open={mineOpen} ontoggle={(e) => toggled('my', e)}>
+							<summary class="sec">My channels <span class="arr"></span></summary>
+							{#each mine as c (c.space)}{@render item(c)}{/each}
+						</details>
+						{#if everyChannel.length > mine.length}
+							<span class="sw-at">{@render allForm(!showAll, 'sw', showAll ? 'Show only my channels' : 'Show all channels')}</span>
+						{/if}
+					</div>
+					{#if strayChannel}{@render item(strayChannel)}{/if}
+				{/if}
+				{#each shownSections as s (s.key)}
+					{#if s.name}
+						<details open={isOpen(s.key)} ontoggle={(e) => toggled(s.key, e)}>
+							<summary class="sec">{s.name} <span class="arr"></span></summary>
+							{#each s.channels as c (c.space)}{@render item(c)}{/each}
+						</details>
+					{:else}
+						<div class="gap"></div>
+						{#each s.channels as c (c.space)}{@render item(c)}{/each}
+					{/if}
 				{/each}
+				{#if mine.length && everyChannel.length > mine.length}
+					{@render allForm(!showAll, 'side-all', showAll ? 'show fewer' : `show all ${everyChannel.length} channels`)}
+				{/if}
 			</nav>
 			<div class="me">
 				{#if data.viewer}
@@ -137,6 +194,22 @@
 	.ico { width: 18px; display: grid; place-items: center; color: var(--muted); font-size: 14px; }
 	.lbl { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 	.sec { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 18px 12px 4px; }
+	/* Categories fold like Discord's: click the name. The arrow follows the open state, without JavaScript too. */
+	summary.sec { display: block; width: fit-content; cursor: pointer; list-style: none; user-select: none; }
+	summary.sec::-webkit-details-marker { display: none; }
+	summary.sec:hover { color: var(--text); }
+	.arr::after { content: '▸'; }
+	details[open] > summary .arr::after { content: '▾'; }
+	/* The switch beside My channels: every channel, or only mine. Grey, like the rest of the sidebar. */
+	.cat { position: relative; display: flow-root; }
+	.sw-at { position: absolute; top: 19px; right: 12px; height: 14px; display: flex; align-items: center; }
+	.sw { position: relative; display: block; width: 22px; height: 12px; padding: 0; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); cursor: pointer; }
+	.sw::after { content: ''; position: absolute; top: 1px; left: 1px; width: 8px; height: 8px; border-radius: 50%; background: var(--muted); transition: left .15s; }
+	.sw.on { background: var(--text); border-color: var(--text); }
+	.sw.on::after { left: 11px; background: var(--bg); }
+	.side-all { display: block; margin: 2px 0 0 40px; padding: 2px 0; background: none; border: 0; font: inherit; font-size: 12px; color: var(--muted); cursor: pointer;
+		text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 3px; }
+	.side-all:hover { color: var(--text); text-decoration-color: currentColor; }
 	.gap { height: 10px; }
 	.me { margin: 8px; padding: 9px 10px; display: flex; align-items: center; gap: 10px; border: 1px solid var(--border); border-radius: 10px;
 		background: color-mix(in srgb, var(--sidebar) 45%, var(--bg)); }
