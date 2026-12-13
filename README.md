@@ -37,5 +37,5 @@ SvelteKit 3 (Svelte 5, adapter-node), seeded from [atmo-kit](https://github.com/
 - A channel's chat and its threads are one discussion, not two systems side by side, because that's how Colibri models them. See [docs/all-threads.md](docs/all-threads.md).
 - URLs put a lasting key first and a readable slug after it, so links survive renames and stay short. See [docs/url-design.md](docs/url-design.md).
 - Open pages update within a couple of seconds by polling a shared cache, instead of holding a live connection for every reader. See [docs/slow-realtime.md](docs/slow-realtime.md).
-- mu socials is both a Colibri Space and an Atmosphere Group, so the forum treats them as one community: one member list, with the group's articles, links and docs shown here. See [docs/atmospheric-group.md](docs/atmospheric-group.md).
+- mu socials is both a Colibri Space and an Atmosphere Group, so the forum treats them as one community: one member list, the group's content shown here, and a Discussion tab in atmo.garden. See [docs/atmospheric-group.md](docs/atmospheric-group.md).
 - The design draws on how Discord and Discourse work, compared for an atproto forum. See [docs/research-notes.md](docs/research-notes.md).
