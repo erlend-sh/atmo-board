@@ -5,9 +5,9 @@ mu socials exists twice today:
 - as a **Colibri Space**, where its channels and threads live (`did:plc:zsqhucgfr3vai5hzfatrto4m`, managed by `did:web:api.colibri.social`)
 - as an **Atmosphere Group** on atmo.garden, where its posts, events and articles live (`did:plc:f7wkcbuhvjld7tb4w2zbdr2y`, `mu-socials.atmo.garden`, hosted by `gh1.host.atmo.garden`)
 
-This page is about coupling the two tightly:
+We want to couple these two constructs, the Colibri Space and the Atmosphere Group, so that one group gets things neither gives it alone. The coupling rests on one shared member list. On top of it, it enables cases like the ones under [Cases](#cases):
 
-- **One member list.** Joining either one joins the other, and the two are kept in sync. This matters most.
+- **One member list.** Joining either one joins the other, and the two are kept in sync. Everything else depends on this.
 - **Group content in Colibri.** The group's articles, events and posts show up in Colibri's interface, or for a start in atmo-board's. Members see what only members may see.
 - **Colibri in the group.** atmo.garden gets a **Discussion** tab built on Colibri's lexicons, next to Posts, Events and Articles.
 
@@ -113,15 +113,21 @@ The member list must be identical. Roles can be mapped coarsely. Group roles are
 - **Next:** the bridge for Colibri → group and for removals. Ask Colibri for an admin-side admit, which closes the last gap.
 - **End state:** option 3, ideally with one DID. It is the only version where "the same member list" is literally true rather than kept true.
 
-## Side 1: group content in atmo-board (and Colibri)
+## Cases
 
-### What exists
+Each case starts with the affordance we want, then how we intend to get there.
+
+### Side 1: group content in atmo-board (and Colibri)
+
+**The affordance:** anyone reading the forum sees the group's articles, events and posts next to its channels and threads. Visitors see what the group makes public. A signed-in member also sees what only members may see, exactly as the group allows.
+
+#### What exists
 
 - **Articles (built).** atmo-board's `/articles` lists the group's `garden.atmo.articles` space. Those are `garden.atmo.articleLink` records pointing at `site.standard.document` records, read from each author's repo. The space is `publicRead`, so the reader account can list it (`src/lib/server/group.ts`).
 - **Posts.** The `garden.atmo.posts` space is public too, and empty today.
 - **Events.** The events tab is members-only. Its space type isn't one we have guessed (`community.lexicon.calendar.event(s)`, `garden.atmo.event(s)` and others answer "not one of this group's spaces"). It will show up in the group's space index (`org.atgrp.space` records in `members`) to anyone who can read that.
 
-### Public versus members-only, done right
+#### Public versus members-only, done right
 
 The reader account's view is what **every anonymous visitor** sees. If readerbot joined the group, its reads of members-only spaces would leak them onto public pages. So:
 
@@ -130,7 +136,7 @@ The reader account's view is what **every anonymous visitor** sees. If readerbot
 
 For this, atmo-board's OAuth sign-in needs one more permission: calling the group host as the member. That is an `rpc:` scope for the host's read methods, alongside the Colibri permission sets it already asks for.
 
-### Reading by the spec, not the host's shortcut
+#### Reading by the spec, not the host's shortcut
 
 `/articles` uses `org.atgrp.internal.listSpaceRecords`, the reference host's own index. It is fast, but it isn't part of the spec and works only with that host. The portable path is the spec's:
 
@@ -139,15 +145,17 @@ For this, atmo-board's OAuth sign-in needs one more permission: calling the grou
 
 `@atproto/lex-space`'s `SpaceReader` does this. atmo-board should move to it once a second group host exists, or once the internal method changes.
 
-### Rendering
+#### Rendering
 
 atmo.garden is built with atmo-kit, so the group's content types have ready components (`@atmo-dev/kit/events`: `EventCard` and friends, and `events-data` loaders). atmo-board can use them for Events without designing a card of its own.
 
-### In Colibri itself
+#### In Colibri itself
 
 Colibri's interface would show the same content only if Colibri reads the link. With A, that means a group field on the Space. With B or C, the group's spaces are in the same account. That is Colibri's call. atmo-board is where we prove the shape first.
 
-## Side 2: a Discussion tab in atmo.garden
+### Side 2: a Discussion tab in atmo.garden
+
+**The affordance:** on the group's atmo.garden page, a Discussion tab next to Posts, Events and Articles shows the group's Colibri threads, so members can read and join discussions without leaving the group's page.
 
 atmo.garden lists a group's tabs in `garden.atmo.tabs` (`["posts", "events", "articles"]` for mu socials) and renders each from its space. A Discussion tab would add `"discussion"`, and needs to know which Colibri Space, and possibly which channel, to show.
 
