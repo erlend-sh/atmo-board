@@ -88,8 +88,8 @@ On wide screens (1100px and up), the grey strip right of the card holds search, 
 |---|---|
 | Index | About the community (description, members, channels), and "New here?" links to the wiki's welcome pages |
 | Channel | Its description and thread count, threads new and active this week, and whether its chat is active now |
-| Thread | Who's in it, with post counts; links posted in it; the chat message it started from |
-| Chat | Who spoke today, links shared this week, the channel's description |
+| Thread | The timeline, filling the strip to about the middle of the screen, then the five people who posted most recently, with post counts, and how many more |
+| Chat | The same as a thread, for the last week of messages |
 | Docs | Recently edited pages, and the wiki on lichen.wiki |
 | A doc | Its headings as an outline, and when it was last edited |
 | Articles | Writers, with article counts, and where they're published |

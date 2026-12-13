@@ -4,8 +4,8 @@
 	import Message from '#lib/components/Message.svelte';
 	import Rail from '#lib/components/Rail.svelte';
 	import Side from '#lib/components/Side.svelte';
-	import Avatar from '#lib/components/Avatar.svelte';
-	import { DAY, WEEK, linksIn, plural, within } from '#lib/context.ts';
+	import People from '#lib/components/People.svelte';
+	import { WEEK, plural, tally, within } from '#lib/context.ts';
 	import { age, fullDate } from '#lib/time.ts';
 	import { tick } from 'svelte';
 	import ThreadList from '#lib/components/ThreadList.svelte';
@@ -35,9 +35,7 @@
 	let focused = $state<number | null>(null);
 	const picked = $derived(focused !== null && focused < railPosts.length ? focused : (lit[0] ?? 0));
 	const railIndex = $derived(new Map(week.map((m, i) => [m.rkey, i])));
-	// Context in the grey strip. Chat: who spoke today, links this week. Channel: about, this week, chat.
-	const today = $derived([...new Map(shown.filter((m) => within(m.createdAt, DAY)).toReversed().map((m) => [m.author.did, m.author])).values()]);
-	const chatLinks = $derived(linksIn(shown.filter((m) => within(m.createdAt, WEEK)).map((m) => m.text).toReversed()));
+	// Context in the grey strip. Chat: who spoke this week. Channel: about, this week, chat.
 	const newThreads = $derived(data.threads.filter((t) => within(t.createdAt, WEEK)).length);
 	const activeThreads = $derived(data.threads.filter((t) => within(t.lastActivityAt, WEEK)).length);
 	let box: HTMLTextAreaElement | undefined = $state();
@@ -93,15 +91,7 @@
 				<Rail posts={railPosts} total={railPosts.length} bind:focused bind:lit
 					from={week[0] ? { label: shown.length > week.length || data.cursor ? '1 week ago' : ago(week[0].createdAt), title: fullDate(week[0].createdAt) } : undefined}
 					to={week.at(-1) ? { label: ago(week.at(-1)!.createdAt), title: fullDate(week.at(-1)!.createdAt) } : undefined} />
-				<div class="ctx">
-					{#if today.length}
-						<section><h4>Spoken today</h4><div class="faces">{#each today.slice(0, 12) as a (a.did)}<a href="/u/{a.handle}" title={displayName(a)}><Avatar author={a} size={22} /></a>{/each}{#if today.length > 12}<span>+{today.length - 12}</span>{/if}</div></section>
-					{/if}
-					{#if chatLinks.length}
-						<section><h4>Links this week</h4><ul>{#each chatLinks as [url, label] (url)}<li><a class="grow" href={url} rel="nofollow ugc noopener" target="_blank" title={url}>{label}</a></li>{/each}</ul></section>
-					{/if}
-					{#if ch.description}<section><h4>About {ch.name}</h4><p>{ch.description}</p></section>{/if}
-				</div>
+				<div class="ctx"><People title="In chat this week" people={tally(week)} /></div>
 			</Side>
 		</div>
 	</div>

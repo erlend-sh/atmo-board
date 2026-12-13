@@ -14,13 +14,15 @@
 		lit?: number[];
 	} = $props();
 
-	// Each unit of length is UNIT px; a long run of posts is squeezed to fit MAX_TRACK.
-	const UNIT = 12, GAP = 3, MAX_TRACK = 260;
+	// Segments are sized by length, then stretched or squeezed so the track reaches about the middle of the screen.
+	const UNIT = 12, GAP = 3;
+	let vh = $state(800);
+	const trackMax = $derived(Math.max(120, Math.round(vh / 2 - 140)));
 	const segments = $derived.by(() => {
 		const weights = posts.map((p) => Math.min(6, Math.max(1, Math.ceil(p.len / 100))));
 		const gaps = GAP * Math.max(0, weights.length - 1);
 		const natural = weights.reduce((a, b) => a + b, 0) * UNIT;
-		const scale = natural + gaps > MAX_TRACK ? Math.max(0, MAX_TRACK - gaps) / natural : 1;
+		const scale = natural ? Math.max(0, trackMax - gaps) / natural : 1;
 		let top = 0;
 		return posts.map((p, i) => {
 			const h = Math.max(2, weights[i] * UNIT * scale);
@@ -49,6 +51,8 @@
 	const picked = $derived(focused !== null && focused < posts.length ? focused : (lit[0] ?? 0));
 </script>
 
+<svelte:window bind:innerHeight={vh} />
+
 <aside class="rail" aria-label="Timeline"><div class="col">
 	{#if from}
 		{#if from.href}<a class="when" href={from.href} title={from.title}>{from.label}</a>{:else}<span class="when" title={from.title}>{from.label}</span>{/if}
@@ -67,11 +71,12 @@
 <style>
 	/* In the grey strip (inside Side), under its search, towards the strip's left. */
 	.rail { padding: 18px 0 0 4px; font-size: 13px; color: var(--muted); }
-	.col { width: max-content; display: flex; flex-direction: column; align-items: center; text-align: center; }
+	.col { width: max-content; display: flex; flex-direction: column; align-items: flex-start; }
 	.when { display: block; opacity: 0; transition: opacity .15s; }
 	.rail:hover .when, .rail:focus-within .when { opacity: 1; }
 	a.when:hover { color: var(--text); }
-	.track { position: relative; width: 6px; margin: 10px 0; }
+	/* The track's centre sits on the people list's avatar centres below it. */
+	.track { position: relative; width: 6px; margin: 10px 0 10px 7px; }
 	.seg { position: absolute; left: 0; width: 6px; border-radius: 3px; background: color-mix(in srgb, var(--muted) 28%, transparent); transition: background-color .15s; }
 	.seg:hover { background: color-mix(in srgb, var(--muted) 60%, transparent); }
 	.seg.on { background: var(--muted); }
