@@ -1,14 +1,17 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { MAX_TEXT } from '#lib/limits.ts';
+	import Icon from './Icon.svelte';
 
 	let { action, placeholder = 'Write a reply…', submit = 'Reply', title = false, inline = false, parent = $bindable<{ uri: string; name: string } | null>(null),
-		error = null, textarea = $bindable(), onactive, onposted }: {
+		error = null, textarea = $bindable(), onactive, onposted, replyButton = false }: {
 		action: string; placeholder?: string; submit?: string; title?: boolean;
 		/** One row, Send on the right: the chat box. */
 		inline?: boolean;
 		parent?: { uri: string; name: string } | null; error?: string | null;
 		textarea?: HTMLTextAreaElement; onactive?: () => void; onposted?: () => void;
+		/** The thread's reply button, arrow and "reply": with nothing written yet it opens the box instead of sending. */
+		replyButton?: boolean;
 	} = $props();
 
 	let text = $state('');
@@ -42,7 +45,11 @@
 		onkeydown={keydown} oninput={() => onactive?.()}></textarea>
 	<div class="row">
 		<span class="grow">{title || coarse ? '' : 'Enter sends, Shift+Enter for a new line.'}</span>
-		<button class="btn primary small" type="submit" disabled={busy || !text.trim()}>{busy ? 'Posting…' : submit}</button>
+		{#if replyButton}
+			<button class="btn square reply-btn" type="submit" disabled={busy} onclick={(e) => { if (!text.trim()) { e.preventDefault(); onactive?.(); textarea?.focus(); } }}><Icon name="replyArrow" /><span>{busy ? 'posting…' : 'reply'}</span></button>
+		{:else}
+			<button class="btn primary small" type="submit" disabled={busy || !text.trim()}>{busy ? 'Posting…' : submit}</button>
+		{/if}
 	</div>
 	</div>
 	{#if error}<p class="error">{error}</p>{/if}
@@ -66,4 +73,6 @@
 	.inline .grow { display: none; }
 	.inline .row { flex: none; padding-bottom: 2px; }
 	.error { color: var(--danger); margin: 0; font-size: 14px; }
+	.btn.reply-btn { width: auto; gap: 6px; padding: 0 12px 0 10px; font-size: 13px; font-weight: 500; }
+	.btn.reply-btn:hover { color: var(--text); background: var(--hover); }
 </style>

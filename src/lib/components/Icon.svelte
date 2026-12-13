@@ -9,6 +9,7 @@
     search: [14, '<circle cx="7" cy="7" r="4.8" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m10.6 10.6 3.4 3.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>'],
     menu: [16, '<path d="M2.5 4h11M2.5 8h11M2.5 12h11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>'],
     pin: [13, '<path d="M9.5 1.8 14.2 6.5l-2 .6-2.6 2.6-.4 3.2-6.1-6.1 3.2-.4L8.9 3.8z" fill="currentColor"/><path d="m4.6 11.4-2.8 2.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>'],
+    thread: [16, '<path d="M2.5 3.5h11M4.5 3.5v8.2a1.3 1.3 0 0 0 1.3 1.3H7.5M4.5 8.3h3M10 8.3h3.5M10 13h3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>'],
     chat: [16, '<path d="M2.5 3.5h11v7.2H7l-3.2 2.6v-2.6H2.5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M5 6.3h6M5 8.4h3.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>'],
     replyArrow: [15, '<path d="M6.5 3.5 2.5 7.5l4 4M2.8 7.5h6.7a4 4 0 0 1 4 4V13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>'],
     groups: [16, '<circle cx="6" cy="5.5" r="2.3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M1.8 13.2c.4-2.3 2.1-3.7 4.2-3.7s3.8 1.4 4.2 3.7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M10.6 3.6a2.2 2.2 0 1 1 .3 4.2M11.6 9.7c1.5.3 2.4 1.6 2.6 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>'],

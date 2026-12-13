@@ -5,25 +5,31 @@
 	import { shortDesc } from '#lib/describe.ts';
 	// The page's heading lives in the top bar, beside its controls: icon and
 	// title, optional pills, a short description, then the page's actions.
-	// `under` puts a smaller link below the title (a thread's channel); `over` puts it above (a chat's channel).
-	// Either way the text lines up with a channel header's name, and the icon, if any, hangs to its left.
+	// `under` puts a smaller link below the title (a thread's or chat's channel, a doc's section). The text lines
+	// up with a channel header's name, or with `flush`, with the left edge of the posts' avatars below it.
+	// `copy` adds an icon after the title, shown on hover, that copies the page's direct link.
 	type Small = { icon?: IconName; label: string; href: string };
-	let { icon, title, href, description, pills, actions, under, over }: {
+	let { icon, title, href, description, pills, actions, under, flush = false, italic = false, copy }: {
 		icon?: IconName; title: string; href?: string; description?: string; pills?: Snippet; actions?: Snippet;
-		under?: Small; over?: Small;
+		under?: Small; flush?: boolean; italic?: boolean; copy?: { icon: IconName; what: string };
 	} = $props();
+	let copied = $state(false);
+	async function copyLink() {
+		try { await navigator.clipboard.writeText(location.origin + location.pathname); copied = true; setTimeout(() => (copied = false), 1500); } catch { /* no clipboard */ }
+	}
 </script>
 
 <header class="top">
 	<button class="menu-btn" aria-label="Open channels" onclick={() => (drawer.open = !drawer.open)}><Icon name="menu" /></button>
-	<div class="top-title" class:stacked={!!(under || over)}>
+	<div class="top-title" class:stacked={!!under}>
 		{#snippet small(l: Small)}<a class="under" href={l.href}>{#if l.icon}<Icon name={l.icon} size={12} />{/if}{l.label}</a>{/snippet}
-		{#if under || over}
-			<div class="stack">
-				{#if over}{@render small(over)}{/if}
-				{#if icon}<span class="top-ico hang"><Icon name={icon} /></span>{/if}
-				<h1><span class="tt" {title}>{title}</span></h1>
-				{#if under}{@render small(under)}{/if}
+		{#if under}
+			<div class="stack" class:flush>
+				<div class="line">
+					<h1><span class="tt" {title}>{#if italic}<em>{title}</em>{:else}{title}{/if}</span></h1>
+					{#if copy}<button class="copy" class:copied type="button" onclick={copyLink} aria-label="Copy link to this {copy.what}" title={copied ? 'Copied' : `Copy link to this ${copy.what}`}><Icon name={copy.icon} />{#if copied}<span>copied</span>{/if}</button>{/if}
+				</div>
+				{@render small(under)}
 			</div>
 		{:else}
 		<h1>
@@ -60,8 +66,14 @@
 	.top-title:not(.stacked) .tt { position: relative; top: -1.5px; }
 	/* 22px: a channel header's icon plus its gap, so the text starts where a channel's name does. */
 	.stack { position: relative; display: flex; flex-direction: column; min-width: 0; flex-shrink: 1 !important; padding-left: 22px; }
+	/* Thread and chat: the text starts at the posts' avatars, which reach 18px left of the list's text. */
+	.stack.flush { padding-left: 2px; }
 	.stack h1 { display: flex; font-size: 17px; line-height: 1.25; }
-	.stack .hang { position: absolute; left: 0; bottom: 3px; }
+	.line { display: flex; align-items: center; gap: 6px; min-width: 0; }
+	.copy { flex: none; display: inline-flex; align-items: center; gap: 4px; background: none; border: 0; padding: 2px; border-radius: 4px; color: var(--muted);
+		font: inherit; font-size: 12px; cursor: pointer; opacity: 0; transition: opacity .12s; }
+	.stack:hover .copy, .copy:focus-visible, .copy.copied { opacity: 1; }
+	.copy:hover { color: var(--accent-text); }
 	.under { display: inline-flex; align-items: center; gap: 4px; align-self: flex-start; font-size: 12px; line-height: 1.3; color: var(--muted); }
 	.under:hover { color: var(--accent-text); }
 	.link:hover, .link:hover .top-ico { color: var(--accent-text); }
@@ -81,6 +93,7 @@
 		place-items: center; cursor: pointer; color: var(--text-2); }
 	@media (min-width: 1100px) { .search { display: none; } }
 	@media (max-width: 820px) {
+		.stack.flush { padding-left: 22px; }
 		.top { padding: 10px max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px)); border-radius: 0; }
 		.menu-btn { display: grid; }
 		.top-title > .top-desc { display: none; }

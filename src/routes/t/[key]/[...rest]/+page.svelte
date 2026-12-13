@@ -22,11 +22,16 @@
 	const anchor = $derived(t.anchorMessage && isMessage(t.anchorMessage) ? t.anchorMessage : undefined);
 	const description = $derived((anchor ?? data.messages.find(isMessage))?.text.slice(0, 200));
 	let parent = $state<{ uri: string; name: string } | null>(null);
-	// The reply box sits at the end of the thread until a reply starts: typing,
-	// Reply, or replying to a post makes it sticky.
-	let docked = $state(false);
+	// The reply box stays at the bottom of the screen, like chat's. Floating over the posts only its reply button
+	// shows, until you hover it. At the end of the thread, or while you write, it opens to its full height.
+	let active = $state(false);
+	let focused_ = $state(false);
+	let atEnd = $state(false);
+	const open = $derived(atEnd || active || focused_);
 	let box: HTMLTextAreaElement | undefined = $state();
-	const startReply = async () => { docked = true; await tick(); box?.focus(); };
+	const startReply = async () => { active = true; await tick(); box?.focus(); };
+	const checkEnd = () => { atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 6; };
+	$effect(() => { data.messages.length; tick().then(checkEnd); });
 	const ago = (iso?: string) => { if (!iso) return ''; const a = age(iso); return /^\d/.test(a) ? `${a} ago` : a; };
 	// The rail's posts: the anchor (when shown) and every message on this page.
 	const railPosts = $derived([
@@ -57,13 +62,14 @@
 	<link rel="canonical" href={threadHref(t)} />
 </svelte:head>
 
-<TopBar title={t.name} under={data.channel ? { icon: data.channel.private ? 'lock' : undefined, label: data.channel.name, href: channelHref(data.channel) } : undefined}>
+<svelte:window onscroll={checkEnd} onresize={checkEnd} />
+
+<TopBar title={t.name} flush copy={{ icon: 'thread', what: 'thread' }} under={data.channel ? { icon: data.channel.private ? 'lock' : undefined, label: data.channel.name, href: channelHref(data.channel) } : undefined}>
 	{#snippet actions()}
 		{#if data.viewer}<NotifyBell levels={THREAD_LEVELS} level={t.viewer?.muted ? 'muted' : t.viewer?.following ? 'following' : 'normal'} />{/if}
-		{#if canPost && !data.cursor}<button class="btn square" onclick={startReply} aria-label="Reply" title="Reply"><Icon name="replyArrow" /></button>{/if}
 	{/snippet}
 </TopBar>
-<div class="page wide">
+<div class="page wide thread-page">
 	<div class="grid">
 		<div class="content">
 			{#if t.locked || t.closedAt}
@@ -98,9 +104,9 @@
 			{#if data.cursor}<a class="more" href="{threadHref(t)}?cursor={encodeURIComponent(data.cursor)}">Later posts</a>{/if}
 
 			{#if canPost && !data.cursor}
-				<div class="dock" class:docked>
-					<Composer action="?/reply" placeholder="Reply to this thread" bind:parent bind:textarea={box} error={form?.error}
-						onactive={() => (docked = true)} onposted={() => (docked = false)} />
+				<div class="dock" class:open role="presentation" onfocusin={() => (focused_ = true)} onfocusout={() => (focused_ = false)}>
+					<Composer action="?/reply" placeholder="Reply to this thread" replyButton bind:parent bind:textarea={box} error={form?.error}
+						onactive={() => (active = true)} onposted={() => (active = false)} />
 				</div>
 			{:else if t.locked}
 				<p class="closed"><Icon name="lock" /> This thread is locked.</p>
@@ -120,6 +126,10 @@
 
 <style>
 	.wide { max-width: 1200px; padding-top: 4px; }
+	/* As in chat, the page fills the card's height, so the reply box can sit at the bottom of a short thread. */
+	.thread-page { flex: 1; display: flex; flex-direction: column; padding-bottom: 0; }
+	.grid { flex: 1; display: flex; flex-direction: column; }
+	.content { flex: 1; display: flex; flex-direction: column; }
 	.flags { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 12px; }
 	.pill { font-size: 11px; font-weight: 500; letter-spacing: .03em; padding: 2px 7px; border-radius: 999px; background: var(--surface-2);
 		color: var(--muted); display: inline-flex; gap: 4px; align-items: center; }
@@ -130,11 +140,29 @@
 	.origin a { color: var(--accent); }
 	.gone { color: var(--muted); font-style: italic; padding: 8px 0 8px 54px; margin: 0; font-size: 14px; }
 	.more { display: block; padding: 10px 0; color: var(--accent); font-size: 14px; }
-	.dock { padding: 12px 0 18px; }
-	.dock.docked { position: sticky; bottom: 0; background: linear-gradient(transparent, var(--bg) 26%); }
+	/* The dock always takes the open height, so reaching the end doesn't change the page's length; its empty top
+	   lets clicks through to the posts. Open, the box is three times the profile box's height. */
+	.dock { --tall: 168px; --short: 53px; position: sticky; bottom: 0; margin-top: auto; padding: 12px 0 8px; height: calc(var(--tall) + 20px);
+		display: flex; flex-direction: column; justify-content: flex-end; pointer-events: none; }
+	.dock :global(.composer) { pointer-events: auto; position: relative; display: flex; flex-direction: column; height: var(--short); overflow: hidden;
+		transition: height .18s ease, background-color .12s, border-color .12s; }
+	.dock :global(.field) { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+	.dock :global(textarea) { flex: 1; min-height: 0; max-height: none; field-sizing: fixed; }
+	.dock.open :global(.composer) { height: var(--tall); }
+	/* Floating: just the reply button, bottom right; hovering brings back the box and its placeholder. */
+	.dock:not(.open) :global(.row) { position: absolute; right: 8px; bottom: 8px; }
+	.dock:not(.open) :global(.row .grow) { display: none; }
+	.dock:not(.open) :global(.composer:not(:hover)) { background: transparent; border-color: transparent; }
+	.dock:not(.open) :global(.composer:not(:hover) textarea::placeholder) { color: transparent; }
 	.closed { color: var(--muted); padding: 16px 0; display: flex; gap: 8px; align-items: center; }
 	.closed a { color: var(--accent); }
 	.item { position: relative; isolation: isolate; }
 	.item::before { content: ""; position: absolute; inset: 0 -10px; z-index: -1; border-radius: 8px; background: transparent; transition: background-color .15s; }
 	.item.focus::before { background: color-mix(in srgb, var(--muted) 2.5%, transparent); }
+	/* Wide screens: posts reach 18px left of the header's text, so it runs through the middle of the avatars, and the
+	   reply box reaches right so its button lines up with the header's bell. */
+	@media (min-width: 821px) {
+		.content { margin-left: -18px; }
+		.dock { margin-right: -29px; }
+	}
 </style>

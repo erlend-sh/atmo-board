@@ -58,7 +58,7 @@
 <svelte:head><title>#{ch.name}{data.chat ? '/chat' : ''}</title></svelte:head>
 
 {#if data.chat}
-	<TopBar icon="chat" title="chat" over={{ icon: ch.private ? 'lock' : undefined, label: ch.name, href: channelHref(ch) }}>
+	<TopBar title="chat" italic flush copy={{ icon: 'chat', what: 'chat' }} under={{ icon: ch.private ? 'lock' : undefined, label: ch.name, href: channelHref(ch) }}>
 		{#snippet actions()}
 			{#if data.viewer}<NotifyBell levels={CHANNEL_LEVELS} level={data.muted ? 'muted' : 'normal'} />{/if}
 		{/snippet}
@@ -148,5 +148,11 @@
 	.more { display: block; padding: 10px 0; color: var(--accent); font-size: 14px; }
 	.dock { position: sticky; bottom: 0; margin-top: auto; padding: 12px 0 8px; background: linear-gradient(transparent, var(--bg) 26%); }
 	.hint { color: var(--muted); font-size: 14px; padding: 12px 0; }
+	/* Wide screens: messages reach 18px left of the header's text, so it runs through the middle of the avatars,
+	   and the box reaches right to the messages' times. */
+	@media (min-width: 821px) {
+		.chat-page .content { margin-left: -18px; }
+		.dock { margin-right: -20px; }
+	}
 	.hint a { color: var(--accent); }
 </style>
