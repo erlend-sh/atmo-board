@@ -2,7 +2,7 @@
 
 atmo-board is a self-hosted web client for one [Colibri](https://colibri.social) community. It holds no content of its own. Colibri is the source of truth for channels, threads and messages. The atmosphere (atproto) provides identity, sign-in and the repos where members' messages live. atmo-board adds two things: pages that anyone can read without an account, and a forum-shaped UI for a community whose home app is a chat client.
 
-This page explains how those layers fit together and which tools each one uses.
+This page explains how those layers fit together and which tools each one uses. For why the app is web-first and slow while Colibri is app-first and fast, see [web-first.md](web-first.md).
 
 ## The layers
 
@@ -82,7 +82,7 @@ The bell in a channel's, chat's or thread's top bar uses Colibri's own notificat
 
 ### Headers and the index
 
-A channel's header is its icon and name. A thread's header stacks its title over its channel's name, and a chat's stacks the channel's name over "chat"; both start their text where a channel's name does, with any icon to the left. Page descriptions live in the strip's About, not the header. The index has two tabs: Latest (a hover menu of sorts: Latest, and Unread for a signed-in member) and Categories, every category and its channels in the space's order (`/?view=categories`).
+A channel's header is its icon and name. A thread's header stacks its title over its channel's name, and a chat's stacks *chat* over the channel's name. On wide screens both start their text at the left edge of the posts' avatars, 20px left of a channel's name, and hovering either shows an icon after the title that copies the page's link. Page descriptions live in the strip's About, not the header. The index has two tabs: Latest (a hover menu of sorts: Latest, and Unread for a signed-in member) and Categories, every category and its channels in the space's order (`/?view=categories`).
 
 ### Context in the grey strip
 
