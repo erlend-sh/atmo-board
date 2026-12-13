@@ -28,6 +28,9 @@ export const variables = defineEnvVars({
 	 *  the reader can see it. "*" allows every channel the reader can see; "off" hides everything from guests.
 	 *  Defaults to mu socials' public channels: general, mu groups and mu crm. */
 	PUBLIC_CHANNELS: { schema: (v) => v || '3n4fnzjsbwl2f,3n4fo3fvtne2f,3n4iaoqbmtd2m' },
+	/** The sidebar's My channels for everyone who hasn't picked their own (picking isn't built yet): channel keys,
+	 *  comma-separated, at most five; the sidebar shows the rest behind "show all". Defaults to general and mu groups. */
+	MY_CHANNELS: { schema: (v) => v || '3n4fnzjsbwl2f,3n4fo3fvtne2f' },
 	/** How long a public read is reused, in milliseconds. */
 	READ_CACHE_MS: { schema: (v) => Number(v || 2000) },
 

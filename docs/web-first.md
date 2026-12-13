@@ -37,7 +37,7 @@ The community keeps one home. Members' messages live in their own repos and Coli
 ### Pages are documents
 
 - **Server-rendered HTML.** Every page arrives finished from the server (SvelteKit with `adapter-node`), so it loads fast and is readable with JavaScript off. JavaScript only adds things on top.
-- **Forms that work without JavaScript.** Signing in and out, posting a reply, a chat message or a new thread are all HTML forms backed by SvelteKit form actions. With JavaScript on, the same forms submit in place.
+- **Forms that work without JavaScript.** Signing in and out, the sidebar's "show all channels" switch, posting a reply, a chat message or a new thread are all HTML forms backed by SvelteKit form actions. With JavaScript on, the same forms submit in place. Sidebar categories fold with plain `<details>` elements, and the sidebar's state lives in cookies, so the server draws it right on the first paint.
 - **Lasting, readable URLs.** Channels, threads and single messages have short URLs built from Colibri record keys plus a readable slug, and a wrong slug redirects to the right one. See [url-design.md](url-design.md).
 - **Made to be shared and found.** Every page has its own title, and a thread page also sets a description, an `og:title` and a canonical link, so search engines and link previews show the right thing.
 

@@ -122,7 +122,7 @@ Open pages call `invalidateAll()` every 2 seconds while the tab is visible (`src
 | atproto | `@atcute` packages (`client`, `identity-resolver`, `lexicons`, `tid`) | Small, typed atproto building blocks. The app's own XRPC calls are plain `fetch` with an `atproto-proxy` header (`src/lib/server/xrpc.ts`), and `@atcute/tid` gives new messages sortable record keys. |
 | Sign-in | `@svelte-atproto/oauth` (on `@atcute/oauth-node-client`) | Two small pnpm patches live in `patches/`. One raises the token-response size cap, because Colibri's expanded permission sets exceed 8 KB. The other logs why an OAuth callback failed. |
 | Styling | Tailwind 4 plus `src/lib/styles/design.css` | The design tokens, prose and list styles are ported from the Atmo Board design. Components live in `src/lib/components/`. |
-| Config | `src/env.ts` via SvelteKit's `defineEnvVars` | Variables include `COLIBRI_COMMUNITY`, `COLIBRI_APPVIEW`, `READER_*`, `PUBLIC_CHANNELS`, `READ_CACHE_MS`, `PUBLIC_URL`, `SESSION_SECRET`, `OAUTH_PRIVATE_KEY` and `DATA_DIR`. |
+| Config | `src/env.ts` via SvelteKit's `defineEnvVars` | Variables include `COLIBRI_COMMUNITY`, `COLIBRI_APPVIEW`, `READER_*`, `PUBLIC_CHANNELS`, `MY_CHANNELS`, `READ_CACHE_MS`, `PUBLIC_URL`, `SESSION_SECRET`, `OAUTH_PRIVATE_KEY` and `DATA_DIR`. |
 | Runtime | Node 22, pnpm 10, Docker | A two-stage `Dockerfile`. |
 | Hosting | Railway | Railway deploys `main` on merge. A volume is mounted at `/data`. |
 

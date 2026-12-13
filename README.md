@@ -68,7 +68,7 @@ Live at https://atmo-board-production.up.railway.app, reading mu socials through
 
 - **Read-only forum:** done and tested against the real community.
 - **Sign in and post:** sign-in, the member's own view, chat messages, replies and new threads. Tested on the live site.
-- **The Atmo Board design:** sidebar shell, thread lists with avatar stacks, the chat row, the thread page's timeline rail, a phone drawer and dark mode.
+- **The Atmo Board design:** sidebar shell (My channels, from `MY_CHANNELS`, with every channel behind a switch and foldable categories), thread lists with avatar stacks, the chat row, the thread page's timeline rail, a phone drawer and dark mode.
 - **Next:** reactions, starting a thread from a chat message, Colibri's event socket for members, and the community's own domain.
 
 ## Docs
