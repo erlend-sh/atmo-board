@@ -87,7 +87,7 @@ On wide screens (1100px and up), the grey strip right of the card holds search, 
 | Page | Context |
 |---|---|
 | Index | About the community (description, members, channels), and "New here?" links to the wiki's welcome pages |
-| Channel | Its description, threads new and active this week, and, under Recent chats, whether its chat is active now. To do: the three most recent topics in the chat, picked out by a local model or vector search. Last, the faces of who has been in the chat and how many were active in the past week (this used to be the first row of the thread list) |
+| Channel | Its description, threads new and active this week, and, under Recent chats, whether its chat is active now. To do: the three most recent topics in the chat, picked out by a local model or vector search. Last, the faces of who has been in the chat and how many were active in the past week (a channel with five threads or fewer shows this instead as a highlighted first row of its thread list, to help seed threads) |
 | Thread | The timeline, filling the strip to about the middle of the screen, then the five people who posted most recently, with post counts, and how many more |
 | Chat | The same as a thread, for the last week of messages |
 | Docs | Recently edited pages, and the wiki on lichen.wiki |

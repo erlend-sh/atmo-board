@@ -7,7 +7,7 @@
 	import Icon from './Icon.svelte';
 
 	/** A channel's own chat, shown as the first row above its threads. Chat never shows an unread count. */
-	type ChatRow = { href: string; participants: ProfileView[]; active: number; lastActivityAt?: string };
+	type ChatRow = { href: string; participants: ProfileView[]; active: number; lastActivityAt?: string; seed?: boolean };
 	let { threads, people = {}, faces, channels, chat, unread = false, empty = 'No threads yet.' }: {
 		threads: ThreadView[];
 		people?: Record<string, ProfileView>;
@@ -27,7 +27,7 @@
 {:else}
 	<ol class="list" class:no-chan={!channels}>
 		{#if chat}
-			<li class="chat-row">
+			<li class="chat-row" class:seed={chat.seed}>
 				<span class="chat-ico"><Icon name="chat" size={14} /></span>
 				<a class="t" href={chat.href}>{#if chat.active}{chat.active} {chat.active === 1 ? 'person' : 'people'} recently active in chat{:else}No one recently active in chat{/if}</a>
 				{#if chat.participants.length}<span class="faces">{#each chat.participants as p (p.did)}<span title={displayName(p)}><Avatar author={p} size={18} /></span>{/each}</span>{/if}
@@ -94,6 +94,11 @@
 	.chat-ico { display: inline-flex; color: var(--muted); opacity: .8; }
 	.chat-row .sep { color: var(--muted); margin: 0 -4px; }
 	.chat-row .age { text-align: left; }
+	/* A young channel's chat, highlighted to help seed its first threads. */
+	.list li.chat-row.seed { margin: 6px 12px 10px; padding: 10px 14px; border-radius: 10px; background: color-mix(in srgb, var(--accent) 9%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent); }
+	.list li.chat-row.seed:hover { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+	.chat-row.seed .t { font-style: normal; font-weight: 500; color: var(--text); }
+	.chat-row.seed .chat-ico { color: var(--accent); opacity: 1; }
 	@media (max-width: 1100px) {
 		li { grid-template-columns: 28px minmax(0, 1fr) 140px 52px; }
 		.no-chan li { grid-template-columns: 28px minmax(0, 1fr) 36px; }

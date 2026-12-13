@@ -38,6 +38,8 @@
 	const railIndex = $derived(new Map(week.map((m, i) => [m.rkey, i])));
 	// Context in the grey strip. Chat: who spoke this week. Channel: about, this week, chat.
 	const newThreads = $derived(data.threads.filter((t) => within(t.createdAt, WEEK)).length);
+	// A young channel (five threads or fewer) puts its chat on top of the list, highlighted, to help seed threads; otherwise the chat's people sit last in the strip.
+	const young = $derived(!data.cursor && data.threads.length <= 5);
 	const activeThreads = $derived(data.threads.filter((t) => within(t.lastActivityAt, WEEK)).length);
 	let box: HTMLTextAreaElement | undefined = $state();
 	const focusBox = async () => { await tick(); box?.scrollIntoView({ block: 'center' }); box?.focus(); };
@@ -111,7 +113,8 @@
 		{#if composing}
 			<div class="new-thread"><Composer action="?/newThread" title submit="Create thread" placeholder="What's this thread about?" error={form?.error} /></div>
 		{/if}
-		<ThreadList threads={data.threads} people={data.people} faces={(t) => data.faces[t.space] ?? []} unread={!!data.viewer} />
+		<ThreadList threads={data.threads} people={data.people} faces={(t) => data.faces[t.space] ?? []} unread={!!data.viewer}
+			chat={young && data.chatRow ? { href: chatHref, ...data.chatRow, seed: true } : undefined} />
 		{#if data.cursor}<a class="more" href="?cursor={encodeURIComponent(data.cursor)}">Older threads</a>{/if}
 	</div>
 	<Side>
@@ -125,7 +128,7 @@
 					{:else}<p><a href={chatHref}>Last message {ago(data.chatRow.lastActivityAt)}</a></p>{/if}
 				</section>
 			{/if}
-			{#if data.chatRow?.participants.length}
+			{#if !young && data.chatRow?.participants.length}
 				<!-- Last in the strip: who has been in the chat lately. -->
 				<section class="chat-people">
 					<div class="faces">{#each data.chatRow.participants as p (p.did)}<span title={displayName(p)}><Avatar author={p} size={20} /></span>{/each}</div>
