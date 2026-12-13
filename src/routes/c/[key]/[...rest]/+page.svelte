@@ -116,10 +116,7 @@
 	</div>
 	<Side>
 		<div class="ctx">
-			<section><h4>About {ch.name}</h4>
-				{#if ch.description}<p>{ch.description}</p>{/if}
-				<p>{data.cursor ? `${data.threads.length}+ threads` : plural(data.threads.length, 'thread')}</p>
-			</section>
+			{#if ch.description}<section><h4>About {ch.name}</h4><p>{ch.description}</p></section>{/if}
 			<section><h4>This week</h4><p>{plural(newThreads, 'new thread')} · {plural(activeThreads, 'active thread')}</p></section>
 			{#if data.chatRow?.lastActivityAt}
 				<section><h4>Chat</h4>
