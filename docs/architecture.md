@@ -61,7 +61,7 @@ The view types we rely on are in `src/lib/colibri/types.ts`. Space addressing an
 
 Colibri's AppView has no anonymous read path, so public pages are read as a **reader account**: a dedicated member of the community (for mu socials, `readerbot.mu.social`). The server logs in with an app password and makes every public read as that account (`src/lib/server/reader.ts`).
 
-- **What's public is what the reader can see.** Give the reader a role that can see exactly the public channels.
+- **What's public is what the reader can see.** Give the reader a role (for example `public-reader`) that can see exactly the public channels. Use a dedicated account, never an admin's. Each read goes to the reader's PDS with an `atproto-proxy` header naming Colibri's AppView, and the PDS adds the service auth.
 - **Two more guards.** A channel shows to guests only if it is also listed in `PUBLIC_CHANNELS` (channel keys, comma-separated; `*` allows every channel the reader can see, `off` hides everything). Threads follow their channel. And anything Colibri marks private is hidden from guests even if the reader can see it. A guest asking for an unlisted channel or one of its threads gets a 404.
 - **One cache for everyone.** Reader answers are cached for `READ_CACHE_MS` (2 seconds) and shared by every visitor. Colibri sees the same load whether one person or a thousand have a page open.
 
@@ -71,7 +71,11 @@ The Colibri team has approved public mirrors of this kind.
 
 A signed-in member's reads go through their own PDS (`src/lib/server/member.ts`), so they see the member-only channels their roles allow. `forumFor(locals)` in `src/lib/server/forum.ts` picks the member's client or the reader's for each request, so the pages don't need to know which one they got.
 
-Writes always use the member's session. Messages go into the right space, written by the author. New threads are created with `thread.create` on the AppView, and then the first message is posted.
+Members sign in with their atproto account (OAuth), asking for the same Colibri permission sets colibri.social's own client uses for accounts, communities and messaging. Signed in, they can post in a channel's chat, reply in a thread (optionally to one message) and start a thread. Signing in and out are plain forms, so they work without JavaScript.
+
+Writes always use the member's session. A message is a `social.colibri.beta.message` record written by its author into the channel's or thread's space: on the member's PDS with `com.atproto.space.createRecord`, or through Colibri's `polyfill.applyWrites` while their PDS doesn't host spaces yet (Colibri's `polyfill.getStatus` says which). A new thread is `thread.create` on the AppView, then its first message.
+
+Sign-in needs `PUBLIC_URL`, `SESSION_SECRET` and `OAUTH_PRIVATE_KEY` in production. Without them the forum runs read-only. Sessions are kept as files under `DATA_DIR`, which should be a persistent volume.
 
 The bell in a channel's, chat's or thread's top bar uses Colibri's own notification options, so a choice made here holds in the Colibri app too:
 
@@ -79,6 +83,25 @@ The bell in a channel's, chat's or thread's top bar uses Colibri's own notificat
 - **Channels** offer Normal and Muted. There is no per-channel "every message" level in Colibri.
 - **Muting** writes an `actor.mute` record into the member's private preferences space (`at:space/{did}/social.colibri.beta.actor.preferences/self`, created on first use), then sends the whole mute list to the AppView with `actor.putMutes`. Unmuting deletes the record and sends the list again. Colibri's client does the same.
 - A thread's state comes from `thread.getThread` (`viewer.following`, `viewer.muted`); a channel's from the mutes in `actor.getPreferences`.
+
+### URLs
+
+| Path | Page |
+|---|---|
+| `/` | Latest threads across the public channels |
+| `/c/{channel}/{slug}` | A channel's threads |
+| `/c/{channel}/{slug}/chat` | A channel's own messages |
+| `/t/{thread}/{slug}` | A thread from the start |
+| `/t/{thread}/{slug}/{message}` | A thread opened at one message |
+| `/u/{handle}` | A profile |
+| `/login` | Sign in with an atproto handle |
+| `/logout` | Sign out (a form posts here) |
+| `/sidebar` | The sidebar's "show all channels" switch (a form posts here) |
+| `/articles` | Articles shared with the paired Atmosphere Group |
+| `/links` | The Semble collection |
+| `/docs`, `/docs/{page}` | The lichen.wiki wiki and one page of it |
+
+Keys are Colibri record keys. The slug is decoration: a wrong one redirects to the right one. See [url-design.md](url-design.md).
 
 ### Headers and the index
 
