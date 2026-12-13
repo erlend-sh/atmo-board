@@ -1,11 +1,14 @@
 <script lang="ts">
 	import Avatar from '#lib/components/Avatar.svelte';
 	import TopBar from '#lib/components/TopBar.svelte';
+	import Side from '#lib/components/Side.svelte';
 	import { displayName } from '#lib/names.ts';
 	import { fullDate } from '#lib/time.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
+	const writers = $derived([...data.articles.reduce((m, a) => m.set(a.author, (m.get(a.author) ?? 0) + 1), new Map<string, number>())].sort((a, b) => b[1] - a[1]));
+	const pubs = $derived([...new Map(data.articles.filter((a) => a.publication).map((a) => [a.publication!.name, a.publication!])).values()]);
 	const day = (iso?: string) => (iso ? new Date(iso).toLocaleDateString('en', { year: 'numeric', month: 'short', day: 'numeric' }) : '');
 </script>
 
@@ -39,6 +42,16 @@
 		<p class="empty">No articles have been shared to the group yet.</p>
 	{/if}
 </div>
+<Side>
+	<div class="ctx">
+		{#if writers.length}
+			<section><h4>Writers</h4><ul>{#each writers as [did, n] (did)}{@const who = data.people[did] ?? { did, handle: did }}<li><Avatar author={who} size={20} /><a class="grow" href="/u/{who.handle}">{displayName(who)}</a><span class="n">{n}</span></li>{/each}</ul></section>
+		{/if}
+		{#if pubs.length}
+			<section><h4>Published on</h4><ul>{#each pubs as p (p.name)}<li>{#if p.url}<a class="grow" href={p.url} target="_blank" rel="noopener">{p.name}</a>{:else}<span class="grow">{p.name}</span>{/if}</li>{/each}</ul></section>
+		{/if}
+	</div>
+</Side>
 
 <style>
 	.articles { list-style: none; margin: 0; padding: 0; }

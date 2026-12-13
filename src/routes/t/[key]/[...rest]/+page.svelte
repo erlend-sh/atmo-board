@@ -4,6 +4,9 @@
 	import Composer from '#lib/components/Composer.svelte';
 	import Message from '#lib/components/Message.svelte';
 	import Rail from '#lib/components/Rail.svelte';
+	import Side from '#lib/components/Side.svelte';
+	import Avatar from '#lib/components/Avatar.svelte';
+	import { linksIn, tally } from '#lib/context.ts';
 	import TopBar from '#lib/components/TopBar.svelte';
 	import Icon from '#lib/components/Icon.svelte';
 	import NotifyBell, { THREAD_LEVELS } from '#lib/components/NotifyBell.svelte';
@@ -37,6 +40,10 @@
 	let focused = $state<number | null>(null);
 	const picked = $derived(focused !== null && focused < railPosts.length ? focused : (lit[0] ?? 0));
 	const offset = $derived(railPosts.length - data.messages.length);
+	// Context in the grey strip: who's here, and what they linked to.
+	const shownPosts = $derived([...(anchor && !data.cursor && !data.target ? [anchor] : []), ...data.messages.filter(isMessage)]);
+	const people = $derived(tally(shownPosts));
+	const links = $derived(linksIn(shownPosts.map((m) => m.text).toReversed()));
 
 	$effect(() => {
 		const target = data.target;
@@ -103,9 +110,25 @@
 			{/if}
 		</div>
 
-		<Rail posts={railPosts} {total} bind:focused bind:lit
-			from={{ label: ago(t.createdAt), href: threadHref(t), title: fullDate(t.createdAt) }}
-			to={{ label: ago(t.lastActivityAt), title: fullDate(t.lastActivityAt) }} />
+		<Side>
+			<Rail posts={railPosts} {total} bind:focused bind:lit
+				from={{ label: ago(t.createdAt), href: threadHref(t), title: fullDate(t.createdAt) }}
+				to={{ label: ago(t.lastActivityAt), title: fullDate(t.lastActivityAt) }} />
+			<div class="ctx">
+				{#if people.length}
+					<section><h4>In this thread</h4>
+						<ul>{#each people.slice(0, 6) as p (p.author.did)}<li><Avatar author={p.author} size={20} /><a class="grow" href="/u/{p.author.handle}">{displayName(p.author)}</a><span class="n">{p.n}</span></li>{/each}</ul>
+						{#if people.length > 6}<p>and {people.length - 6} more</p>{/if}
+					</section>
+				{/if}
+				{#if links.length}
+					<section><h4>Links</h4><ul>{#each links as [url, label] (url)}<li><a class="grow" href={url} rel="nofollow ugc noopener" target="_blank" title={url}>{label}</a></li>{/each}</ul></section>
+				{/if}
+				{#if anchor && data.channel}
+					<section><h4>Started from</h4><p><a href="{channelHref(data.channel, true)}#{anchor.rkey}">a message in {data.channel.name}/chat</a></p></section>
+				{/if}
+			</div>
+		</Side>
 	</div>
 </div>
 

@@ -65,8 +65,8 @@
 </div></aside>
 
 <style>
-	/* Pinned in the grey strip, under its search, towards the strip's left. */
-	.rail { position: fixed; top: 65px; right: 0; width: var(--strip); padding: 18px 24px 0 28px; font-size: 13px; color: var(--muted); z-index: 4; }
+	/* In the grey strip (inside Side), under its search, towards the strip's left. */
+	.rail { padding: 18px 0 0 4px; font-size: 13px; color: var(--muted); }
 	.col { width: max-content; display: flex; flex-direction: column; align-items: center; text-align: center; }
 	.when { display: block; opacity: 0; transition: opacity .15s; }
 	.rail:hover .when, .rail:focus-within .when { opacity: 1; }
@@ -79,5 +79,4 @@
 	.pos { position: absolute; left: 16px; color: var(--text); font-weight: 600; line-height: 1.3; text-align: left; font-variant-numeric: tabular-nums; white-space: nowrap; opacity: 0; transition: opacity .15s; pointer-events: none; }
 	.pos small { display: block; font-weight: 400; font-size: 12px; line-height: 1.2; color: var(--muted); }
 	.rail:hover .pos, .rail:focus-within .pos { opacity: 1; }
-	@media (max-width: 1099.98px) { .rail { display: none; } }
 </style>

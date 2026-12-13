@@ -1,9 +1,13 @@
 <script lang="ts">
 	import TopBar from '#lib/components/TopBar.svelte';
+	import Side from '#lib/components/Side.svelte';
 	import { age, fullDate } from '#lib/time.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
+	// The page's headings, as an outline in the grey strip. They come from the server-rendered, escaped HTML.
+	const heads = $derived([...data.html.matchAll(/<h([1-4])[^>]*>([\s\S]*?)<\/h\1>/g)].map((m) => ({ level: +m[1], text: m[2].replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'") })));
+	const top = $derived(Math.min(...heads.map((h) => h.level)));
 </script>
 
 <svelte:head><title>{data.page.title} · Docs · {data.community?.name}</title></svelte:head>
@@ -28,6 +32,16 @@
 		{/if}
 	</article>
 </div>
+<Side>
+	<div class="ctx">
+		{#if heads.length > 1}
+			<section><h4>On this page</h4><ul>{#each heads as h, i (i)}<li style:padding-left="{(h.level - top) * 10}px"><span class="grow">{h.text}</span></li>{/each}</ul></section>
+		{/if}
+		{#if data.page.updatedAt}
+			<section><h4>History</h4><p>Edited <time datetime={data.page.updatedAt} title={fullDate(data.page.updatedAt)}>{age(data.page.updatedAt)} ago</time> on <a href={data.page.url} target="_blank" rel="noopener">lichen.wiki</a></p></section>
+		{/if}
+	</div>
+</Side>
 
 <style>
 	.doc { padding: 16px 15px 32px; max-width: 72ch; font-size: 15px; line-height: 1.6; }

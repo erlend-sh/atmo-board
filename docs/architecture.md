@@ -80,6 +80,20 @@ The bell in a channel's, chat's or thread's top bar uses Colibri's own notificat
 - **Muting** writes an `actor.mute` record into the member's private preferences space (`at:space/{did}/social.colibri.beta.actor.preferences/self`, created on first use), then sends the whole mute list to the AppView with `actor.putMutes`. Unmuting deletes the record and sends the list again. Colibri's client does the same.
 - A thread's state comes from `thread.getThread` (`viewer.following`, `viewer.muted`); a channel's from the mutes in `actor.getPreferences`.
 
+### Context in the grey strip
+
+On wide screens (1100px and up), the grey strip right of the card holds search, a thread's or chat's timeline, and a little context about the page in view (`src/lib/components/Side.svelte`, helpers in `src/lib/context.ts`). It is optional: nothing there is the only way to reach anything, and it hides on narrower screens. It uses data each page already loads, plus the wiki's page list on the index.
+
+| Page | Context |
+|---|---|
+| Index | About the community (description, members, channels), who was active today, and "New here?" links to the wiki's welcome pages |
+| Channel | Its description and thread count, threads new and active this week, and whether its chat is active now |
+| Thread | Who's in it, with post counts; links posted in it; the chat message it started from |
+| Chat | Who spoke today, links shared this week, the channel's description |
+| Docs | Recently edited pages, and the wiki on lichen.wiki |
+| A doc | Its headings as an outline, and when it was last edited |
+| Articles | Writers, with article counts, and where they're published |
+
 ### Near-realtime without a socket
 
 Open pages call `invalidateAll()` every 2 seconds while the tab is visible (`src/lib/components/Poller.svelte`). The server answers from the shared cache, so this costs Colibri at most one call per page per cache window. Colibri's event stream for members is noted but not built. See [slow-realtime.md](slow-realtime.md).
