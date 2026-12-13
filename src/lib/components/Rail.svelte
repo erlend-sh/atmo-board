@@ -14,15 +14,16 @@
 		lit?: number[];
 	} = $props();
 
-	// Segments are sized by length, then stretched or squeezed so the track reaches about 3/5 down the screen.
-	const UNIT = 12, GAP = 3;
+	// Segments are sized by length, then squeezed so the track fits about 3/5 down the screen.
+	// A short thread keeps a short track: segments grow at most GROW times their natural size.
+	const UNIT = 12, GAP = 3, GROW = 1.5;
 	let vh = $state(800);
 	const trackMax = $derived(Math.max(120, Math.round(vh * 0.6 - 95)));
 	const segments = $derived.by(() => {
 		const weights = posts.map((p) => Math.min(6, Math.max(1, Math.ceil(p.len / 100))));
 		const gaps = GAP * Math.max(0, weights.length - 1);
 		const natural = weights.reduce((a, b) => a + b, 0) * UNIT;
-		const scale = natural ? Math.max(0, trackMax - gaps) / natural : 1;
+		const scale = natural ? Math.min(GROW, Math.max(0, trackMax - gaps) / natural) : 1;
 		let top = 0;
 		return posts.map((p, i) => {
 			const h = Math.max(2, weights[i] * UNIT * scale);
