@@ -24,6 +24,8 @@ Sign-in needs `PUBLIC_URL`, `SESSION_SECRET` and `OAUTH_PRIVATE_KEY` in producti
 
 Open pages refresh every 2 seconds while visible. See [docs/slow-realtime.md](docs/slow-realtime.md).
 
+Why the forum is web-first and slow, next to Colibri's app-first and fast: [docs/web-first.md](docs/web-first.md).
+
 ## URLs
 
 | Path | Page |
