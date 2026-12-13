@@ -1,30 +1,18 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { login } from '@svelte-atproto/oauth/client';
+	import { enhance } from '$app/forms';
 	import TopBar from '#lib/components/TopBar.svelte';
+	import type { PageProps } from './$types';
 
-	let handle = $state('');
+	let { form }: PageProps = $props();
 	let busy = $state(false);
-	let failure = $state('');
 
-	// Only a local path: never send someone off-site after signing in.
+	// Only a local path: never send someone off-site after signing in. The server checks it again.
 	const returnTo = $derived.by(() => {
 		const r = page.url.searchParams.get('returnTo') ?? '/';
 		return r.startsWith('/') && !r.startsWith('//') && !r.startsWith('/\\') ? r : '/';
 	});
 	const callbackError = $derived(page.url.searchParams.get('error'));
-
-	async function submit(e: SubmitEvent) {
-		e.preventDefault();
-		busy = true;
-		failure = '';
-		try {
-			await login(handle.trim().replace(/^@/, ''), { returnTo });
-		} catch {
-			failure = "Couldn't start signing in. Check the handle and try again.";
-			busy = false;
-		}
-	}
 </script>
 
 <svelte:head><title>Sign in</title></svelte:head>
@@ -36,13 +24,23 @@
 		The one you use for Bluesky or colibri.social. Your posts are written to your own account, in this community's
 		Colibri channels.
 	</p>
-	<form onsubmit={submit}>
+	<!-- A plain form: it works without JavaScript. With it, the button shows progress until the redirect. -->
+	<form method="POST" use:enhance={() => {
+		busy = true;
+		// The redirect goes to the member's own sign-in server, off this site, so leave the page for it.
+		return async ({ result, update }) => {
+			if (result.type === 'redirect') { window.location.assign(result.location); return; }
+			busy = false;
+			await update();
+		};
+	}}>
+		<input type="hidden" name="returnTo" value={returnTo} />
 		<label>
 			<span>Handle</span>
-			<input bind:value={handle} required autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="you.bsky.social" />
+			<input name="handle" value={form?.handle ?? ''} required autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="you.bsky.social" />
 		</label>
 		<button class="btn primary" disabled={busy}>{busy ? 'Redirecting…' : 'Continue'}</button>
-		{#if failure}<p class="error">{failure}</p>{/if}
+		{#if form?.failure}<p class="error">{form.failure}</p>{/if}
 		{#if callbackError === 'auth_denied'}<p class="error">Sign-in was cancelled.</p>
 		{:else if callbackError}<p class="error">Sign-in didn't complete ({callbackError}). Try again.</p>{/if}
 	</form>

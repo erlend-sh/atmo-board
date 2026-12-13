@@ -23,6 +23,11 @@ export const variables = defineEnvVars({
 	READER_APP_PASSWORD: { schema: optional },
 	// Skips DID resolution when set (handy for a PDS you already know).
 	READER_PDS: { schema: optional },
+	/** The text channels guests may read, by key (the part after /c/ in a channel's URL), comma-separated. A
+	 *  second lock on top of the reader account's role: a channel shows to guests only if it is listed here and
+	 *  the reader can see it. "*" allows every channel the reader can see; "off" hides everything from guests.
+	 *  Defaults to mu socials' public channels: general, mu groups and mu crm. */
+	PUBLIC_CHANNELS: { schema: (v) => v || '3n4fnzjsbwl2f,3n4fo3fvtne2f,3n4iaoqbmtd2m' },
 	/** How long a public read is reused, in milliseconds. */
 	READ_CACHE_MS: { schema: (v) => Number(v || 2000) },
 

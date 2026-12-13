@@ -2,8 +2,6 @@
 	import '../app.css';
 	import favicon from '#lib/assets/favicon.svg';
 	import { page } from '$app/state';
-	import { invalidateAll } from '$app/navigation';
-	import { logout } from '@svelte-atproto/oauth/client';
 	import { channelHref, spaceKey } from '#lib/colibri/space.ts';
 	import Avatar from '#lib/components/Avatar.svelte';
 	import Icon from '#lib/components/Icon.svelte';
@@ -13,21 +11,12 @@
 	import type { LayoutProps } from './$types';
 
 	let { children, data }: LayoutProps = $props();
-	let signOutError = $state('');
 	const signInErrors: Record<string, string> = {
 		auth_failed: "Sign-in didn't complete. Try again.",
 		auth_denied: 'Sign-in was cancelled.',
 		permissions_missing: "Sign-in didn't grant the permissions the forum needs."
 	};
 	const signInError = $derived(signInErrors[page.url.searchParams.get('error') ?? ''] ?? '');
-	async function signOut() {
-		try {
-			await logout();
-		} catch {
-			signOutError = "Couldn't sign out. Try again.";
-			await invalidateAll();
-		}
-	}
 	$effect(() => { page.url.pathname; drawer.open = false; });
 	const path = $derived(page.url.pathname);
 	// The channel this page belongs to: its own page, or the channel a thread is in.
@@ -87,14 +76,14 @@
 						<Avatar author={data.viewer} size={32} />
 						<span class="who"><b>{displayName(data.viewer)}</b><span>@{data.viewer.handle}</span></span>
 					</a>
-					<button class="btn ghost small" onclick={signOut}>Sign out</button>
+					<!-- A plain form, so signing out works without JavaScript. -->
+					<form method="POST" action="/logout"><button class="btn ghost small">Sign out</button></form>
 				{:else if data.signInEnabled}
 					<a class="btn primary signin" href="/login?returnTo={encodeURIComponent(path)}">Sign in</a>
 				{:else}
 					<span class="who"><span>Reading as a guest</span></span>
 				{/if}
 			</div>
-			{#if signOutError}<p class="side-error">{signOutError}</p>{/if}
 			{#if signInError && !data.viewer}<p class="side-error">{signInError}</p>{/if}
 		</aside>
 		{#if drawer.open}<button class="scrim" aria-label="Close channels" onclick={() => (drawer.open = false)}></button>{/if}

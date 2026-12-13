@@ -12,7 +12,7 @@ The full design is in the spec, *atmo-board on Colibri: architecture and build s
 
 Colibri's AppView has no anonymous read path, so the server reads as a **reader account**: an ordinary member of the community. Each read goes to the reader's PDS with an `atproto-proxy` header naming Colibri's AppView, and the PDS adds the service auth. Answers are cached for 2 seconds and shared between everyone, so Colibri sees the same load whether one person or a thousand have a page open.
 
-**What's public is what the reader can see.** Give the reader a role (for example `public-reader`) and make exactly the channels you want public visible to it. As a second guard, anything Colibri marks private is never shown, even if the reader can see it. Use a dedicated account, never an admin's.
+**What's public is what the reader can see, and what you list.** Give the reader a role (for example `public-reader`) and make exactly the channels you want public visible to it. Then list the same channels' keys in `PUBLIC_CHANNELS` (comma-separated; the key is the part after `/c/` in a channel's URL). A channel reaches guests only if both allow it, and its threads follow it. `*` trusts the reader's role alone, and `off` closes the forum to guests. As a further guard, anything Colibri marks private is never shown, even if the reader can see it. Use a dedicated account, never an admin's.
 
 ## How signing in and posting work
 
