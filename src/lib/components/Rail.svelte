@@ -14,10 +14,10 @@
 		lit?: number[];
 	} = $props();
 
-	// Segments are sized by length, then stretched or squeezed so the track reaches about the middle of the screen.
+	// Segments are sized by length, then stretched or squeezed so the track reaches about 3/5 down the screen.
 	const UNIT = 12, GAP = 3;
 	let vh = $state(800);
-	const trackMax = $derived(Math.max(120, Math.round(vh / 2 - 140)));
+	const trackMax = $derived(Math.max(120, Math.round(vh * 0.6 - 95)));
 	const segments = $derived.by(() => {
 		const weights = posts.map((p) => Math.min(6, Math.max(1, Math.ceil(p.len / 100))));
 		const gaps = GAP * Math.max(0, weights.length - 1);
@@ -49,30 +49,39 @@
 		return () => { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); };
 	});
 	const picked = $derived(focused !== null && focused < posts.length ? focused : (lit[0] ?? 0));
+	// The dates sit beside the track's ends; one steps aside when the position label would cover it.
+	const posTop = $derived(segments[picked] ? segments[picked].top + segments[picked].h / 2 - 9 : 0);
+	const nearTop = $derived(posTop < 24);
+	const nearEnd = $derived(posTop > trackH - 50);
 </script>
 
 <svelte:window bind:innerHeight={vh} />
 
-<aside class="rail" aria-label="Timeline"><div class="col">
-	{#if from}
-		{#if from.href}<a class="when" href={from.href} title={from.title}>{from.label}</a>{:else}<span class="when" title={from.title}>{from.label}</span>{/if}
-	{/if}
+<aside class="rail" class:few={posts.length < 5} aria-label="Timeline"><div class="col">
 	<div class="track" style:height="{trackH}px">
+		{#if from}
+			{#if from.href}<a class="when from" class:hide={nearTop} href={from.href} title={from.title}>{from.label}</a>{:else}<span class="when from" class:hide={nearTop} title={from.title}>{from.label}</span>{/if}
+		{/if}
+		{#if to}<span class="when to" class:hide={nearEnd} title={to.title}>{to.label}</span>{/if}
 		{#each segments as seg, i (seg.id)}
 			<a class="seg" class:on={lit.includes(i)} class:focus={i === picked} onclick={() => (focused = i)} href="#{seg.id}" style:top="{seg.top}px" style:height="{seg.h}px" aria-label="Post {i + 1}"></a>
 		{/each}
 		{#if segments[picked]}
-			<span class="pos" style:top="{segments[picked].top + segments[picked].h / 2 - 9}px">{picked + 1 + start} / {total}<small>posts</small></span>
+			<span class="pos" style:top="{posTop}px">{picked + 1 + start} / {total}<small>posts</small></span>
 		{/if}
 	</div>
-	{#if to}<span class="when" title={to.title}>{to.label}</span>{/if}
 </div></aside>
 
 <style>
 	/* In the grey strip (inside Side), under its search, towards the strip's left. */
 	.rail { padding: 18px 0 0 4px; font-size: 13px; color: var(--muted); }
 	.col { width: max-content; display: flex; flex-direction: column; align-items: flex-start; }
-	.when { display: block; opacity: 0; transition: opacity .15s; }
+	/* Dates beside the top and bottom of the track, shown on hover; none of the labels show under five posts. */
+	.when { position: absolute; left: 16px; white-space: nowrap; line-height: 1.3; opacity: 0; transition: opacity .15s; }
+	.when.from { top: -3px; }
+	.when.to { bottom: -3px; }
+	.when.hide { visibility: hidden; }
+	.few .when, .few .pos { display: none; }
 	.rail:hover .when, .rail:focus-within .when { opacity: 1; }
 	a.when:hover { color: var(--text); }
 	/* The track's centre and the avatars below it sit on the search icon's centre, 17px into the strip's content. */
