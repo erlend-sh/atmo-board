@@ -5,6 +5,7 @@
 	import Rail from '#lib/components/Rail.svelte';
 	import Side from '#lib/components/Side.svelte';
 	import People from '#lib/components/People.svelte';
+	import Avatar from '#lib/components/Avatar.svelte';
 	import { WEEK, plural, tally, within } from '#lib/context.ts';
 	import { age, fullDate } from '#lib/time.ts';
 	import { tick } from 'svelte';
@@ -110,8 +111,7 @@
 		{#if composing}
 			<div class="new-thread"><Composer action="?/newThread" title submit="Create thread" placeholder="What's this thread about?" error={form?.error} /></div>
 		{/if}
-		<ThreadList threads={data.threads} people={data.people} faces={(t) => data.faces[t.space] ?? []} unread={!!data.viewer}
-			chat={data.chatRow ? { href: chatHref, ...data.chatRow } : undefined} />
+		<ThreadList threads={data.threads} people={data.people} faces={(t) => data.faces[t.space] ?? []} unread={!!data.viewer} />
 		{#if data.cursor}<a class="more" href="?cursor={encodeURIComponent(data.cursor)}">Older threads</a>{/if}
 	</div>
 	<Side>
@@ -123,6 +123,13 @@
 				<section><h4>Recent chats</h4>
 					{#if data.chatRow.hour}<p><span class="live"></span><a href={chatHref}>Active now</a> · {plural(data.chatRow.hour, 'person', 'people')} in the last hour</p>
 					{:else}<p><a href={chatHref}>Last message {ago(data.chatRow.lastActivityAt)}</a></p>{/if}
+				</section>
+			{/if}
+			{#if data.chatRow?.participants.length}
+				<!-- Last in the strip: who has been in the chat lately. -->
+				<section class="chat-people">
+					<div class="faces">{#each data.chatRow.participants as p (p.did)}<span title={displayName(p)}><Avatar author={p} size={20} /></span>{/each}</div>
+					<p><a href={chatHref}>{data.chatRow.active ? `${plural(data.chatRow.active, 'person', 'people')} recently active in chat` : 'No one recently active in chat'}</a></p>
 				</section>
 			{/if}
 		</div>
