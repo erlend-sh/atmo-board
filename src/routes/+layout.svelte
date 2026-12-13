@@ -66,6 +66,9 @@
 				{#if data.group}
 					<a class="nav-item" class:on={path.startsWith('/articles')} href="/articles"><span class="ico"><Icon name="article" /></span><span class="lbl">Articles</span></a>
 				{/if}
+				{#if data.links}
+					<a class="nav-item" class:on={path.startsWith('/links')} href="/links"><span class="ico"><Icon name="link" /></span><span class="lbl">Links</span></a>
+				{/if}
 				{#if data.wiki}
 					<a class="nav-item" class:on={path.startsWith('/docs')} href="/docs"><span class="ico"><Icon name="book" /></span><span class="lbl">Docs</span></a>
 				{/if}

@@ -14,6 +14,10 @@ export const variables = defineEnvVars({
 	LICHEN_WIKI: {
 		schema: (v) => (v === 'off' ? undefined : v || 'at://did:plc:ad5bwszsc5m5jpj2sfa6uzjk/wiki.lichen.wiki/mu-socials')
 	},
+	/** The Links page: the at:// URI of a Semble collection (network.cosmik.collection). "off" hides it. */
+	SEMBLE_COLLECTION: {
+		schema: (v) => (v === 'off' ? undefined : v || 'at://did:plc:ad5bwszsc5m5jpj2sfa6uzjk/network.cosmik.collection/3mhwxbh3mly2d')
+	},
 	/** The reader account: a community member whose view is shown to everyone. */
 	READER_IDENTIFIER: { schema: optional },
 	READER_APP_PASSWORD: { schema: optional },
