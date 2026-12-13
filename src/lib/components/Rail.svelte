@@ -1,10 +1,12 @@
 <script lang="ts">
 	// The rail, in the grey strip right of a thread or a chat: a grey map of the posts on the
-	// page, one segment per post sized by a crude guess at its length. Posts fully
-	// on screen are lit; the one last hovered or clicked (`focused`) is marked and
-	// numbered. Dates and the position appear on hover.
+	// page, one segment per run of posts by one person (the posts that read as one, see
+	// grouping.ts), sized by a crude guess at its length. Runs with a post fully on screen
+	// are lit; the one with the post last hovered or clicked (`focused`) is marked, and that
+	// post numbered. Dates and the position appear on hover.
 	let { posts, total = posts.length, start = 0, from, to, focused = $bindable(null), lit = $bindable([]) }: {
-		posts: { id: string; len: number }[];
+		/** `joined`: the post continues the run above it. `focused` and `lit` count posts, not runs. */
+		posts: { id: string; len: number; joined?: boolean }[];
 		total?: number;
 		/** How many posts come before the first one here, for the number shown. */
 		start?: number;
@@ -19,15 +21,28 @@
 	const UNIT = 12, GAP = 3, GROW = 1.5;
 	let vh = $state(800);
 	const trackMax = $derived(Math.max(120, Math.round(vh * 0.6 - 95)));
+	// Runs: the index of each post's run, and each run's first post and total length.
+	const runOf = $derived.by(() => {
+		let r = -1;
+		return posts.map((p, i) => (i === 0 || !p.joined ? ++r : r));
+	});
+	const runs = $derived.by(() => {
+		const out: { id: string; first: number; len: number }[] = [];
+		posts.forEach((p, i) => {
+			if (runOf[i] === out.length) out.push({ id: p.id, first: i, len: 0 });
+			out[runOf[i]].len += p.len;
+		});
+		return out;
+	});
 	const segments = $derived.by(() => {
-		const weights = posts.map((p) => Math.min(6, Math.max(1, Math.ceil(p.len / 100))));
+		const weights = runs.map((p) => Math.min(6, Math.max(1, Math.ceil(p.len / 100))));
 		const gaps = GAP * Math.max(0, weights.length - 1);
 		const natural = weights.reduce((a, b) => a + b, 0) * UNIT;
 		const scale = natural ? Math.min(GROW, Math.max(0, trackMax - gaps) / natural) : 1;
 		let top = 0;
-		return posts.map((p, i) => {
+		return runs.map((p, i) => {
 			const h = Math.max(2, weights[i] * UNIT * scale);
-			const seg = { id: p.id, top, h };
+			const seg = { id: p.id, first: p.first, top, h };
 			top += h + GAP;
 			return seg;
 		});
@@ -50,8 +65,10 @@
 		return () => { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); };
 	});
 	const picked = $derived(focused !== null && focused < posts.length ? focused : (lit[0] ?? 0));
+	const pickedRun = $derived(runOf[picked] ?? 0);
+	const litRuns = $derived(new Set(lit.map((i) => runOf[i])));
 	// The dates sit beside the track's ends; one steps aside when the position label would cover it.
-	const posTop = $derived(segments[picked] ? segments[picked].top + segments[picked].h / 2 - 9 : 0);
+	const posTop = $derived(segments[pickedRun] ? segments[pickedRun].top + segments[pickedRun].h / 2 - 9 : 0);
 	const nearTop = $derived(posTop < 24);
 	const nearEnd = $derived(posTop > trackH - 50);
 </script>
@@ -65,9 +82,9 @@
 		{/if}
 		{#if to}<span class="when to" class:hide={nearEnd} title={to.title}>{to.label}</span>{/if}
 		{#each segments as seg, i (seg.id)}
-			<a class="seg" class:on={lit.includes(i)} class:focus={i === picked} onclick={() => (focused = i)} href="#{seg.id}" style:top="{seg.top}px" style:height="{seg.h}px" aria-label="Post {i + 1}"></a>
+			<a class="seg" class:on={litRuns.has(i)} class:focus={i === pickedRun} onclick={() => (focused = seg.first)} href="#{seg.id}" style:top="{seg.top}px" style:height="{seg.h}px" aria-label="Post {seg.first + 1 + start}"></a>
 		{/each}
-		{#if segments[picked]}
+		{#if segments[pickedRun]}
 			<span class="pos" style:top="{posTop}px">{picked + 1 + start} / {total}<small>posts</small></span>
 		{/if}
 	</div>

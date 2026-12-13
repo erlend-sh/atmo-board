@@ -92,7 +92,7 @@ On wide screens (1100px and up), the grey strip right of the card holds search, 
 |---|---|
 | Index | About the community (description, members, channels), and "New here?" links to the wiki's welcome pages |
 | Channel | Its description, threads new and active this week, and, under Recent chats, whether its chat is active now. To do: the three most recent topics in the chat, picked out by a local model or vector search. A channel with five threads or fewer also shows who has been in its chat as the first row of its thread list, to help seed threads |
-| Thread | The timeline (about 3/5 down the screen at most, and short for short threads; dates and position show on hover from five posts), then the five people who posted most recently in grey, with post counts on hover, and how many more |
+| Thread | The timeline (one segment per run of posts that read as one, so a person's successive posts share a segment unless a long gap or a reply splits them; about 3/5 down the screen at most, and short for short threads; dates and position show on hover from five posts), then the five people who posted most recently in grey, with post counts on hover, and how many more |
 | Chat | The same as a thread, for the last week of messages |
 | Docs | Recently edited pages, and the wiki on lichen.wiki |
 | A doc | Its headings as an outline, and when it was last edited |
