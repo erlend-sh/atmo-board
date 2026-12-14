@@ -53,6 +53,8 @@
 <svelte:head>
 	<link rel="icon" href={data.configured && data.community.picture ? data.community.picture : favicon} />
 	<title>{title}</title>
+	<!-- The community's description; channel and thread pages set their own. -->
+	{#if data.configured && !/^\/(c|t)\//.test(page.route.id ?? '')}<meta name="description" content={data.community.description || `Threads, chat and docs from the ${data.community.name} community.`} />{/if}
 </svelte:head>
 
 {#if !data.configured}

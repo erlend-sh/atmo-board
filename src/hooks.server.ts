@@ -1,6 +1,12 @@
 import type { Handle } from '@sveltejs/kit/hooks';
 import { isRedirect } from '@sveltejs/kit';
 import { atproto } from '#lib/server/auth.ts';
+import { startWarming } from '#lib/server/warm.ts';
+
+/** Runs once when the server starts: fill the read cache before the first visitor arrives. */
+export const init = () => {
+	startWarming();
+};
 
 const readOnly: Handle = ({ event, resolve }) => {
 	event.locals.session = null;
