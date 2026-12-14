@@ -58,7 +58,7 @@ atmo-board uses Colibri's lexicons as they are (`social.colibri.beta.*`) and add
 | Member, staff | `member`, `role`, `memberView` | Roles carry permissions; staff are roles with moderation permissions |
 | Moderation | `moderation`, `label` | Ban, kick, and `hidden` / `moved` labels |
 
-A thread's opening post is its first message, or the `anchor` message it was started from. Colibri has no long posts (over 2,048 characters), pinned threads, trust levels, edit history, whispers or per-channel See / Reply / Create levels; its roles and `permissionOverrides` can express the last. Each could come later as a Colibri feature request, or as an `atmo-board` record in its own namespace.
+A thread's opening post is its first message, or the `anchor` message it was started from. Colibri has no long posts (over 2,048 characters), pinned threads, tags, search or edit history. [colibri-forum.md](colibri-forum.md) lists every gap like these and what would close it.
 
 ### The methods we call
 
