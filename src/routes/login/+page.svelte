@@ -40,9 +40,9 @@
 			<input name="handle" value={form?.handle ?? ''} required autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="you.bsky.social" />
 		</label>
 		<button class="btn primary" disabled={busy}>{busy ? 'Redirecting…' : 'Continue'}</button>
-		{#if form?.failure}<p class="error">{form.failure}</p>{/if}
-		{#if callbackError === 'auth_denied'}<p class="error">Sign-in was cancelled.</p>
-		{:else if callbackError}<p class="error">Sign-in didn't complete ({callbackError}). Try again.</p>{/if}
+		{#if form?.failure}<p class="error" role="alert">{form.failure}</p>{/if}
+		{#if callbackError === 'auth_denied'}<p class="error" role="alert">Sign-in was cancelled.</p>
+		{:else if callbackError}<p class="error" role="alert">Sign-in didn't complete ({callbackError}). Try again.</p>{/if}
 	</form>
 </div>
 

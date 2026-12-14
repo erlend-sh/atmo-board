@@ -38,9 +38,9 @@
 <Side>
 	<div class="ctx">
 		{#if recent.length}
-			<section><h4>Recently edited</h4><ul>{#each recent as p (p.slug)}<li><a class="grow" href="/docs/{p.slug}">{p.title}</a><time class="n" datetime={p.updatedAt} title={fullDate(p.updatedAt!)}>{age(p.updatedAt!)}</time></li>{/each}</ul></section>
+			<section><h2>Recently edited</h2><ul>{#each recent as p (p.slug)}<li><a class="grow" href="/docs/{p.slug}">{p.title}</a><time class="n" datetime={p.updatedAt} title={fullDate(p.updatedAt!)}>{age(p.updatedAt!)}</time></li>{/each}</ul></section>
 		{/if}
-		<section><h4>Wiki</h4><p><a href={data.wiki.url} target="_blank" rel="noopener">{data.wiki.name} on lichen.wiki</a></p></section>
+		<section><h2>Wiki</h2><p><a href={data.wiki.url} target="_blank" rel="noopener">{data.wiki.name} on lichen.wiki</a></p></section>
 	</div>
 </Side>
 

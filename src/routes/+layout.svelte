@@ -45,7 +45,7 @@
 		const open = (e.currentTarget as HTMLDetailsElement).open;
 		if (open === isOpen(k)) return;
 		fold = { ...fold, [k]: open };
-		document.cookie = `${FOLD}=${formatFold(fold)}; path=/; max-age=31536000; samesite=lax`;
+		document.cookie = `${FOLD}=${formatFold(fold)}; path=/; max-age=31536000; samesite=lax${location.protocol === 'https:' ? '; secure' : ''}`;
 	}
 	const title = $derived(data.configured ? data.community.name : 'atmo-board');
 </script>
@@ -53,6 +53,8 @@
 <svelte:head>
 	<link rel="icon" href={data.configured && data.community.picture ? data.community.picture : favicon} />
 	<title>{title}</title>
+	<!-- An explicit indexing policy: public pages are for search engines; sign-in and error pages are not. -->
+	<meta name="robots" content={page.status >= 400 || /^\/(login|logout|sidebar)/.test(path) ? 'noindex, follow' : 'index, follow'} />
 	<!-- The community's description; channel and thread pages set their own. -->
 	{#if data.configured && !/^\/(c|t)\//.test(page.route.id ?? '')}<meta name="description" content={data.community.description || `Threads, chat and docs from the ${data.community.name} community.`} />{/if}
 </svelte:head>
@@ -67,6 +69,7 @@
 		</p>
 	</main>
 {:else}
+	<a class="skip" href="#main">Skip to content</a>
 	<div class="shell">
 		<aside class:open={drawer.open}>
 			<a class="side-head" href="/">
@@ -144,9 +147,10 @@
 				{/if}
 			</div>
 			{#if signInError && !data.viewer}<p class="side-error">{signInError}</p>{/if}
+			<a class="privacy-link" href="/privacy">Privacy</a>
 		</aside>
 		{#if drawer.open}<button class="scrim" aria-label="Close channels" onclick={() => (drawer.open = false)}></button>{/if}
-		<main>{@render children()}</main>
+		<main id="main" tabindex="-1">{@render children()}</main>
 		<!-- The grey strip right of the card: search at the top; a thread's or chat's timeline sits below it. -->
 		<div class="strip">
 			<!-- Search: a placeholder for now; it doesn't search yet. -->
@@ -176,7 +180,7 @@
 		/* A shade lighter than the grey, like the profile box: no white field, no border. */
 		.search input { width: 100%; height: 34px; border-radius: 6px; border: 1px solid transparent; background: color-mix(in srgb, var(--sidebar) 45%, var(--bg));
 			color: var(--text); padding: 0 10px 0 32px; font: inherit; font-size: 14px; }
-		.search input:focus { outline: none; border-color: var(--border); background: var(--bg); }
+		.search input:focus { outline: none; border-color: var(--accent); background: var(--bg); }
 	}
 	aside { display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; background: var(--sidebar); }
 	/* Its divider lines up with the top bar's: 8px shell padding + 1px card border + 56px bar. */
@@ -221,6 +225,8 @@
 	.who span { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 	.signin { flex: 1; justify-content: center; }
 	.side-error { margin: 0 12px 8px; font-size: 13px; color: var(--danger); }
+	main:focus { outline: none; }
+	.privacy-link { flex: none; align-self: flex-start; margin: 0 0 10px 18px; font-size: 12px; color: var(--muted); }
 	main { min-width: 0; overflow-x: clip; margin-top: 8px; display: flex; flex-direction: column; background: var(--bg); border: 1px solid var(--border); border-bottom: 0;
 		border-radius: 12px 12px 0 0; --head-x: 42px; }
 	.scrim { display: none; }

@@ -35,10 +35,10 @@
 <Side>
 	<div class="ctx">
 		{#if heads.length > 1}
-			<section><h4>On this page</h4><ul>{#each heads as h, i (i)}<li style:padding-left="{(h.level - top) * 10}px"><span class="grow">{h.text}</span></li>{/each}</ul></section>
+			<section><h2>On this page</h2><ul>{#each heads as h, i (i)}<li style:padding-left="{(h.level - top) * 10}px"><span class="grow">{h.text}</span></li>{/each}</ul></section>
 		{/if}
 		{#if data.page.updatedAt}
-			<section><h4>History</h4><p>Edited <time datetime={data.page.updatedAt} title={fullDate(data.page.updatedAt)}>{age(data.page.updatedAt)} ago</time> on <a href={data.page.url} target="_blank" rel="noopener">lichen.wiki</a></p></section>
+			<section><h2>History</h2><p>Edited <time datetime={data.page.updatedAt} title={fullDate(data.page.updatedAt)}>{age(data.page.updatedAt)} ago</time> on <a href={data.page.url} target="_blank" rel="noopener">lichen.wiki</a></p></section>
 		{/if}
 	</div>
 </Side>

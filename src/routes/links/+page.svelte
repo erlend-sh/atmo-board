@@ -45,17 +45,17 @@
 </div>
 <Side>
 	<div class="ctx">
-		<section><h4>About {c.name}</h4>
+		<section><h2>About {c.name}</h2>
 			{#if c.description}<p>{c.description}</p>{/if}
 			<p><a href={c.href} target="_blank" rel="noopener">{c.open ? 'Add a link on Semble' : 'Open on Semble'}</a></p>
 		</section>
 		{#if savers.length}
-			<section><h4>Saved by</h4><ul class="people">{#each savers.slice(0, 5) as s (s.by.did)}<li><Avatar author={face(s.by)} size={20} /><a class="grow" href="https://semble.so/profile/{s.by.handle}" target="_blank" rel="noopener">{s.by.name || s.by.handle}</a><span class="n">{s.n}</span></li>{/each}</ul>
+			<section><h2>Saved by</h2><ul class="people">{#each savers.slice(0, 5) as s (s.by.did)}<li><Avatar author={face(s.by)} size={20} /><a class="grow" href="https://semble.so/profile/{s.by.handle}" target="_blank" rel="noopener">{s.by.name || s.by.handle}</a><span class="n">{s.n}</span></li>{/each}</ul>
 				{#if savers.length > 5}<p>{savers.length - 5} more</p>{/if}
 			</section>
 		{/if}
 		{#if sites.length > 1}
-			<section><h4>Most from</h4><ul>{#each sites as [site, n] (site)}<li><span class="grow">{site}</span><span class="n">{n}</span></li>{/each}</ul></section>
+			<section><h2>Most from</h2><ul>{#each sites as [site, n] (site)}<li><span class="grow">{site}</span><span class="n">{n}</span></li>{/each}</ul></section>
 		{/if}
 	</div>
 </Side>
@@ -65,7 +65,7 @@
 	.links li + li { border-top: 1px solid var(--border); }
 	.card { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px; align-items: center; padding: 16px 15px 16px 42px; color: inherit; text-decoration: none; }
 	.card:hover { --band: color-mix(in srgb, var(--muted) 4%, transparent); background: var(--band); box-shadow: 0 0 0 100vmax var(--band); clip-path: inset(0 -100vmax); }
-	h2 { margin: 0 0 4px; font-size: 16px; font-weight: 600; line-height: 1.3; }
+	.card h2 { margin: 0 0 4px; font-size: 16px; font-weight: 600; line-height: 1.3; }
 	.card:hover h2 { color: var(--accent); }
 	.desc { margin: 0 0 8px; color: var(--text-2); font-size: 14px; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 	.meta { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; flex-wrap: wrap; }
