@@ -1,6 +1,6 @@
 # Live updates
 
-atmo-board shows a Colibri community as a fast, server-rendered forum. New posts should show up on an open page within a couple of seconds, without turning every reader into a long-lived connection to Colibri.
+colifori shows a Colibri community as a fast, server-rendered forum. New posts should show up on an open page within a couple of seconds, without turning every reader into a long-lived connection to Colibri.
 
 ## Anonymous readers: poll a shared cache every 2 seconds
 

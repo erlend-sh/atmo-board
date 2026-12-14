@@ -1,6 +1,6 @@
 # URL design
 
-atmo-board follows Discourse's URL design, with one change: the identity of a page is a key that comes first, and the slug after it is only decoration. Discourse's URLs (`/t/{slug}/{id}`) are short and readable, and they keep working after a rename because the ID, not the slug, identifies the page.
+colifori follows Discourse's URL design, with one change: the identity of a page is a key that comes first, and the slug after it is only decoration. Discourse's URLs (`/t/{slug}/{id}`) are short and readable, and they keep working after a rename because the ID, not the slug, identifies the page.
 
 This combines items 2 and 6 of `atmo-board-requirements.md` in the project notes. Discourse's own scheme is kept as a reference at the end.
 
@@ -37,7 +37,7 @@ How they behave:
 
 ## Reference: Discourse's URL scheme
 
-The scheme atmo-board started from.
+The scheme colifori started from.
 
 | Resource | URL | Notes |
 |---|---|---|
@@ -54,10 +54,10 @@ The scheme atmo-board started from.
 | Search | `/search?q=` | |
 | JSON | Add `.json` to any of the above | The same URL serves the API. |
 
-Discourse's principles, and how atmo-board follows each one:
+Discourse's principles, and how colifori follows each one:
 
-- **Each URL has one stable key.** In Discourse it's a number handed out by the server. In atmo-board it's the Colibri space's record key, which Colibri assigns once and never changes.
-- **The human-readable parts are decorative and get redirected.** The same in atmo-board, except that the key comes before the slug.
+- **Each URL has one stable key.** In Discourse it's a number handed out by the server. In colifori it's the Colibri space's record key, which Colibri assigns once and never changes.
+- **The human-readable parts are decorative and get redirected.** The same in colifori, except that the key comes before the slug.
 - **A post is addressed by its position in the thread.** Not adopted. Colibri messages have no position number, so a message is addressed by its own record key: `/t/{key}/{slug}/{message}`.
 - **Every resource has a short permalink.** Not yet. A message link is its thread URL plus its key, or the chat URL with `#{key}`.
-- **The web URL and the API URL are the same.** Not adopted. The API is Colibri's XRPC (`social.colibri.beta.*`), served by Colibri's AppView, and atmo-board only serves web pages.
+- **The web URL and the API URL are the same.** Not adopted. The API is Colibri's XRPC (`social.colibri.beta.*`), served by Colibri's AppView, and colifori only serves web pages.

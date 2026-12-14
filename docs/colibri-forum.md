@@ -1,13 +1,13 @@
 # Colibri as a forum backend
 
-atmo-board shows a [Colibri](https://colibri.social) community as a web forum. Colibri was built as a chat app, and most of it fits a forum well: titled threads in their own spaces, a channel's chat beside its threads, roles, moderation, and a bridge API. This doc collects what doesn't fit yet, in one place. Before this, these notes were spread over the build spec and the other docs. Each limit says what we do about it today and what would fix it.
+colifori shows a [Colibri](https://colibri.social) community as a web forum. Colibri was built as a chat app, and most of it fits a forum well: titled threads in their own spaces, a channel's chat beside its threads, roles, moderation, and a bridge API. This doc collects what doesn't fit yet, in one place. Before this, these notes were spread over the build spec and the other docs. Each limit says what we do about it today and what would fix it.
 
 Checked against `@colibri-social/lexicons` 2.52.0 on 14 December 2026. The lexicons are `beta`, so they may change.
 
 ## Reading
 
-- **No anonymous read path.** Every channel and thread query needs service auth from a member. atmo-board reads public pages as one reader account, whose role decides what guests can see, and `PUBLIC_CHANNELS` is a second lock ([web-first.md](web-first.md), [architecture.md](architecture.md)). *Would fix it:* a public read mode for spaces a community marks public.
-- **No search.** Colibri has no message or thread search, so the forum's search box is a placeholder. *Would fix it:* a search method on the AppView. An index of our own would break the rule that atmo-board stores no content.
+- **No anonymous read path.** Every channel and thread query needs service auth from a member. colifori reads public pages as one reader account, whose role decides what guests can see, and `PUBLIC_CHANNELS` is a second lock ([web-first.md](web-first.md), [architecture.md](architecture.md)). *Would fix it:* a public read mode for spaces a community marks public.
+- **No search.** Colibri has no message or thread search, so the forum's search box is a placeholder. *Would fix it:* a search method on the AppView. An index of our own would break the rule that colifori stores no content.
 - **One thread order.** `thread.listThreads` sorts by latest activity and filters by `all`, `unread` or `following`. Discourse's Top, New, and Hot lists, and sorting by replies or views, have nothing to come from. *Would fix it:* sort options on `listThreads`.
 - **No view counts.** Colibri doesn't count reads, so threads show replies and participants but not views.
 - **No post numbers.** Messages have no position in their thread, so a link to a post uses the message's record key (`/t/{key}/{slug}/{message}`), not `/7` ([url-design.md](url-design.md)).
@@ -33,7 +33,7 @@ Checked against `@colibri-social/lexicons` 2.52.0 on 14 December 2026. The lexic
 
 - **No trust levels.** Discourse's automatic promotion, based on how long and how well someone has taken part, has no counterpart. Colibri's roles are given by hand.
 - **No per-channel See / Reply / Create levels.** Colibri expresses these with roles and `permissionOverrides`, which can do the same thing, but it's more work to set up.
-- **No group link.** A Colibri Space has no field naming its Atmosphere Group, so atmo-board's `ATGRP_GROUP` setting is the Colibri side of that link ([atmospheric-group.md](atmospheric-group.md)).
+- **No group link.** A Colibri Space has no field naming its Atmosphere Group, so colifori's `ATGRP_GROUP` setting is the Colibri side of that link ([atmospheric-group.md](atmospheric-group.md)).
 
 ## Bridged and imported content
 
@@ -45,7 +45,7 @@ The bridge API (`social.colibri.beta.bridge.*`) is what makes a Discourse import
 
 ## Live updates
 
-- **Members can subscribe, guests can't.** `sync.subscribeEvents` needs a member's session. atmo-board polls a shared cache every 2 seconds for everyone, and has not yet wired up the socket for members ([slow-realtime.md](slow-realtime.md)).
+- **Members can subscribe, guests can't.** `sync.subscribeEvents` needs a member's session. colifori polls a shared cache every 2 seconds for everyone, and has not yet wired up the socket for members ([slow-realtime.md](slow-realtime.md)).
 
 ## What's on our side, not Colibri's
 
@@ -62,6 +62,6 @@ When a limit gets in the way, the order of preference is:
 
 1. Ask Colibri, since they've been receptive and the lexicons are still beta.
 2. Work around it in the UI without storing content, as the reader account and the composer's character count do.
-3. Only as a last resort, add an `atmo-board` record in its own namespace.
+3. Only as a last resort, add a `colifori` record in its own namespace.
 
 When something here is fixed, delete its entry instead of marking it done.

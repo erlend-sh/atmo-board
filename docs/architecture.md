@@ -1,6 +1,6 @@
 # Architecture
 
-atmo-board is a self-hosted web client for one [Colibri](https://colibri.social) community. It holds no content of its own. Colibri is the source of truth for channels, threads and messages. The atmosphere (atproto) provides identity, sign-in and the repos where members' messages live. atmo-board adds two things: pages that anyone can read without an account, and a forum-shaped UI for a community whose home app is a chat client.
+colifori is a self-hosted web client for one [Colibri](https://colibri.social) community. It holds no content of its own. Colibri is the source of truth for channels, threads and messages. The atmosphere (atproto) provides identity, sign-in and the repos where members' messages live. colifori adds two things: pages that anyone can read without an account, and a forum-shaped UI for a community whose home app is a chat client.
 
 This page explains how those layers fit together and which tools each one uses. For why the app is web-first and slow while Colibri is app-first and fast, see [web-first.md](web-first.md).
 
@@ -9,7 +9,7 @@ This page explains how those layers fit together and which tools each one uses. 
 ```mermaid
 flowchart LR
   browser["Browser<br/>(guest or member)"] -->|HTML, then __data.json every 2 s| app
-  subgraph app["atmo-board (SvelteKit on Node, one per community)"]
+  subgraph app["colifori (SvelteKit on Node, one per community)"]
     cache["2-second shared read cache"]
     reader["Reader client<br/>(app password)"]
     oauth["Member sessions<br/>(atproto OAuth)"]
@@ -22,12 +22,12 @@ flowchart LR
   appview --- spaces
 ```
 
-| Layer | What it owns | How atmo-board uses it |
+| Layer | What it owns | How colifori uses it |
 |---|---|---|
 | **atproto identity** | DIDs, handles, PDSes, OAuth | Members sign in with their own atproto account, and the reader account is an ordinary atproto account. |
 | **Colibri Spaces** | The community's structure (profile, configuration, members, moderation) and one space per channel and thread | Read through Colibri's AppView. Members' messages are written into these spaces. |
 | **Colibri AppView** | Indexing, permissions, the `social.colibri.beta.*` XRPC methods | Every read and every structural write (such as creating a thread) is a call to it, proxied through a PDS. |
-| **atmo-board** | Nothing persistent except sign-in sessions | Renders pages server-side, caches reads, keeps sessions. |
+| **colifori** | Nothing persistent except sign-in sessions | Renders pages server-side, caches reads, keeps sessions. |
 
 ## Building on Colibri
 
@@ -44,7 +44,7 @@ Messages are `social.colibri.beta.message` records written into a channel's or t
 
 ### How forum concepts map to Colibri
 
-atmo-board uses Colibri's lexicons as they are (`social.colibri.beta.*`) and adds nothing to the community's data. It never runs an AppView or an indexer of its own.
+colifori uses Colibri's lexicons as they are (`social.colibri.beta.*`) and adds nothing to the community's data. It never runs an AppView or an indexer of its own.
 
 | Forum concept | Colibri record or view | Notes |
 |---|---|---|
@@ -148,7 +148,7 @@ Open pages call `invalidateAll()` every 2 seconds while the tab is visible (`src
 
 - **Identity.** Members are atproto accounts, known by DID and shown by handle. `/u/{handle}` resolves the handle through Colibri's `actor.getProfile`. The sign-in library resolves a handle to its PDS and authorization server with `@atcute/identity-resolver`.
 - **Sign-in.** Sign-in uses atproto OAuth as a confidential client, through `@svelte-atproto/oauth` (`src/lib/server/auth.ts`, `src/hooks.server.ts`). Signing in and out are plain forms with server actions (`src/routes/login`, `src/routes/logout`), so they work without JavaScript, and the member's tokens stay on the server. We ask for the same Colibri permission sets colibri.social's own client asks for (`permissionAccount`, `permissionCommunity`, `permissionMessaging`), minus voice, push and emoji. The client metadata and JWKS are served by the app itself.
-- **Data stays in repos.** Members' messages are records in their own repos and spaces. atmo-board never copies them into a database of its own. Removing atmo-board leaves the community exactly as it was.
+- **Data stays in repos.** Members' messages are records in their own repos and spaces. colifori never copies them into a database of its own. Removing colifori leaves the community exactly as it was.
 - **Sessions.** OAuth sessions and in-flight authorization state are stored as small JSON files under `DATA_DIR` (`src/lib/server/file-store.ts`). In production that is a persistent volume, so sign-ins survive redeploys.
 - **Atmosphere Group, optional.** The forum can be paired with an Atmosphere Group (`org.atgrp`), set by `ATGRP_GROUP` (defaults to mu socials, `off` turns it off). A group is its own account on a group host, and each of its tabs is a space that members write records into from their own repos. The host indexes those records and lets any authenticated account list the spaces the group marks public, through `org.atgrp.internal.listSpaceRecords`. The reader account asks its PDS for a service-auth token for the group host and lists them (`src/lib/server/group.ts`). The first use is **Articles** (`/articles`): `garden.atmo.articleLink` records in the `garden.atmo.articles` space, each pointing at a `site.standard.document` that is read from its author's repo. Members-only spaces, such as events, need the reader to be a member of the group, or the tab to be public.
 - **Links, optional.** The Links page (`/links`) shows a Semble collection, set by `SEMBLE_COLLECTION` (the collection's at:// URI; `off` hides it). Semble keeps each saved link as a `network.cosmik.card` in the saver's repo, tied to a collection by a `network.cosmik.collectionLink` in the same repo. An open collection takes links from anyone, so they are spread over many repos. Semble's public API (`network.cosmik.collection.getByAtUri` on api.semble.so) gathers them with each page's title, description and picture, and needs no account (`src/lib/server/links.ts`, cached for five minutes). Margin (margin.at) reads Semble's cards and collections too, so the same links show up there. For now the collection belongs to one person; once Atmosphere Groups hold links, it should become a space of the group.
@@ -159,10 +159,10 @@ Open pages call `invalidateAll()` every 2 seconds while the tab is visible (`src
 | Part | Choice | Notes |
 |---|---|---|
 | Framework | SvelteKit 3, Svelte 5 (runes), `adapter-node` | Server-rendered pages for fast first loads and link previews. Form actions handle posting. |
-| Starter | [atmo-kit](https://github.com/flo-bit/atmo-kit) | The project was seeded from it: its SvelteKit and Tailwind setup and its `@atmo-dev/kit` dependency. The UI itself follows the Atmo Board design (see below), and no kit components are in use yet. |
+| Starter | [atmo-kit](https://github.com/flo-bit/atmo-kit) | The project was seeded from it: its SvelteKit and Tailwind setup and its `@atmo-dev/kit` dependency. The UI itself follows the Colifori design (see below), and no kit components are in use yet. |
 | atproto | `@atcute` packages (`client`, `identity-resolver`, `lexicons`, `tid`) | Small, typed atproto building blocks. The app's own XRPC calls are plain `fetch` with an `atproto-proxy` header (`src/lib/server/xrpc.ts`), and `@atcute/tid` gives new messages sortable record keys. |
 | Sign-in | `@svelte-atproto/oauth` (on `@atcute/oauth-node-client`) | Two small pnpm patches live in `patches/`. One raises the token-response size cap, because Colibri's expanded permission sets exceed 8 KB. The other logs why an OAuth callback failed. |
-| Styling | Tailwind 4 plus `src/lib/styles/design.css` | The design tokens, prose and list styles are ported from the Atmo Board design. Components live in `src/lib/components/`. |
+| Styling | Tailwind 4 plus `src/lib/styles/design.css` | The design tokens, prose and list styles are ported from the Colifori design. Components live in `src/lib/components/`. |
 | Config | `src/env.ts` via SvelteKit's `defineEnvVars` | Variables include `COLIBRI_COMMUNITY`, `COLIBRI_APPVIEW`, `READER_*`, `PUBLIC_CHANNELS`, `MY_CHANNELS`, `READ_CACHE_MS`, `PUBLIC_URL`, `SESSION_SECRET`, `OAUTH_PRIVATE_KEY` and `DATA_DIR`. |
 | Runtime | Node 22, pnpm 10, Docker | A two-stage `Dockerfile`. |
 | Hosting | Railway | Railway deploys `main` on merge. A volume is mounted at `/data`. |
@@ -183,7 +183,7 @@ src/
       auth.ts            OAuth setup and requested scopes
       file-store.ts      on-disk store for sessions and OAuth state
     components/          TopBar, ThreadList, Message, Composer, Avatar, Icon, Poller
-    styles/design.css    the Atmo Board design tokens
+    styles/design.css    the Colifori design tokens
   routes/
     +page                Latest (all public threads)
     c/[key]/[...rest]    a channel: its threads (with a chat row while it is young), or its chat
@@ -199,6 +199,6 @@ src/
 
 - **One deployment per community.** The community is fixed by configuration, so a Colibri key alone rebuilds a full space address, and URLs stay short. See [url-design.md](url-design.md).
 - **No database.** Everything shown is read from Colibri through the cache. The only things on disk are sign-in sessions.
-- **Same permissions as Colibri.** atmo-board never decides who can see or post. The AppView does, using the reader's role for guests and the member's roles for members.
+- **Same permissions as Colibri.** colifori never decides who can see or post. The AppView does, using the reader's role for guests and the member's roles for members.
 - **Forum on top of chat.** Colibri threads become forum topics, a channel's own messages become its chat, shown as a row above its threads while the channel has five threads or fewer, and Latest gathers threads across channels. See [all-threads.md](all-threads.md).
 - **Colibri Space first, Atmosphere Group alongside.** Colibri Spaces are the source of truth today. The paired Atmosphere Group adds public content such as articles, and the aim is a tighter coupling with one shared member list. See [atmospheric-group.md](atmospheric-group.md).
