@@ -59,4 +59,6 @@ SvelteKit 3 (Svelte 5, adapter-node), seeded from [atmo-kit](https://github.com/
 - URLs put a lasting key first and a readable slug after it, so links survive renames and stay short. See [docs/url-design.md](docs/url-design.md).
 - Open pages update within a couple of seconds by polling a shared cache, instead of holding a live connection for every reader. See [docs/slow-realtime.md](docs/slow-realtime.md).
 - mu socials is both a Colibri Space and an Atmosphere Group, so the forum treats them as one community: one member list, the group's content shown here, and a Discussion tab in atmo.garden. See [docs/atmospheric-group.md](docs/atmospheric-group.md).
+- Colibri was built for chat, so some forum features have nowhere to live yet (long posts, pins, tags, search). They're listed in one place, each with what would fix it. See [docs/colibri-forum.md](docs/colibri-forum.md).
+- A Discourse forum could move in through Colibri's bridge API, without touching anyone's PDS; the walkthrough lists what to solve first. See [docs/discourse-import.md](docs/discourse-import.md).
 - The design draws on how Discord and Discourse work, compared for an atproto forum. See [docs/research-notes.md](docs/research-notes.md).
