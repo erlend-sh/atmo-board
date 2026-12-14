@@ -42,6 +42,24 @@ at:space/{community}/social.colibri.beta.channel.thread/{key}
 
 Messages are `social.colibri.beta.message` records written into a channel's or thread's space by their author. Roles and channel permissions live in the community's configuration, and the AppView enforces them. See [atmospheric-group.md](atmospheric-group.md) for how a Space compares with an Atmosphere Group, and how the two could be coupled.
 
+### How forum concepts map to Colibri
+
+atmo-board uses Colibri's lexicons as they are (`social.colibri.beta.*`) and adds nothing to the community's data. It never runs an AppView or an indexer of its own.
+
+| Forum concept | Colibri record or view | Notes |
+|---|---|---|
+| Community | `community`, `communityView` | Name, description, picture, member count |
+| Section in the sidebar | `category` | Groups channels, in `categoryOrder` |
+| Channel | `channel`, `channel.text` space | Name up to 32 characters, description up to 256 |
+| A channel's chat | Messages in the channel's own space | Shown as the channel's chat |
+| Named thread | `thread`, its own space, `threadView` | Title (`name`) up to 128 characters, `locked`, `closedAt`, `lastActivityAt`, `messageCount`, `participants` |
+| Post | `message`, `messageView` | Text up to 2,048 characters, facets, attachments, `parent` for replies |
+| Reaction | `reaction` | Emoji on a message (not shown yet) |
+| Member, staff | `member`, `role`, `memberView` | Roles carry permissions; staff are roles with moderation permissions |
+| Moderation | `moderation`, `label` | Ban, kick, and `hidden` / `moved` labels |
+
+A thread's opening post is its first message, or the `anchor` message it was started from. Colibri has no long posts (over 2,048 characters), pinned threads, trust levels, edit history, whispers or per-channel See / Reply / Create levels; its roles and `permissionOverrides` can express the last. Each could come later as a Colibri feature request, or as an `atmo-board` record in its own namespace.
+
 ### The methods we call
 
 All of them are under `social.colibri.beta`, and all of them go to `did:web:api.colibri.social#colibri_appview` through a PDS, with an `atproto-proxy` header. The PDS mints the service-auth token, the same way colibri.social's own client works.
@@ -61,7 +79,7 @@ The view types we rely on are in `src/lib/colibri/types.ts`. Space addressing an
 
 Colibri's AppView has no anonymous read path, so public pages are read as a **reader account**: a dedicated member of the community (for mu socials, `readerbot.mu.social`). The server logs in with an app password and makes every public read as that account (`src/lib/server/reader.ts`).
 
-- **What's public is what the reader can see.** Give the reader a role that can see exactly the public channels.
+- **What's public is what the reader can see.** Give the reader a role (for example `public-reader`) that can see exactly the public channels. Use a dedicated account, never an admin's. Each read goes to the reader's PDS with an `atproto-proxy` header naming Colibri's AppView, and the PDS adds the service auth.
 - **Two more guards.** A channel shows to guests only if it is also listed in `PUBLIC_CHANNELS` (channel keys, comma-separated; `*` allows every channel the reader can see, `off` hides everything). Threads follow their channel. And anything Colibri marks private is hidden from guests even if the reader can see it. A guest asking for an unlisted channel or one of its threads gets a 404.
 - **One cache for everyone.** Reader answers are cached for `READ_CACHE_MS` (2 seconds) and shared by every visitor. Colibri sees the same load whether one person or a thousand have a page open.
 
@@ -71,7 +89,11 @@ The Colibri team has approved public mirrors of this kind.
 
 A signed-in member's reads go through their own PDS (`src/lib/server/member.ts`), so they see the member-only channels their roles allow. `forumFor(locals)` in `src/lib/server/forum.ts` picks the member's client or the reader's for each request, so the pages don't need to know which one they got.
 
-Writes always use the member's session. Messages go into the right space, written by the author. New threads are created with `thread.create` on the AppView, and then the first message is posted.
+Members sign in with their atproto account (OAuth), asking for the same Colibri permission sets colibri.social's own client uses for accounts, communities and messaging. Signed in, they can post in a channel's chat, reply in a thread (optionally to one message) and start a thread. Signing in and out are plain forms, so they work without JavaScript.
+
+Writes always use the member's session. A message is a `social.colibri.beta.message` record written by its author into the channel's or thread's space: on the member's PDS with `com.atproto.space.createRecord`, or through Colibri's `polyfill.applyWrites` while their PDS doesn't host spaces yet (Colibri's `polyfill.getStatus` says which). A new thread is `thread.create` on the AppView, then its first message.
+
+Sign-in needs `PUBLIC_URL`, `SESSION_SECRET` and `OAUTH_PRIVATE_KEY` in production. Without them the forum runs read-only. Sessions are kept as files under `DATA_DIR`, which should be a persistent volume.
 
 The bell in a channel's, chat's or thread's top bar uses Colibri's own notification options, so a choice made here holds in the Colibri app too:
 
@@ -79,6 +101,25 @@ The bell in a channel's, chat's or thread's top bar uses Colibri's own notificat
 - **Channels** offer Normal and Muted. There is no per-channel "every message" level in Colibri.
 - **Muting** writes an `actor.mute` record into the member's private preferences space (`at:space/{did}/social.colibri.beta.actor.preferences/self`, created on first use), then sends the whole mute list to the AppView with `actor.putMutes`. Unmuting deletes the record and sends the list again. Colibri's client does the same.
 - A thread's state comes from `thread.getThread` (`viewer.following`, `viewer.muted`); a channel's from the mutes in `actor.getPreferences`.
+
+### URLs
+
+| Path | Page |
+|---|---|
+| `/` | Latest threads across the public channels |
+| `/c/{channel}/{slug}` | A channel's threads |
+| `/c/{channel}/{slug}/chat` | A channel's own messages |
+| `/t/{thread}/{slug}` | A thread from the start |
+| `/t/{thread}/{slug}/{message}` | A thread opened at one message |
+| `/u/{handle}` | A profile |
+| `/login` | Sign in with an atproto handle |
+| `/logout` | Sign out (a form posts here) |
+| `/sidebar` | The sidebar's "show all channels" switch (a form posts here) |
+| `/articles` | Articles shared with the paired Atmosphere Group |
+| `/links` | The Semble collection |
+| `/docs`, `/docs/{page}` | The lichen.wiki wiki and one page of it |
+
+Keys are Colibri record keys. The slug is decoration: a wrong one redirects to the right one. See [url-design.md](url-design.md).
 
 ### Headers and the index
 
@@ -145,10 +186,13 @@ src/
     styles/design.css    the Atmo Board design tokens
   routes/
     +page                Latest (all public threads)
-    c/[key]/[...rest]    a channel: chat row and threads, or its chat
+    c/[key]/[...rest]    a channel: its threads (with a chat row while it is young), or its chat
     t/[key]/[...rest]    a thread, with the timeline rail
     u/[actor]            a profile
     login                sign in with a handle
+    logout               sign out (a form posts here)
+    sidebar              the sidebar's show-all switch (a form posts here)
+    articles, links, docs  the Atmosphere Group's articles, a Semble collection, a lichen.wiki wiki
 ```
 
 ## Design choices, briefly
@@ -156,5 +200,5 @@ src/
 - **One deployment per community.** The community is fixed by configuration, so a Colibri key alone rebuilds a full space address, and URLs stay short. See [url-design.md](url-design.md).
 - **No database.** Everything shown is read from Colibri through the cache. The only things on disk are sign-in sessions.
 - **Same permissions as Colibri.** atmo-board never decides who can see or post. The AppView does, using the reader's role for guests and the member's roles for members.
-- **Forum on top of chat.** Colibri threads become forum topics, a channel's own messages become a "chat" row above its threads, and Latest gathers threads across channels. See [all-threads.md](all-threads.md).
+- **Forum on top of chat.** Colibri threads become forum topics, a channel's own messages become its chat, shown as a row above its threads while the channel has five threads or fewer, and Latest gathers threads across channels. See [all-threads.md](all-threads.md).
 - **Colibri Space first, Atmosphere Group alongside.** Colibri Spaces are the source of truth today. The paired Atmosphere Group adds public content such as articles, and the aim is a tighter coupling with one shared member list. See [atmospheric-group.md](atmospheric-group.md).
