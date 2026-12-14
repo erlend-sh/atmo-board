@@ -42,6 +42,24 @@ at:space/{community}/social.colibri.beta.channel.thread/{key}
 
 Messages are `social.colibri.beta.message` records written into a channel's or thread's space by their author. Roles and channel permissions live in the community's configuration, and the AppView enforces them. See [atmospheric-group.md](atmospheric-group.md) for how a Space compares with an Atmosphere Group, and how the two could be coupled.
 
+### How forum concepts map to Colibri
+
+atmo-board uses Colibri's lexicons as they are (`social.colibri.beta.*`) and adds nothing to the community's data. It never runs an AppView or an indexer of its own.
+
+| Forum concept | Colibri record or view | Notes |
+|---|---|---|
+| Community | `community`, `communityView` | Name, description, picture, member count |
+| Section in the sidebar | `category` | Groups channels, in `categoryOrder` |
+| Channel | `channel`, `channel.text` space | Name up to 32 characters, description up to 256 |
+| A channel's chat | Messages in the channel's own space | Shown as the channel's chat |
+| Named thread | `thread`, its own space, `threadView` | Title (`name`) up to 128 characters, `locked`, `closedAt`, `lastActivityAt`, `messageCount`, `participants` |
+| Post | `message`, `messageView` | Text up to 2,048 characters, facets, attachments, `parent` for replies |
+| Reaction | `reaction` | Emoji on a message (not shown yet) |
+| Member, staff | `member`, `role`, `memberView` | Roles carry permissions; staff are roles with moderation permissions |
+| Moderation | `moderation`, `label` | Ban, kick, and `hidden` / `moved` labels |
+
+A thread's opening post is its first message, or the `anchor` message it was started from. Colibri has no long posts (over 2,048 characters), pinned threads, trust levels, edit history, whispers or per-channel See / Reply / Create levels; its roles and `permissionOverrides` can express the last. Each could come later as a Colibri feature request, or as an `atmo-board` record in its own namespace.
+
 ### The methods we call
 
 All of them are under `social.colibri.beta`, and all of them go to `did:web:api.colibri.social#colibri_appview` through a PDS, with an `atproto-proxy` header. The PDS mints the service-auth token, the same way colibri.social's own client works.
@@ -168,10 +186,13 @@ src/
     styles/design.css    the Atmo Board design tokens
   routes/
     +page                Latest (all public threads)
-    c/[key]/[...rest]    a channel: chat row and threads, or its chat
+    c/[key]/[...rest]    a channel: its threads (with a chat row while it is young), or its chat
     t/[key]/[...rest]    a thread, with the timeline rail
     u/[actor]            a profile
     login                sign in with a handle
+    logout               sign out (a form posts here)
+    sidebar              the sidebar's show-all switch (a form posts here)
+    articles, links, docs  the Atmosphere Group's articles, a Semble collection, a lichen.wiki wiki
 ```
 
 ## Design choices, briefly
@@ -179,5 +200,5 @@ src/
 - **One deployment per community.** The community is fixed by configuration, so a Colibri key alone rebuilds a full space address, and URLs stay short. See [url-design.md](url-design.md).
 - **No database.** Everything shown is read from Colibri through the cache. The only things on disk are sign-in sessions.
 - **Same permissions as Colibri.** atmo-board never decides who can see or post. The AppView does, using the reader's role for guests and the member's roles for members.
-- **Forum on top of chat.** Colibri threads become forum topics, a channel's own messages become a "chat" row above its threads, and Latest gathers threads across channels. See [all-threads.md](all-threads.md).
+- **Forum on top of chat.** Colibri threads become forum topics, a channel's own messages become its chat, shown as a row above its threads while the channel has five threads or fewer, and Latest gathers threads across channels. See [all-threads.md](all-threads.md).
 - **Colibri Space first, Atmosphere Group alongside.** Colibri Spaces are the source of truth today. The paired Atmosphere Group adds public content such as articles, and the aim is a tighter coupling with one shared member list. See [atmospheric-group.md](atmospheric-group.md).
