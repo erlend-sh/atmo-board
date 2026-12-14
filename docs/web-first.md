@@ -1,6 +1,6 @@
 # Web-first and slow
 
-Colibri and atmo-board show the same community and the same messages, but they are built for different moments. Colibri is **app-first and fast**: a chat client for members who are in the room right now. atmo-board is **web-first and slow**: a forum on the open web for anyone, read whenever they get to it. This page explains why we draw the line there, and what it means for how the app is built.
+Colibri and colifori show the same community and the same messages, but they are built for different moments. Colibri is **app-first and fast**: a chat client for members who are in the room right now. colifori is **web-first and slow**: a forum on the open web for anyone, read whenever they get to it. This page explains why we draw the line there, and what it means for how the app is built.
 
 ## Why web-first and slow
 
@@ -11,7 +11,7 @@ A community talks in two tempos.
 - **Fast:** chat. It's present-tense, short, and carried by whoever is around. It works best in an app that is always open, with live updates, typing and unread counts. Colibri does this well, and we don't try to compete with it.
 - **Slow:** threads. A question that deserves a considered answer, a proposal, a decision, a write-up. People reply hours or days later, from other time zones, after thinking about it. What's said should still make sense to someone who finds it a month later.
 
-atmo-board is for the slow tempo. It still shows a channel's chat, but as one row above its threads, and it helps chat grow into threads rather than the other way round.
+colifori is for the slow tempo. It still shows a channel's chat, but as one row above its threads, and it helps chat grow into threads rather than the other way round.
 
 ### Who it's for
 
@@ -30,7 +30,7 @@ Slowness lowers the cost of taking part. Nothing reorders while you read, nothin
 
 ### Why on top of Colibri, not instead of it
 
-The community keeps one home. Members' messages live in their own repos and Colibri's spaces, and both apps read and write the same records with the same permissions. Someone can start in a forum thread and carry on in the Colibri app, or the other way round. atmo-board is the community's public, slow face; Colibri is its fast room. Neither has to be good at the other's job.
+The community keeps one home. Members' messages live in their own repos and Colibri's spaces, and both apps read and write the same records with the same permissions. Someone can start in a forum thread and carry on in the Colibri app, or the other way round. colifori is the community's public, slow face; Colibri is its fast room. Neither has to be good at the other's job.
 
 ## What that looks like technically
 
@@ -57,7 +57,7 @@ See [architecture.md](architecture.md) for the details of both.
 
 ### Little to run
 
-- **No database.** Content stays in members' repos and in Colibri. The server keeps only sign-in sessions on disk, so removing atmo-board leaves the community exactly as it was.
+- **No database.** Content stays in members' repos and in Colibri. The server keeps only sign-in sessions on disk, so removing colifori leaves the community exactly as it was.
 - **One small server per community.** It's a single Node process on the community's own domain, configured with environment variables.
 - **Other slow content, read on the server.** Articles, docs and links come from other atmosphere apps (an Atmosphere Group, lichen.wiki, Semble). They are fetched and rendered on the server and cached for minutes rather than seconds, because they change slowly.
 

@@ -1,18 +1,20 @@
-# atmo-board
+# colifori
 
-A web-first, anonymously readable alternative client for [Colibri](https://colibri.social/docs/developers/) communities, which each community hosts on its own domain. The first community is mu socials (`did:plc:zsqhucgfr3vai5hzfatrto4m`), live at https://atmo-board-production.up.railway.app. The full design is in the spec, [*atmo-board on Colibri: architecture and build spec*](https://claude.ai/artifact/UAb6Gvx8u66CTBqMbr72qC).
+*Formerly atmo-board.*
+
+A web-first, anonymously readable alternative client for [Colibri](https://colibri.social/docs/developers/) communities, which each community hosts on its own domain. The first community is mu socials (`did:plc:zsqhucgfr3vai5hzfatrto4m`), live at https://atmo-board-production.up.railway.app. The full design is in the spec, [*colifori on Colibri: architecture and build spec*](https://claude.ai/artifact/UAb6Gvx8u66CTBqMbr72qC).
 
 ## Features
 
 - **The community lives on Colibri.** It creates its space on colibri.social as usual, and its members can keep using the colibri.social app.
-- **The forum is a second front door.** The community self-hosts atmo-board on its own domain, for example forum.atmosphere.community, or team.mu.social for the [mu socials community](https://colibri.social/app/c/did:plc:zsqhucgfr3vai5hzfatrto4m/).
+- **The forum is a second front door.** The community self-hosts colifori on its own domain, for example forum.atmosphere.community, or team.mu.social for the [mu socials community](https://colibri.social/app/c/did:plc:zsqhucgfr3vai5hzfatrto4m/).
 - **Anyone can read without an account.** Pages are server-rendered and fast on first load, as [atmoBB](https://github.com/keithk/atmoBB)'s are, so search engines and logged-out visitors see the forum.
 - **Members sign in with their own atproto account** to post and reply, and reactions come next.
-- **It is presented as a forum.** It uses the same channels, threads and messages that Colibri shows as chat, with titled threads, a thread list per channel, and the Atmo Board design.
+- **It is presented as a forum.** It uses the same channels, threads and messages that Colibri shows as chat, with titled threads, a thread list per channel, and the Colifori design.
 
 ## Architecture
 
-The community's data stays on Colibri, and atmo-board is a server-rendered frontend on the community's own domain that reads through Colibri's AppView. atmo-board stores no forum content of its own.
+The community's data stays on Colibri, and colifori is a server-rendered frontend on the community's own domain that reads through Colibri's AppView. colifori stores no forum content of its own.
 
 ```mermaid
 %%{init: {"themeVariables": {"fontSize": "12px"}, "flowchart": {"nodeSpacing": 20, "rankSpacing": 40}}}%%
@@ -20,7 +22,7 @@ flowchart LR
   visitor["Anyone<br/>no account"] --> server
   member["Signed-in member<br/>atproto OAuth"] --> server
   subgraph host["Self-hosted, e.g. Railway"]
-    server["atmo-board<br/>SvelteKit, 2 s cache"] --> reader["Reader account<br/>sees public channels"]
+    server["colifori<br/>SvelteKit, 2 s cache"] --> reader["Reader account<br/>sees public channels"]
   end
   subgraph colibri["colibri.social"]
     appview["Colibri AppView"] --- spaces[("Spaces<br/>per channel and thread")]
@@ -49,7 +51,7 @@ Without a reader account the site shows a setup notice. Setting up the reader:
 
 ## Stack
 
-SvelteKit 3 (Svelte 5, adapter-node), seeded from [atmo-kit](https://github.com/flo-bit/atmo-kit). The look comes from the Atmo Board design, in `src/lib/styles/design.css` and the components in `src/lib/components/`. Colibri reads are in `src/lib/server/` and the view types in `src/lib/colibri/`.
+SvelteKit 3 (Svelte 5, adapter-node), seeded from [atmo-kit](https://github.com/flo-bit/atmo-kit). The look comes from the Colifori design, in `src/lib/styles/design.css` and the components in `src/lib/components/`. Colibri reads are in `src/lib/server/` and the view types in `src/lib/colibri/`.
 
 ## Why it's built this way
 

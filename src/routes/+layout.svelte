@@ -47,7 +47,7 @@
 		fold = { ...fold, [k]: open };
 		document.cookie = `${FOLD}=${formatFold(fold)}; path=/; max-age=31536000; samesite=lax${location.protocol === 'https:' ? '; secure' : ''}`;
 	}
-	const title = $derived(data.configured ? data.community.name : 'atmo-board');
+	const title = $derived(data.configured ? data.community.name : 'colifori');
 </script>
 
 <svelte:head>

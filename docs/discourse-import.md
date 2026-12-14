@@ -1,6 +1,6 @@
 # Importing a Discourse forum
 
-This is a preparedness exercise, not a plan we've committed to. It walks through what importing a Discourse forum into atmo-board would take, using [discourse.atmosphere.community](https://discourse.atmosphere.community) as the example. It also lists the problems we'd hit, so we can deal with them before anyone runs an import. Gaps that Colibri itself would need to close go into [colibri-forum.md](colibri-forum.md).
+This is a preparedness exercise, not a plan we've committed to. It walks through what importing a Discourse forum into colifori would take, using [discourse.atmosphere.community](https://discourse.atmosphere.community) as the example. It also lists the problems we'd hit, so we can deal with them before anyone runs an import. Gaps that Colibri itself would need to close go into [colibri-forum.md](colibri-forum.md).
 
 ## The short version
 
@@ -119,7 +119,7 @@ Every imported post is attributed to a bridged author: a name and avatar the com
 There are two ways to fix it:
 
 - **On the Colibri side**, a bridged author could carry an atproto DID that the person can confirm (a claim). That's a feature request in [colibri-forum.md](colibri-forum.md).
-- **On our side**, atmo-board could show a bridged author whose remote ID is a handle as that handle's profile. That fixes display only, it can be done without asking anyone, and Colibri's own client won't do the same.
+- **On our side**, colifori could show a bridged author whose remote ID is a handle as that handle's profile. That fixes display only, it can be done without asking anyone, and Colibri's own client won't do the same.
 
 Writing each post into its author's own repo would make the posts truly theirs. That needs each author's consent and a session, so it's a later, opt-in "claim my posts" step, not part of an import.
 
@@ -127,11 +127,11 @@ Writing each post into its author's own repo would make the posts truly theirs. 
 
 Discourse URLs are `/t/{slug}/{topic-id}` and `/t/{slug}/{topic-id}/{post-number}`, and the forum has years of them in other places. After an import they must keep working.
 
-- atmo-board needs a redirect from each topic ID and post number to the new thread key and message key.
-- The importer gets each new record key back from `importMessages`, so it can write a mapping file as it goes. atmo-board can serve redirects from that file.
+- colifori needs a redirect from each topic ID and post number to the new thread key and message key.
+- The importer gets each new record key back from `importMessages`, so it can write a mapping file as it goes. colifori can serve redirects from that file.
 - Colibri stores `remoteMessage` on each record, so the mapping could be rebuilt from Colibri if a lookup by remote ID existed. That would be another request.
 
-This is the one place atmo-board would hold data of its own: a static file of old URL to new URL. It's not forum content, so it doesn't break the rule that the forum stores no content.
+This is the one place colifori would hold data of its own: a static file of old URL to new URL. It's not forum content, so it doesn't break the rule that the forum stores no content.
 
 ### 4. Tags
 

@@ -8,7 +8,7 @@ mu socials exists twice today:
 We want to couple these two constructs, the Colibri Space and the Atmosphere Group, so that one group gets things neither gives it alone. The coupling rests on one shared member list. On top of it, it enables cases like the ones under [Cases](#cases):
 
 - **One member list.** Joining either one joins the other, and the two are kept in sync. Everything else depends on this.
-- **Group content in Colibri.** The group's articles, events and posts show up in Colibri's interface, or for a start in atmo-board's. Members see what only members may see.
+- **Group content in Colibri.** The group's articles, events and posts show up in Colibri's interface, or for a start in colifori's. Members see what only members may see.
 - **Colibri in the group.** atmo.garden gets a **Discussion** tab built on Colibri's lexicons, next to Posts, Events and Articles.
 
 Nothing here is built yet, except the public Articles page (the first row of the plan at the end). The aim is to map the solution space.
@@ -17,7 +17,7 @@ Sources, read 2026-12-12:
 
 - Atmosphere Groups: [atmospheregroups.org](https://atmospheregroups.org/) and its [spec](https://atmospheregroups.org/spec/), and the reference group host's API docs (`bluesky-social/group-host`, `docs/reference/api.md`).
 - Colibri's developer docs (*Colibri Spaces*, *ATproto Spaces*, *Hosting*, *Federation*) in `colibri-social/colibri.social`.
-- Probes of the live mu socials group with atmo-board's reader account.
+- Probes of the live mu socials group with colifori's reader account.
 
 ## Why this can be tight, not just a link
 
@@ -50,7 +50,7 @@ The Space and the group stay separate accounts. Each one names the other, and ap
 
 - **Cheapest.** It needs no change on either side.
 - **Membership is separate.** Joining one doesn't join the other.
-- **The link must be readable by anyone.** That means a record in each account's public repo. The group side is easy: the group's admins can write records to its repo, the way atmo.garden writes `garden.atmo.tabs`. The Colibri side is harder: the Space's repo is written by the Colibri AppView, and it has no field for a group. Until Colibri adds one, atmo-board's configuration (`ATGRP_GROUP`) is the Colibri-side half of the link.
+- **The link must be readable by anyone.** That means a record in each account's public repo. The group side is easy: the group's admins can write records to its repo, the way atmo.garden writes `garden.atmo.tabs`. The Colibri side is harder: the Space's repo is written by the Colibri AppView, and it has no field for a group. Until Colibri adds one, colifori's configuration (`ATGRP_GROUP`) is the Colibri-side half of the link.
 
 ### B. One DID: the group adopted as a Colibri Space
 
@@ -95,7 +95,7 @@ The asymmetry matters. An app with admin rights can put someone *into the group*
 
 ### Ways to keep them in sync
 
-1. **Join both, in the person's own session.** Any client where the person is signed in with both permissions joins both at once. That covers atmo-board, colibri.social and atmo.garden. atmo-board's "Join" calls `community.join` and `requestJoin`. When a signed-in person turns out to be a member of only one, atmo-board offers to complete the other (or does it, if we decide joining one is consent to both). Leaving works the same way. This needs no change on either side, but it only covers joins that happen through a client that knows about the pairing. Someone who joins on atmo.garden alone stays half-joined until they next use a client that does.
+1. **Join both, in the person's own session.** Any client where the person is signed in with both permissions joins both at once. That covers colifori, colibri.social and atmo.garden. colifori's "Join" calls `community.join` and `requestJoin`. When a signed-in person turns out to be a member of only one, colifori offers to complete the other (or does it, if we decide joining one is consent to both). Leaving works the same way. This needs no change on either side, but it only covers joins that happen through a client that knows about the pairing. Someone who joins on atmo.garden alone stays half-joined until they next use a client that does.
 2. **A sync bridge.** A small service that watches both rosters and fixes any difference:
    - **Colibri → group:** it is signed in as the group with the members permission set, and writes the `membership` (the person's own `confirmation` can follow when they next sign in anywhere).
    - **group → Colibri:** blocked by the asymmetry above. Either Colibri adds an admin-side admit (an "add member" for a bridge or admin, perhaps alongside the existing `bridge.*` methods, which already let Discord-style bridges ask about members), or the person is admitted the next time option 1 sees them.
@@ -109,7 +109,7 @@ The member list must be identical. Roles can be mapped coarsely. Group roles are
 
 ### Recommendation
 
-- **Now:** option 1 in atmo-board, so anyone joining here joins both. Align both join policies (mu socials' group is `open`).
+- **Now:** option 1 in colifori, so anyone joining here joins both. Align both join policies (mu socials' group is `open`).
 - **Next:** the bridge for Colibri → group and for removals. Ask Colibri for an admin-side admit, which closes the last gap.
 - **End state:** option 3, ideally with one DID. It is the only version where "the same member list" is literally true rather than kept true.
 
@@ -117,25 +117,25 @@ The member list must be identical. Roles can be mapped coarsely. Group roles are
 
 Each case starts with the affordance we want, then how we intend to get there.
 
-### Side 1: group content in atmo-board (and Colibri)
+### Side 1: group content in colifori (and Colibri)
 
 **The affordance:** anyone reading the forum sees the group's articles, events and posts next to its channels and threads. Visitors see what the group makes public. A signed-in member also sees what only members may see, exactly as the group allows.
 
 #### What exists
 
-- **Articles (built).** atmo-board's `/articles` lists the group's `garden.atmo.articles` space. Those are `garden.atmo.articleLink` records pointing at `site.standard.document` records, read from each author's repo. The space is `publicRead`, so the reader account can list it (`src/lib/server/group.ts`).
+- **Articles (built).** colifori's `/articles` lists the group's `garden.atmo.articles` space. Those are `garden.atmo.articleLink` records pointing at `site.standard.document` records, read from each author's repo. The space is `publicRead`, so the reader account can list it (`src/lib/server/group.ts`).
 - **Posts.** The `garden.atmo.posts` space is public too, and empty today.
-- **Links (built, outside the group for now).** atmo-board's `/links` shows a Semble collection (`network.cosmik.collection`), which Margin and other bookmarkers can read too. Until the group can hold links itself, the collection is one member's, set by `SEMBLE_COLLECTION`.
+- **Links (built, outside the group for now).** colifori's `/links` shows a Semble collection (`network.cosmik.collection`), which Margin and other bookmarkers can read too. Until the group can hold links itself, the collection is one member's, set by `SEMBLE_COLLECTION`.
 - **Events.** The events tab is members-only. Its space type isn't one we have guessed (`community.lexicon.calendar.event(s)`, `garden.atmo.event(s)` and others answer "not one of this group's spaces"). It will show up in the group's space index (`org.atgrp.space` records in `members`) to anyone who can read that.
 
 #### Public versus members-only, done right
 
 The reader account's view is what **every anonymous visitor** sees. If readerbot joined the group, its reads of members-only spaces would leak them onto public pages. So:
 
-- **Anonymous pages show only spaces whose policy is `publicRead`.** atmo-board should check the published `com.atproto.space.policy` before it shows a space, as it already refuses Colibri channels marked `private`.
+- **Anonymous pages show only spaces whose policy is `publicRead`.** colifori should check the published `com.atproto.space.policy` before it shows a space, as it already refuses Colibri channels marked `private`.
 - **Members see members-only spaces with their own access.** A signed-in member's session reads the group as them. Events then appear for exactly the people the group lets read them, and for no one else.
 
-For this, atmo-board's OAuth sign-in needs one more permission: calling the group host as the member. That is an `rpc:` scope for the host's read methods, alongside the Colibri permission sets it already asks for.
+For this, colifori's OAuth sign-in needs one more permission: calling the group host as the member. That is an `rpc:` scope for the host's read methods, alongside the Colibri permission sets it already asks for.
 
 #### Reading by the spec, not the host's shortcut
 
@@ -144,15 +144,15 @@ For this, atmo-board's OAuth sign-in needs one more permission: calling the grou
 1. Ask the space's authority for a read credential with `com.atproto.space.authorizeSpaceSync`. A public space gives one to anyone. A members-only space gives one to a member with a delegation token.
 2. List the space's writers (`listWriters`), and read each writer's records with `com.atproto.space.listRecords`.
 
-`@atproto/lex-space`'s `SpaceReader` does this. atmo-board should move to it once a second group host exists, or once the internal method changes.
+`@atproto/lex-space`'s `SpaceReader` does this. colifori should move to it once a second group host exists, or once the internal method changes.
 
 #### Rendering
 
-atmo.garden is built with atmo-kit, so the group's content types have ready components (`@atmo-dev/kit/events`: `EventCard` and friends, and `events-data` loaders). atmo-board can use them for Events without designing a card of its own.
+atmo.garden is built with atmo-kit, so the group's content types have ready components (`@atmo-dev/kit/events`: `EventCard` and friends, and `events-data` loaders). colifori can use them for Events without designing a card of its own.
 
 #### In Colibri itself
 
-Colibri's interface would show the same content only if Colibri reads the link. With A, that means a group field on the Space. With B or C, the group's spaces are in the same account. That is Colibri's call. atmo-board is where we prove the shape first.
+Colibri's interface would show the same content only if Colibri reads the link. With A, that means a group field on the Space. With B or C, the group's spaces are in the same account. That is Colibri's call. colifori is where we prove the shape first.
 
 ### Side 2: a Discussion tab in atmo.garden
 
@@ -162,8 +162,8 @@ atmo.garden lists a group's tabs in `garden.atmo.tabs` (`["posts", "events", "ar
 
 Ways to build it, from cheapest to tightest:
 
-1. **Link out.** The tab opens the forum (atmo-board) for the linked Space. It takes almost no work, but it isn't really part of the group page.
-2. **Read through the Colibri AppView, as the viewer.** atmo.garden asks for Colibri's permission sets at sign-in and calls `social.colibri.beta.thread.listThreads` / `getThread` through the viewer's PDS with an `atproto-proxy` header, exactly as atmo-board does. Anonymous visitors would need a reader account, as atmo-board has. This is the realistic first version. It is a shared atmo-kit component ("Colibri discussion": thread list and thread view) that both atmo.garden and atmo-board could use.
+1. **Link out.** The tab opens the forum (colifori) for the linked Space. It takes almost no work, but it isn't really part of the group page.
+2. **Read through the Colibri AppView, as the viewer.** atmo.garden asks for Colibri's permission sets at sign-in and calls `social.colibri.beta.thread.listThreads` / `getThread` through the viewer's PDS with an `atproto-proxy` header, exactly as colifori does. Anonymous visitors would need a reader account, as colifori has. This is the realistic first version. It is a shared atmo-kit component ("Colibri discussion": thread list and thread view) that both atmo.garden and colifori could use.
 3. **Discussion spaces owned by the group.** With one DID (B or C), Colibri's channels *are* spaces of the group. The tab is then just another of the group's spaces, with Colibri's AppView as its managing app, and the group host can list it in the space index like any tab.
 
 In every version, the lexicons are Colibri's (`social.colibri.beta.thread`, `.message`, `.channel`). Nothing new is invented for discussion. The open question is only who serves the reads.
@@ -173,19 +173,19 @@ In every version, the lexicons are Colibri's (`social.colibri.beta.thread`, `.me
 Whatever the identity choice, apps need to find one side from the other:
 
 - **Group → Space.** A record in the group's public repo naming the Colibri Space DID, and the AppView it is managed by. It could be a new entry in `garden.atmo.tabs` (a `discussion` tab with a `colibri` target) or a record of its own. atmo.garden owns the `garden.atmo.*` namespace, so this is a proposal to them, not something we can write unilaterally.
-- **Space → group.** A field on `social.colibri.beta.community` or a record in the Space's public repo, which is a proposal to Colibri. Until then, `ATGRP_GROUP` in atmo-board's configuration.
+- **Space → group.** A field on `social.colibri.beta.community` or a record in the Space's public repo, which is a proposal to Colibri. Until then, `ATGRP_GROUP` in colifori's configuration.
 
 ## Plan, walking back from the end state
 
 | Step | Needs | Who |
 |---|---|---|
-| Public Articles page in atmo-board | nothing new | done |
-| Join and leave both at once from atmo-board (membership option 1) | an `rpc:` scope for the group host; matching join policies | atmo-board |
+| Public Articles page in colifori | nothing new | done |
+| Join and leave both at once from colifori (membership option 1) | an `rpc:` scope for the group host; matching join policies | colifori |
 | Sync bridge: Colibri → group, removals both ways | a bridge account that is a Colibri moderator, and signed in as the group | us |
 | Admin-side admit in Colibri, so group → Colibri syncs too | a Colibri change | Colibri |
-| Show a space anonymously only if its policy is `publicRead` | read `com.atproto.space.policy` | atmo-board |
-| Events (and Posts) for signed-in members, with their own access | an `rpc:` scope for the group host; the events space type; atmo-kit `EventCard` | atmo-board |
-| Move group reads to `authorizeSpaceSync` / `SpaceReader` | `@atproto/lex-space` | atmo-board |
+| Show a space anonymously only if its policy is `publicRead` | read `com.atproto.space.policy` | colifori |
+| Events (and Posts) for signed-in members, with their own access | an `rpc:` scope for the group host; the events space type; atmo-kit `EventCard` | colifori |
+| Move group reads to `authorizeSpaceSync` / `SpaceReader` | `@atproto/lex-space` | colifori |
 | Discussion tab, version 2 (Colibri via AppView) | a shared atmo-kit component; the Group → Space link | atmo.garden, us |
 | Link records both ways | agreement with atmo.garden and Colibri on fields | all three |
 | Try identity option B on a throwaway group | a test group; Colibri's `authorizeHost` against the group host | us, then Colibri |
