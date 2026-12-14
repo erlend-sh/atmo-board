@@ -147,7 +147,8 @@
 				{/if}
 			</div>
 			{#if signInError && !data.viewer}<p class="side-error">{signInError}</p>{/if}
-			<a class="privacy-link" href="/privacy">Privacy</a>
+			<!-- Only on narrow screens, where the right strip is just a margin. -->
+			<a class="privacy-link narrow" href="/privacy">Privacy</a>
 		</aside>
 		{#if drawer.open}<button class="scrim" aria-label="Close channels" onclick={() => (drawer.open = false)}></button>{/if}
 		<main id="main" tabindex="-1">{@render children()}</main>
@@ -159,6 +160,7 @@
 				<input type="search" placeholder="Search" aria-label="Search posts (coming soon)" title="Search is coming soon" autocomplete="off" />
 			</form>
 		</div>
+		<a class="privacy-link wide" href="/privacy">Privacy</a>
 		<Poller />
 	</div>
 {/if}
@@ -226,7 +228,14 @@
 	.signin { flex: 1; justify-content: center; }
 	.side-error { margin: 0 12px 8px; font-size: 13px; color: var(--danger); }
 	main:focus { outline: none; }
-	.privacy-link { flex: none; align-self: flex-start; margin: 0 0 10px 18px; font-size: 12px; color: var(--muted); }
+	/* Privacy: at the foot of the right strip, level with the profile box on the left; in the drawer on narrow screens. */
+	.privacy-link { font-size: 12px; color: var(--muted); }
+	.privacy-link.narrow { flex: none; align-self: flex-start; margin: 0 0 10px 18px; }
+	.privacy-link.wide { display: none; }
+	@media (min-width: 1100px) {
+		.privacy-link.narrow { display: none; }
+		.privacy-link.wide { display: block; position: fixed; right: 0; bottom: 18px; width: var(--strip); padding: 0 31px; z-index: 5; }
+	}
 	main { min-width: 0; overflow-x: clip; margin-top: 8px; display: flex; flex-direction: column; background: var(--bg); border: 1px solid var(--border); border-bottom: 0;
 		border-radius: 12px 12px 0 0; --head-x: 42px; }
 	.scrim { display: none; }
