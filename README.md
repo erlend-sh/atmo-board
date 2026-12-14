@@ -15,17 +15,18 @@ A web-first, anonymously readable alternative client for [Colibri](https://colib
 The community's data stays on Colibri, and atmo-board is a server-rendered frontend on the community's own domain that reads through Colibri's AppView. atmo-board stores no forum content of its own.
 
 ```mermaid
-flowchart TB
-  visitor["Anyone with a browser<br/>reads pages, no account"] -->|page request| server
-  member["Signed-in member<br/>atproto OAuth on their PDS"] -->|page request with session| server
-  subgraph host["Self-hosted, e.g. on Railway"]
-    server["atmo-board server (SvelteKit, Node)<br/>renders every page, 2-second shared cache"] --> reader["Reader account (a community member)<br/>sees only the channels open to its role"]
+%%{init: {"themeVariables": {"fontSize": "12px"}, "flowchart": {"nodeSpacing": 20, "rankSpacing": 40}}}%%
+flowchart LR
+  visitor["Anyone<br/>no account"] --> server
+  member["Signed-in member<br/>atproto OAuth"] --> server
+  subgraph host["Self-hosted, e.g. Railway"]
+    server["atmo-board<br/>SvelteKit, 2 s cache"] --> reader["Reader account<br/>sees public channels"]
   end
-  subgraph colibri["Run by colibri.social"]
-    appview["Colibri AppView<br/>threads, messages, members, roles"] --- spaces[("Community spaces<br/>one per channel and per thread")]
+  subgraph colibri["colibri.social"]
+    appview["Colibri AppView"] --- spaces[("Spaces<br/>per channel and thread")]
   end
   reader -->|public reads, via its PDS| appview
-  server -->|member reads and writes, via their PDS| appview
+  server -->|member reads and writes| appview
 ```
 
 ## Run it
