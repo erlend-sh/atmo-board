@@ -8,7 +8,7 @@
 </script>
 
 {#if people.length}
-	<section><h4>{title}</h4>
+	<section><h2>{title}</h2>
 		<ul class="people">{#each people.slice(0, 5) as p (p.author.did)}<li><Avatar author={p.author} size={20} /><a class="grow" href="/u/{p.author.handle}">{displayName(p.author)}</a><span class="n">{p.n}</span></li>{/each}</ul>
 		{#if people.length > 5}<p>{people.length - 5} more</p>{/if}
 	</section>

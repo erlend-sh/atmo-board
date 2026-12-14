@@ -1,5 +1,6 @@
 import type { Handle } from '@sveltejs/kit/hooks';
 import { isRedirect } from '@sveltejs/kit';
+import { sequence } from '@sveltejs/kit/hooks';
 import { atproto } from '#lib/server/auth.ts';
 import { startWarming } from '#lib/server/warm.ts';
 
@@ -35,4 +36,22 @@ const logSignIn: Handle = async ({ event, resolve }) => {
 	}
 };
 
-export const handle: Handle = atproto ? logSignIn : readOnly;
+/** Baseline security headers, and an explicit caching rule for pages. */
+const headers: Handle = async ({ event, resolve }) => {
+	const response = await resolve(event);
+	const set = (name: string, value: string) => { if (!response.headers.has(name)) response.headers.set(name, value); };
+	try {
+		if (event.url.protocol === 'https:') set('strict-transport-security', 'max-age=31536000; includeSubDomains');
+		set('x-content-type-options', 'nosniff');
+		set('x-frame-options', 'DENY');
+		set('content-security-policy', "frame-ancestors 'none'");
+		set('referrer-policy', 'strict-origin-when-cross-origin');
+		// Pages can differ per visitor once signed in: never in a shared cache, always revalidated (the ETag keeps that cheap).
+		if (response.headers.get('content-type')?.startsWith('text/html')) set('cache-control', 'private, no-cache');
+	} catch {
+		// A response with immutable headers (a fetch passed straight through) keeps its own.
+	}
+	return response;
+};
+
+export const handle: Handle = sequence(headers, atproto ? logSignIn : readOnly);

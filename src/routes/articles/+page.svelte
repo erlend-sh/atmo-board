@@ -44,10 +44,10 @@
 <Side>
 	<div class="ctx">
 		{#if writers.length}
-			<section><h4>Writers</h4><ul>{#each writers as [did, n] (did)}{@const who = data.people[did] ?? { did, handle: did }}<li><Avatar author={who} size={20} /><a class="grow" href="/u/{who.handle}">{displayName(who)}</a><span class="n">{n}</span></li>{/each}</ul></section>
+			<section><h2>Writers</h2><ul>{#each writers as [did, n] (did)}{@const who = data.people[did] ?? { did, handle: did }}<li><Avatar author={who} size={20} /><a class="grow" href="/u/{who.handle}">{displayName(who)}</a><span class="n">{n}</span></li>{/each}</ul></section>
 		{/if}
 		{#if pubs.length}
-			<section><h4>Published on</h4><ul>{#each pubs as p (p.name)}<li>{#if p.url}<a class="grow" href={p.url} target="_blank" rel="noopener">{p.name}</a>{:else}<span class="grow">{p.name}</span>{/if}</li>{/each}</ul></section>
+			<section><h2>Published on</h2><ul>{#each pubs as p (p.name)}<li>{#if p.url}<a class="grow" href={p.url} target="_blank" rel="noopener">{p.name}</a>{:else}<span class="grow">{p.name}</span>{/if}</li>{/each}</ul></section>
 		{/if}
 	</div>
 </Side>
@@ -57,7 +57,7 @@
 	.articles li + li { border-top: 1px solid var(--border); }
 	.card { display: block; padding: 18px 15px 18px 42px; color: inherit; text-decoration: none; }
 	.card:hover { --band: color-mix(in srgb, var(--muted) 4%, transparent); background: var(--band); box-shadow: 0 0 0 100vmax var(--band); clip-path: inset(0 -100vmax); }
-	h2 { margin: 0 0 4px; font-size: 17px; font-weight: 600; line-height: 1.3; }
+	.card h2 { margin: 0 0 4px; font-size: 17px; font-weight: 600; line-height: 1.3; }
 	.card:hover h2 { color: var(--accent); }
 	.desc { margin: 0 0 10px; color: var(--text-2); font-size: 14px; line-height: 1.45; }
 	.meta { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; flex-wrap: wrap; }

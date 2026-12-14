@@ -121,11 +121,11 @@
 	</div>
 	<Side>
 		<div class="ctx">
-			{#if ch.description}<section><h4>About {ch.name}</h4><p>{ch.description}</p></section>{/if}
-			<section><h4>This week</h4><p>{plural(newThreads, 'new thread')} · {plural(activeThreads, 'active thread')}</p></section>
+			{#if ch.description}<section><h2>About {ch.name}</h2><p>{ch.description}</p></section>{/if}
+			<section><h2>This week</h2><p>{plural(newThreads, 'new thread')} · {plural(activeThreads, 'active thread')}</p></section>
 			{#if data.chatRow?.lastActivityAt}
 				<!-- TODO: list the three most recent topics in the chat below this line, as a local model or vector search picks them out. -->
-				<section><h4>Recent chats</h4>
+				<section><h2>Recent chats</h2>
 					{#if data.chatRow.hour}<p><span class="live"></span><a href={chatHref}>Active now</a> · {plural(data.chatRow.hour, 'person', 'people')} in the last hour</p>
 					{:else}<p><a href={chatHref}>Last message {ago(data.chatRow.lastActivityAt)}</a></p>{/if}
 				</section>
