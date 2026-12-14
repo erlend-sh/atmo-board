@@ -30,8 +30,10 @@ export async function json(res: Response) {
 // fetch. Past its ttl an answer is still served at once (for up to STALE_MS)
 // while a fresh one loads in the background, so a page someone has already
 // seen, such as the one the back button returns to, never waits on Colibri.
-// The 2-second poll picks up the refreshed answer on its next tick.
-const STALE_MS = 10 * 60_000;
+// The 2-second poll picks up the refreshed answer on its next tick. The stale
+// window is a day, so only a fresh server start (warmed in hooks.server.ts) or
+// a page nobody has opened all day makes a visitor wait on Colibri.
+const STALE_MS = 24 * 60 * 60_000;
 interface Entry { at: number; ttl: number; value: Promise<unknown>; settled?: unknown; refreshing?: boolean }
 const cache = new Map<string, Entry>();
 

@@ -31,7 +31,7 @@
 
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
 <article class="post" class:compact class:target class:acts id={message.rkey} bind:this={el} onclick={toggle}>
-	{#if compact}<span class="gutter"></span>{:else}<a href="/u/{author.handle}" tabindex="-1"><Avatar {author} size={40} /></a>{/if}
+	{#if compact}<span class="gutter"></span>{:else}<a href="/u/{author.handle}" tabindex="-1" aria-label={displayName(author)}><Avatar {author} size={40} /></a>{/if}
 	<div class="main">
 		{#if !compact}
 			<header>

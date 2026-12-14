@@ -55,7 +55,10 @@
 	});
 </script>
 
-<svelte:head><title>#{ch.name}{data.chat ? '/chat' : ''}</title></svelte:head>
+<svelte:head>
+	<title>#{ch.name}{data.chat ? '/chat' : ''}</title>
+	<meta name="description" content={ch.description || `#${ch.name}: threads and chat in the ${data.community?.name ?? ''} community.`} />
+</svelte:head>
 
 {#if data.chat}
 	<TopBar title="chat" italic flush copy={{ icon: 'chat', what: 'chat' }} under={{ icon: ch.private ? 'lock' : undefined, label: ch.name, href: channelHref(ch) }}>

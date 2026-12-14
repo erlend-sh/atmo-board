@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { page } from '$app/state';
 	import { joins } from '#lib/grouping.ts';
 	import { tick } from 'svelte';
 	import Composer from '#lib/components/Composer.svelte';
@@ -59,7 +60,7 @@
 	<title>{t.name}</title>
 	{#if description}<meta name="description" content={description} />{/if}
 	<meta property="og:title" content={t.name} />
-	<link rel="canonical" href={threadHref(t)} />
+	<link rel="canonical" href={new URL(threadHref(t), page.url.origin).href} />
 </svelte:head>
 
 <svelte:window onscroll={checkEnd} onresize={checkEnd} />
@@ -137,7 +138,7 @@
 	.item.run { border-bottom: 0; padding-bottom: 0; }
 	.item.joined { padding-top: 0; }
 	.origin { margin: 6px 0 0 54px; font-size: 12.5px; color: var(--muted); }
-	.origin a { color: var(--accent); }
+	.origin a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
 	.gone { color: var(--muted); font-style: italic; padding: 8px 0 8px 54px; margin: 0; font-size: 14px; }
 	.more { display: block; padding: 10px 0; color: var(--accent); font-size: 14px; }
 	/* The dock always takes the open height, so reaching the end doesn't change the page's length; its empty top
