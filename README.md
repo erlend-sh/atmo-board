@@ -1,7 +1,5 @@
 # colifori
 
-*Formerly atmo-board.*
-
 A web-first, anonymously readable alternative client for [Colibri](https://colibri.social/docs/developers/) communities, which each community hosts on its own domain. The first community is mu socials (`did:plc:zsqhucgfr3vai5hzfatrto4m`), live at https://atmo-board-production.up.railway.app. The full design is in the spec, [*colifori on Colibri: architecture and build spec*](https://claude.ai/artifact/UAb6Gvx8u66CTBqMbr72qC).
 
 ## Features
