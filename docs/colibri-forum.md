@@ -1,6 +1,8 @@
 # Colibri as a forum backend
 
-colifori shows a [Colibri](https://colibri.social) community as a web forum. Colibri was built as a chat app, and most of it fits a forum well: titled threads in their own spaces, a channel's chat beside its threads, roles, moderation, and a bridge API. This doc collects what doesn't fit yet, in one place. Before this, these notes were spread over the build spec and the other docs. Each limit says what we do about it today and what would fix it.
+Colibri was built as a chat app, and most of it fits a forum well: titled threads in their own spaces, a channel's chat beside its threads, roles, moderation, and a bridge API.
+
+This doc collects what doesn't fit yet.
 
 Checked against `@colibri-social/lexicons` 2.52.0 on 14 December 2026. The lexicons are `beta`, so they may change.
 
