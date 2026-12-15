@@ -4,7 +4,7 @@ Colibri was built as a chat app, and most of it fits a forum well: titled thread
 
 This doc collects what doesn't fit yet.
 
-Checked against `@colibri-social/lexicons` 2.52.0 on 14 December 2026. The lexicons are `beta`, so they may change.
+Checked against `@colibri-social/lexicons` 2.52.0 on 14 December 2026.
 
 ## Reading
 
