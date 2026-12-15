@@ -35,15 +35,6 @@ Checked against `@colibri-social/lexicons` 2.52.0 on 14 December 2026. The lexic
 
 The bridge API (`social.colibri.beta.bridge.*`) is what makes a Discourse import possible. The community writes each record and attributes it to a person on another service ([discourse-import.md](discourse-import.md)). The import plan found these gaps:
 
-- **A bridged author can't be linked to their atproto account.** A `remoteAuthor` is an opaque ID, a name and an avatar. When the other service is itself signed in with atproto, as on discourse.atmosphere.community, the person's imported posts and their own Colibri posts look like two different people. *Would fix it:* an optional DID on a bridged author that the person can confirm, so clients can show one person, and later move the posts into their own repo.
+- **A bridged author can't be linked to their atproto account.** A `remoteAuthor` is an opaque ID, a name and an avatar. When the other service is itself signed in with atproto, as on discourse.atmosphere.community, the person's imported posts and their own Colibri posts look like two different people. *Would fix it:* an optional DID on a bridged author that the person can confirm, so clients can show one person, and later move the posts into their own repo. Until then, colifori can show a bridged author whose remote ID is an atproto handle as that handle's profile, which fixes display only ([discourse-import.md](discourse-import.md)).
 - **No lookup by remote ID.** Each bridged record stores its `remoteMessage`, but there's no method to find a record by it. Redirects from old Discourse URLs therefore need a mapping file kept by the importer. *Would fix it:* a lookup method on the bridge API.
 - **The 2,048-character limit applies to imports too.** An importer has to split long posts or move their full text into an attachment.
-
-## What's on our side, not Colibri's
-
-Some forum features are ours to build and need nothing new from Colibri:
-
-- Reactions, since Colibri already has `reaction` records.
-- Unread markers, from `channel.listUnreadStatus` and `putReadCursors`.
-- Moving messages and threads, with `thread.moveMessages` and `thread.repoint`.
-- Showing a bridged author whose remote ID is an atproto handle as that handle's profile.
