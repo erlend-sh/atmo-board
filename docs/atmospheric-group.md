@@ -11,7 +11,7 @@ We want to couple these two constructs, the Colibri Space and the Atmosphere Gro
 - **Group content in Colibri.** The group's articles, events and posts show up in Colibri's interface, or for a start in colifori's. Members see what only members may see.
 - **Colibri in the group.** atmo.garden gets a **Discussion** tab built on Colibri's lexicons, next to Posts, Events and Articles.
 
-Nothing here is built yet, except the public Articles page (the first row of the plan at the end). The aim is to map the solution space.
+Nothing here is built yet, except the public Articles page (the first row of the plan at the end). The aim is to map the solution space. [atmospheric-group2.md](atmospheric-group2.md) explores the alternative: Colibri supports Atmosphere Groups as a container type, so there is only one member list to begin with.
 
 Sources, read 2026-12-12:
 
