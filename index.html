@@ -154,12 +154,22 @@ svg { flex: none; }
 /* The current page looks pressed into the sidebar: a shade darker, with a soft inner shadow, and no colour. */
 .nav-item.on, .nav-item.on:hover { background: var(--nav-on); color: var(--ink); box-shadow: var(--nav-on-shadow); }
 .nav-item.on .ico { color: var(--ink-2); }
+/* The pressed shape sits 3px in from each side; the padding gives the 3px back, so the icon, label and count don't move. */
+.nav-item.on { margin: 0 3px; width: calc(100% - 6px); padding-left: 9px; padding-right: 9px; }
 .nav-item.unread { color: var(--ink); font-weight: 600; }
 .nav-item .ico { width: 18px; display: grid; place-items: center; color: var(--mute); }
 .nav-item .lbl { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .count { min-width: 18px; height: 17px; padding: 0 5px; border-radius: 4px; background: var(--accent); color: var(--accent-ink); font-size: 10.5px; font-weight: 600; display: grid; place-items: center; font-variant-numeric: tabular-nums; }
+/* In the sidebar the count is grey, and as wide as the switch beside My channels, so their edges line up. */
+#side .nav-item .count { min-width: 22px; background: color-mix(in srgb, var(--side), var(--ink) 14%); color: var(--ink-2); }
 .count.quiet { background: none; color: var(--mute); font-weight: 500; }
 .dir-sec span { padding-bottom: 3px; border-bottom: 2px solid var(--accent-soft); }
+.sec .sw { position: relative; width: 22px; height: 12px; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); cursor: pointer; align-self: center; text-transform: none; }
+.sec .sw::after { content: ''; position: absolute; top: 1px; left: 1px; width: 8px; height: 8px; border-radius: 50%; background: var(--mute); transition: left .15s; }
+.sec .sw.on { background: var(--ink); border-color: var(--ink); }
+.sec .sw.on::after { left: 11px; background: var(--bg); }
+.sec .fold { padding: 0; border: 0; background: none; font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; cursor: pointer; }
+.sec .fold:hover { color: var(--ink); }
 .side-all { display: block; margin: 2px 0 0 40px; padding: 2px 0; background: none; border: 0; font: inherit; font-size: 12px; color: var(--mute); cursor: pointer; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
 .side-all:hover { color: var(--ink); text-decoration-color: currentColor; }
 .sec { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: .05em; color: var(--mute); margin: 18px 12px 4px; display: flex; justify-content: space-between; }
@@ -287,6 +297,68 @@ h1 { font: 600 20px/1.3 var(--display); letter-spacing: -.01em; margin: 0; text-
 .ev-main p { margin: 2px 0 0; font-size: 13.5px; line-height: 1.5; color: var(--ink-2); text-wrap: pretty; }
 .ev-by { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 12.5px; color: var(--mute); }
 .ev-actions { display: flex; flex-direction: column; gap: 6px; align-items: stretch; }
+.page.wg { max-width: 1100px; padding: 22px 24px 48px var(--head-x, 42px); }
+.wg-tabs { margin-left: 14px; }
+.wg-intro { margin: 0 0 22px; }
+.wg-intro > p { margin: 0 0 10px; max-width: 70ch; color: var(--ink-2); line-height: 1.55; }
+.wg-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; font-size: 13px; color: var(--mute); }
+.wg-meta > span { display: inline-flex; align-items: center; gap: 6px; }
+.wg-leads .av + .av { margin-left: -8px; }
+.board { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 22px 18px; }
+.tile h2, .wg-links h2 { display: flex; align-items: baseline; gap: 8px; margin: 0 0 8px; font-size: 15px; font-weight: 600; }
+.src { font-size: 11.5px; font-weight: 400; color: var(--mute); }
+.tile-box { height: 270px; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); padding: 12px 14px;
+  -webkit-mask-image: linear-gradient(#000 85%, transparent); mask-image: linear-gradient(#000 85%, transparent); }
+.tile-more { margin-top: 6px; padding: 0; border: 0; background: none; font: inherit; font-size: 12.5px; color: var(--mute); cursor: pointer; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+.tile-more:hover { color: var(--ink); text-decoration-color: currentColor; }
+.tile-empty { margin: 0; height: 100%; display: grid; place-items: center; text-align: center; padding: 0 18px; font-size: 13px; color: var(--mute); line-height: 1.5; }
+.tl { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.tl li { display: flex; gap: 10px; align-items: flex-start; min-width: 0; }
+.tl li[data-act] { cursor: pointer; }
+.tl li > svg { flex: none; margin-top: 2px; color: var(--mute); }
+.tl li > div { min-width: 0; display: grid; gap: 1px; }
+.tl b { font-size: 13.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tl li[data-act]:hover b { text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+.tl span { font-size: 12px; color: var(--mute); }
+.tl p { margin: 2px 0 0; font-size: 12.5px; color: var(--ink-2); line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.chatl b { font-size: 12.5px; }
+.ups li + li { padding-top: 12px; border-top: 1px solid var(--line); }
+.tasks + .tasks { margin-top: 14px; }
+.tasks h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-size: 13.5px; font-weight: 600; }
+.tasks h3 small { margin-left: auto; font-weight: 400; font-size: 12px; color: var(--mute); }
+.pie { width: 12px; height: 12px; border-radius: 50%; background: conic-gradient(var(--ink) var(--p), var(--line) 0); }
+.tasks ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.tasks li { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-2); }
+.tasks li.done { color: var(--mute); text-decoration: line-through; text-decoration-color: var(--line); }
+.tasks .box { width: 14px; height: 14px; flex: none; border: 1px solid var(--line); border-radius: 3px; display: grid; place-items: center; color: var(--mute); }
+.tasks .box svg { width: 10px; height: 10px; }
+.wcal > b { display: block; text-align: center; font-size: 13px; margin-bottom: 6px; }
+.cal-g { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; font-size: 11.5px; }
+.cal-g i { font-style: normal; color: var(--mute); font-size: 10.5px; }
+.cal-g span { position: relative; padding: 3px 0; border-radius: 4px; color: var(--ink-2); }
+.cal-g span.today { box-shadow: inset 0 0 0 1px var(--ink); }
+.cal-g span.evd::after { content: ''; position: absolute; left: 50%; bottom: 0; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--ink); }
+.tl.next { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); gap: 8px; }
+.ev-date.mini { width: 34px; flex: none; padding: 2px 0; }
+.ev-date.mini b { font-size: 15px; }
+.wg-add { margin: 20px 0 0; width: 36px; height: 36px; border: 1px dashed var(--line); border-radius: 8px; background: none; color: var(--mute); font-size: 20px; cursor: pointer; }
+.wg-add:hover { color: var(--ink); border-color: var(--mute); }
+.wg-links { margin-top: 24px; }
+.wg-links ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px 18px; }
+.wg-links li { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); min-width: 0; }
+.wg-links li > div { display: grid; min-width: 0; }
+.wg-links b { font-size: 14px; }
+.wg-links span:not(.lk-ico) { font-size: 12px; color: var(--mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-decoration: underline; text-decoration-color: var(--line); }
+.lk-ico { width: 34px; height: 34px; flex: none; display: grid; place-items: center; border-radius: 8px; background: var(--sunken); color: var(--mute); }
+.board.square .tile-box { height: auto; aspect-ratio: 1; }
+.tl a { color: inherit; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tl a:hover b { text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+.tl li > div > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lk-thumb { width: 40px; height: 40px; flex: none; border-radius: 6px; background: var(--sunken) center / cover; border: 1px solid var(--line); }
+.cal-note { margin: 14px 0 0; padding-top: 10px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--mute); line-height: 1.5; text-align: center; }
+.proj-badge { margin-left: -6px; padding: 1px 8px; border: 1px solid var(--line); border-radius: 999px; background: none; font: inherit; font-size: 12px; color: var(--mute); cursor: pointer; align-self: center; }
+.proj-badge { display: inline-flex; align-items: center; gap: 5px; }
+.proj-badge:hover { color: var(--ink); border-color: var(--mute); }
 .group-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
 .group-card { display: flex; flex-direction: column; gap: 8px; padding: 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
 .group-title { align-self: flex-start; background: none; border: 0; padding: 0; font: 600 16px/1.3 var(--body); color: var(--ink); cursor: pointer; text-align: left; }
@@ -678,7 +750,9 @@ const CH = [
   ]),
 ].map((c) => ({ ...c, ...(c.section === 'Lexicon Community' ? { section: 'Working Groups' } : c.title === 'Share your project' ? { section: 'Projects' } : {}), ...(GROUPS[c.title] ? { desc: GROUPS[c.title].blurb } : {}), name: c.title, title: c.title === 'Resources & Learning' ? 'resources' : c.title.toLowerCase().replace(/ & /g, '-').replace(/\s+/g, '-'), kind: 'channel', key: keyOf('ch:' + c.title), slug: slug(c.title), posts: [] }));
 // Channels read as #lower-case-names; `chan` still looks them up by the forum's category name.
-const DIRS = SITE === 'mu' ? {} : {
+const DIRS = SITE === 'mu' ? {
+  projects: { section: 'Projects', label: 'Projects', icon: 'projects', desc: 'The mu apps, each with its own channel. Open one for its board: threads, chat, articles, links, docs and events.' },
+} : {
   groups: { section: 'Working Groups', label: 'Working groups', icon: 'groups', desc: 'Working groups dig into one part of the protocol or ecosystem together. Join the ones you want to follow.' },
   projects: { section: 'Projects', label: 'Projects', icon: 'projects', desc: 'Projects people build and run together for the Atmosphere. Join the ones you want to follow or help with.' },
 };
@@ -830,6 +904,32 @@ chat('Discussion', [
   ['bob', 'welcome carol!', 38],
 ]);
 chat('Staff', [['maya', 'Review queue has two items, I\'ll take the held one.', 50]]);
+chat('WG Private Data', [
+  ['bob', 'notes from Thursday\'s call are up in the wiki', 2 * D],
+  ['carol', 'is the credential expiry change in the alpha yet?', 30 * H],
+  ['maya', 'landing in this week\'s release, see the issue on Tangled', 29 * H],
+  ['bob', 'I\'ll write the October wrap-up once it ships', 5 * H, { rx: { '👍': ['maya'] } }],
+]);
+}
+// A working group's board, Basecamp-style: each tile is another atmosphere app, read through atproto.
+// Sample data for one group; every other group shows the same tiles with what this forum already has.
+const WG_BOARD = SITE !== 'atmo' ? {} : {
+  'WG Private Data': {
+    leads: ['maya', 'bob'], cadence: 'Calls every other Thursday, 17:00 UTC',
+    updates: { src: 'Leaflet', pub: 'wg-private-data.leaflet.pub', posts: [
+      { title: 'October: credentials, revocation and sync', by: 'bob', at: '2026-10-20T12:00Z', s: 'Shorter credential expiry and a revocation method landed. Sync now sequences events. Next up: the post-alpha decisions.' },
+      { title: 'September: the spaces alpha is out', by: 'maya', at: '2026-09-02T12:00Z', s: 'The alpha shipped. Releases go out on Thursdays and breaking changes are announced in the updates thread.' },
+    ] },
+    docs: { src: 'lichen.wiki', pages: [['Charter', '2026-08-21T10:00Z', 'maya'], ['Meeting notes, Oct 22', '2026-10-22T18:30Z', 'bob'], ['Open questions after the alpha', '2026-10-15T09:00Z', 'maya'], ['Glossary', '2026-09-30T14:00Z', 'carol'], ['How to try the alpha', '2026-08-28T16:00Z', 'bob']] },
+    tasks: { src: 'Tangled', repo: '@wg-private-data/notes', lists: [
+      ['Post-alpha decisions', [['Credential expiry', 1], ['Revocation method', 1], ['Public spaces', 0], ['Notifications from spaces', 0], ['URI design', 0]]],
+      ['Docs', [['Write the charter', 1], ['Glossary of space terms', 0]]],
+    ] },
+    events: { src: 'Smoke Signal', list: [['WG call: post-alpha decisions', '2026-10-29T17:00Z'], ['WG call', '2026-11-12T17:00Z'], ['IETF 127 side meeting', '2026-11-17T21:00Z'], ['WG call', '2026-11-26T17:00Z']] },
+    links: { src: 'Semble', list: [['Spaces alpha announcement', 'docs.bsky.app/blog'], ['Spaces spec draft', 'github.com/bluesky-social/proposals'], ['Call link', 'meet.jit.si/wg-private-data']] },
+  },
+};
+if (SITE === 'atmo') {
 }
 if (SITE === 'mu') for (const [ch, rows] of Object.entries(MU_DATA.chat)) chat(ch, rows.map(([a, text, at]) => [a, text, mins(at)]));
 // Topics a local model would pick out of each channel's chat, newest first, with the minutes since each started.
@@ -988,7 +1088,6 @@ const go = (route) => { S.route = route; S.side = false; S.open = {}; S.quote = 
 // ---------- Sidebar ----------
 function renderSide() {
   const u = me();
-  const sections = [...new Set(CH.map((c) => c.section))];
   const r = S.route;
   // The only counter: a grand total on Index. Channels just turn bold.
   // Chat is left out of the total: busy chats would drown it. Unread chat still bolds its channel.
@@ -997,13 +1096,17 @@ function renderSide() {
   <nav aria-label="Channels">
     <button class="nav-item ${r.v === 'latest' ? 'on' : ''}" data-act="latest"><span class="ico">${I.home}</span><span class="lbl">Index</span>${total ? `<span class="count" title="${total} unread across all channels">${total}</span>` : ''}</button>`;
   const hereCh = r.v === 'channel' ? byKey(r.key) : r.v === 'thread' ? chanOf(byKey(r.key)) : null;
-  const here = hereCh ? (evTabOf(hereCh) ? 'events' : dirOf(hereCh)) : r.v;
+  // A project's page lights its directory; its channel is a plain channel, outside the directory.
+  const here = r.v === 'project' ? dirOf(byKey(r.key)) : hereCh ? (evTabOf(hereCh) ? 'events' : hasBoard(hereCh) ? r.v : dirOf(hereCh)) : r.v;
   for (const [d, dir] of Object.entries(DIRS)) html += `<button class="nav-item ${here === d ? 'on' : ''}" data-act="dir" data-dir="${d}"><span class="ico">${I[dir.icon]}</span><span class="lbl">${dir.label}</span></button>`;
   if (SITE === 'mu') html += `<button class="nav-item ${here === 'articles' ? 'on' : ''}" data-act="articles"><span class="ico">${MU_I.article}</span><span class="lbl">Articles</span></button><button class="nav-item ${here === 'links' ? 'on' : ''}" data-act="links"><span class="ico">${MU_I.link}</span><span class="lbl">Links</span></button><button class="nav-item ${here === 'docs' || here === 'doc' ? 'on' : ''}" data-act="docs"><span class="ico">${MU_I.book}</span><span class="lbl">Docs</span></button>`;
   if (SITE === 'atmo') html += `<button class="nav-item ${here === 'events' ? 'on' : ''}" data-act="events"><span class="ico">${I.calendar}</span><span class="lbl">Events</span></button>`;
   if (u?.staff) html += `<button class="nav-item ${r.v === 'review' ? 'on' : ''} ${REVIEW.length ? 'unread' : ''}" data-act="review"><span class="ico">${I.review}</span><span class="lbl">Review</span></button>`;
-  // MAIN holds pinned channels (pinning itself isn't built yet); other sections follow.
-  const pins = SITE === 'mu' ? [] : ['Discussion', 'Resources & Learning', ...(u && u.tl > 0 ? ['ATmosphereConf', 'Community Infrastructure', 'ATProto Science'] : [])];
+  // My channels: the one category shown by default, at most five channels, so the sidebar never needs scrolling.
+  // New members and guests start with two or three picked for them. "show all" reveals the rest, on any page.
+  const pins = SITE === 'mu'
+    ? ['general', 'mu groups', 'introductions', ...(u && u.tl > 0 ? ['design', 'atmo garden'] : [])]
+    : ['Discussion', 'Resources & Learning', ...(u && u.tl > 0 ? ['ATmosphereConf', 'Community Infrastructure', 'ATProto Science'] : [])];
   // Event channels open their Events tab; the rest open the channel.
   const item = (c) => {
     const n = channelBadge(c), tab = evTabOf(c);
@@ -1012,27 +1115,37 @@ function renderSide() {
   };
   const dirChs = (d) => CH.filter((c) => (d === 'events' ? evTabOf(c) : dirOf(c) === d) && can.see(c));
   const dirLabel = (d) => (d === 'events' ? 'Events' : DIRS[d].label);
-  const pinned = pins.map((n) => chan[n]).filter((c) => c && can.see(c)), everyCh = CH.filter((c) => can.see(c));
-  // On Index, "show all" reveals every directory with all its channels.
-  const allMain = r.v === 'latest' && S.sideAll === 'main';
-  const loose = CH.filter((c) => c.section === 'Community' && !dirOf(c) && !evTabOf(c) && !pinned.includes(c) && can.see(c));
-  { const mainList = [...pinned, ...(allMain ? loose : [])]; if (mainList.length) html += `<div class="sec"><span>Main</span></div>${mainList.map(item).join('')}`; }
-  if (r.v === 'latest') {
-    if (allMain) for (const d of [...Object.keys(DIRS), 'events']) {
-      const cs = dirChs(d);
-      if (cs.length) html += `<div class="sec"><span>${dirLabel(d)}</span></div>${cs.map(item).join('')}`;
-    }
-    if (SITE === 'atmo' && everyCh.length > pinned.length) html += `<button class="side-all" data-act="sideall" data-dir="main">${allMain ? 'show fewer' : `show all ${everyCh.length} channels`}</button>`;
+  const pinned = pins.map((n) => chan[n]).filter((c) => c && can.see(c)).slice(0, 5), everyCh = CH.filter((c) => can.see(c));
+  const all = S.sideAll === 'main';
+  // Every category folds from its header. My channels folds by itself while the switch beside it shows every channel.
+  const folded = S.folded || (S.folded = {});
+  const isOpen = (id) => !(id in folded ? folded[id] : id === 'my' && all);
+  const cat = (id, label, cs, extra = '', cls = '') => {
+    const open = isOpen(id);
+    return `<div class="sec ${cls}"><button class="fold" data-act="fold" data-sec="${esc(id)}" aria-expanded="${open}">${esc(label)} ${open ? '▾' : '▸'}</button>${extra}</div>${open ? cs.map(item).join('') : ''}`;
+  };
+  const sw = `<button class="sw ${all ? 'on' : ''}" data-act="sideall" data-dir="main" role="switch" aria-checked="${all}" title="${all ? 'Show only my channels' : 'Show all channels'}"></button>`;
+  const myOpen = isOpen('my');
+  if (pinned.length) html += cat('my', 'My channels', pinned, sw);
+  // The channel you're in stays visible even when it isn't one of yours.
+  if (!all && hereCh && !pinned.includes(hereCh) && !DIRS[here] && here !== 'events') html += item(hereCh);
+  if (all) {
+    const rest = myOpen ? everyCh.filter((c) => !pinned.includes(c)) : everyCh;
+    const loose = rest.filter((c) => !dirOf(c) && !evTabOf(c));
+    // mu socials lists its Projects first; the Atmosphere demo keeps its directories last.
+    const looseHtml = [...new Set(loose.map((c) => c.section))].map((s) => cat('s:' + s, s, loose.filter((c) => c.section === s))).join('');
+    const dirHtml = [...Object.keys(DIRS), 'events'].map((d) => {
+      const cs = dirChs(d).filter((c) => !myOpen || !pinned.includes(c));
+      return cs.length ? cat('d:' + d, dirLabel(d), cs) : '';
+    }).join('');
+    html += SITE === 'mu' ? dirHtml + looseHtml : looseHtml + dirHtml;
   }
-  for (const s of sections.filter((s) => s !== 'Community')) {
-    const cs = CH.filter((c) => c.section === s && !dirOf(c) && !evTabOf(c) && can.see(c));
-    if (cs.length) html += `<div class="sec"><span>${esc(s)}</span></div>${cs.map(item).join('')}`;
-  }
+  if (everyCh.length > pinned.length) html += `<button class="side-all" data-act="sideall" data-dir="main">${all ? 'show fewer' : `show all ${everyCh.length} channels`}</button>`;
   // The open directory reveals its channels: five, then "all".
-  if (DIRS[here] || here === 'events') {
-    const cs = dirChs(here), all = S.sideAll === here;
-    html += `<div class="sec dir-sec"><span>${dirLabel(here)}</span></div>${(all ? cs : cs.filter((c, i) => i < 5 || c === hereCh)).map(item).join('')}`;
-    if (cs.length > 5) html += `<button class="side-all" data-act="sideall" data-dir="${here}">${all ? 'fewer' : `all ${cs.length}`}</button>`;
+  if (!all && (DIRS[here] || here === 'events')) {
+    const cs = dirChs(here), more = S.sideAll === here;
+    html += cat('d:' + here, dirLabel(here), more ? cs : cs.filter((c, i) => i < 5 || c === hereCh), '', 'dir-sec');
+    if (cs.length > 5 && isOpen('d:' + here)) html += `<button class="side-all" data-act="sideall" data-dir="${here}">${more ? 'fewer' : `all ${cs.length}`}</button>`;
   }
   html += `</nav><div class="me">`;
   if (u) {
@@ -1230,6 +1343,96 @@ function composer({ placeholder, title = false, submit, act, allowWhisper, pick 
       ${allowWhisper && u?.staff ? `<label class="toggle"><input type="checkbox" id="whisper" ${S.whisper ? 'checked' : ''}> Whisper to staff</label>` : ''}
       ${replyBtn ? `<button class="icon-btn reply-btn" type="submit" data-act="replybtn">${I.replyArrow}<span>reply</span></button>` : `<button class="btn primary small" type="submit">${submit}</button>`}</div></form>`;
 }
+// Board | Threads | Chat, for a working group.
+// Projects (mu) and working groups (Atmosphere) have a page of their own, apart from their channel: portals out to
+// where the work happens, and the member list.
+const hasBoard = (c) => dirOf(c) === (SITE === 'mu' ? 'projects' : 'groups');
+// A month calendar with a dot on each day that has an event, then the next few events.
+function boardCal(list) {
+  const day = (iso, o) => new Date(iso).toLocaleString('en', { timeZone: 'UTC', ...o });
+  const now = new Date(NOW), y = now.getUTCFullYear(), m = now.getUTCMonth();
+  const first = new Date(Date.UTC(y, m, 1)).getUTCDay(), days = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+  const on = new Set(list.map(([, at]) => new Date(at)).filter((d) => d.getUTCMonth() === m).map((d) => d.getUTCDate()));
+  const cells = [...Array(first).fill(''), ...Array.from({ length: days }, (_, i) => i + 1)];
+  const next = list.filter(([, at]) => Date.parse(at) > NOW).slice(0, 2);
+  return `<div class="wcal"><b>${now.toLocaleString('en', { month: 'long', year: 'numeric', timeZone: 'UTC' })}</b><div class="cal-g">${['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((d) => `<i>${d}</i>`).join('')}${cells.map((d) => `<span class="${d === now.getUTCDate() ? 'today' : ''} ${on.has(d) ? 'evd' : ''}">${d}</span>`).join('')}</div></div>
+    ${next.length ? `<ul class="tl next">${next.map(([t, at]) => `<li><div class="ev-date mini"><span>${day(at, { month: 'short' })}</span><b>${new Date(at).getUTCDate()}</b></div><div><b>${esc(t)}</b><span>${day(at, { weekday: 'short' })}, ${day(at, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })} UTC</span></div></li>`).join('')}</ul>` : '<p class="cal-note">Events aren\'t connected yet.</p>'}`;
+}
+// mu socials: a project's board. Square tiles, one per atmosphere source the forum already reads.
+function viewMuBoard(c) {
+  const pj = MU_PROJECTS[c.name] || { articles: [], links: [], docs: [] };
+  const ts = threadsOf(c.key).sort((x, y) => lastAgo(x) - lastAgo(y));
+  const last = Math.min(...ts.map(lastAgo), ...c.posts.map((p) => p.ago), Infinity);
+  const tile = (name, src, body, more = '') => `<section class="tile"><h2>${name}${src ? `<span class="src">${esc(src)}</span>` : ''}</h2><div class="tile-box">${body}</div>${more}</section>`;
+  const empty = (text) => `<p class="tile-empty">${text}</p>`;
+  const more = (label, act, extra = '') => `<button class="tile-more" data-act="${act}" ${extra}>${label}</button>`;
+  const arts = MU_ARTICLES.filter((a) => pj.articles.includes(a.title));
+  const links = MU_LINKS.links.filter((l) => pj.links.includes(l.title));
+  const docs = pj.docs.map((d) => MU_WIKI.pages.find((p) => p.slug === d)).filter(Boolean);
+  const intro = `<div class="wg-intro"><p>${esc(c.desc || '')}</p><div class="wg-meta">
+    <span>${last < Infinity ? `Last active ${agoText(last)}` : 'No activity yet'}</span>
+    ${me() ? `<button class="btn small" data-act="joingroup" data-verb="Joining" data-name="${esc(c.name)}">Join</button>` : ''}</div></div>`;
+  return `${intro}<div class="board square">
+    ${tile('Threads', '#' + c.title, ts.length ? `<ul class="tl">${ts.slice(0, 5).map((t) => `<li data-act="thread" data-key="${t.key}" tabindex="0">${av(t.author, 28)}<div><b>${esc(t.title)}</b><span>${esc(M[t.author]?.n || t.author)} · ${agoText(lastAgo(t))}</span></div></li>`).join('')}</ul>` : empty('No threads yet.'),
+      more(`Open #${esc(c.title)}`, 'channel', `data-key="${c.key}" data-tab="threads"`))}
+    ${tile('Chat', '#' + c.title + '/chat', c.posts.length ? `<ul class="tl chatl">${c.posts.slice(-4).map((p) => `<li data-act="channel" data-key="${c.key}" data-tab="chat">${av(p.author, 22)}<div><span><b>${esc(M[p.author]?.n || p.author)}</b> ${agoText(p.ago)}</span><p>${esc(p.text || '')}</p></div></li>`).join('')}</ul>` : empty('No one has written in chat yet.'),
+      more('Open chat', 'channel', `data-key="${c.key}" data-tab="chat"`))}
+    ${tile('Events', 'Smoke Signal', boardCal([]))}
+    ${tile('Articles', 'Atmosphere Group', arts.length ? `<ul class="tl ups">${arts.map((a) => `<li>${av(a.by, 28)}<div><a href="${esc(a.url)}" target="_blank" rel="noopener"><b>${esc(a.title)}</b></a><span>${esc(M[a.by]?.n || a.by)}${a.pub ? ` · ${esc(a.pub)}` : ''} · ${muAgo(a.at)}</span>${a.desc ? `<p>${esc(a.desc)}</p>` : ''}</div></li>`).join('')}</ul>` : empty('No articles about this project yet. Articles shared with the group show up here.'),
+      more('All articles', 'articles'))}
+    ${tile('Links', 'Semble', links.length ? `<ul class="tl">${links.map((l) => `<li><span class="lk-thumb"${l.img ? ` style="background-image:url('${esc(l.img)}')"` : ''}></span><div><a href="${esc(l.url)}" target="_blank" rel="noopener"><b>${esc(l.title)}</b></a><span>${esc(l.site || '')}</span></div></li>`).join('')}</ul>` : empty('No links saved for this project yet.'),
+      more('All links', 'links'))}
+    ${tile('Docs', 'lichen.wiki', docs.length ? `<ul class="tl">${docs.map((d) => `<li data-act="doc" data-slug="${d.slug}" tabindex="0">${MU_I.book}<div><b>${esc(d.title)}</b><span>${esc(M[d.by]?.n || d.by)} · edited ${muAgo(d.at)}</span></div></li>`).join('')}</ul>` : empty('No docs for this project yet.'),
+      more('All docs', 'docs'))}
+  </div>`;
+}
+function viewProject() {
+  const c = byKey(S.route.key), d = dirOf(c);
+  return topBar(`<h1><span class="top-ico">${I[DIRS[d].icon]}</span>${esc(c.name)}</h1>`) + `<div class="page wg">${joinNotice()}${viewBoard(c)}</div>`;
+}
+function viewBoard(c) {
+  if (SITE === 'mu') return viewMuBoard(c);
+  const b = WG_BOARD[c.name] || {};
+  const ts = threadsOf(c.key).sort((x, y) => lastAgo(x) - lastAgo(y));
+  const day = (iso, o = { month: 'short', day: 'numeric' }) => new Date(iso).toLocaleString('en', { timeZone: 'UTC', ...o });
+  const last = Math.min(...ts.map(lastAgo), ...c.posts.map((p) => p.ago), Infinity);
+  // One tile: a name, the app it comes from, and a box. An empty tile says what would fill it.
+  const tile = (name, src, body, more = '') => `<section class="tile"><h2>${name}${src ? `<span class="src">${esc(src)}</span>` : ''}</h2><div class="tile-box">${body}</div>${more}</section>`;
+  const empty = (text) => `<p class="tile-empty">${text}</p>`;
+  const threads = ts.length ? `<ul class="tl">${ts.slice(0, 4).map((t) => `<li data-act="thread" data-key="${t.key}" tabindex="0">${av(t.author, 28)}<div><b>${esc(t.title)}</b><span>${esc(M[t.author]?.n || t.author)} · ${agoText(lastAgo(t))}</span></div></li>`).join('')}</ul>` : empty('No threads yet.');
+  const chatTile = c.posts.length ? `<ul class="tl chatl">${c.posts.slice(-4).map((p) => `<li data-act="channel" data-key="${c.key}" data-tab="chat">${av(p.author, 22)}<div><span><b>${esc(M[p.author]?.n || p.author)}</b> ${agoText(p.ago)}</span><p>${esc(p.text)}</p></div></li>`).join('')}</ul>` : empty('No one has written in chat yet.');
+  const docs = b.docs ? `<ul class="tl">${b.docs.pages.map(([t, at, by]) => `<li>${MU_I.book}<div><b>${esc(t)}</b><span>${esc(M[by]?.n || by)} · edited ${day(at)}</span></div></li>`).join('')}</ul>` : empty('Link a wiki on lichen.wiki for the charter, notes and how-tos.');
+  const tasks = b.tasks ? b.tasks.lists.map(([name, items]) => `<div class="tasks"><h3><span class="pie" style="--p:${Math.round(100 * items.filter((i) => i[1]).length / items.length)}%"></span>${esc(name)}<small>${items.filter((i) => i[1]).length}/${items.length}</small></h3><ul>${items.map(([t, done]) => `<li class="${done ? 'done' : ''}"><span class="box">${done ? I.check : ''}</span>${esc(t)}</li>`).join('')}</ul></div>`).join('') : empty('Link a Tangled repo, and its issues show up here as the group\'s tasks.');
+  let cal = empty('Link a Smoke Signal calendar for the group\'s calls and meetups.');
+  if (b.events) {
+    // This month, with a dot on each day that has an event, then the next few.
+    const now = new Date(NOW), y = now.getUTCFullYear(), m = now.getUTCMonth();
+    const first = new Date(Date.UTC(y, m, 1)).getUTCDay(), days = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+    const on = new Set(b.events.list.map(([, at]) => new Date(at)).filter((d) => d.getUTCMonth() === m).map((d) => d.getUTCDate()));
+    const cells = [...Array(first).fill(''), ...Array.from({ length: days }, (_, i) => i + 1)];
+    const next = b.events.list.filter(([, at]) => Date.parse(at) > NOW).slice(0, 2);
+    cal = `<div class="wcal"><b>${now.toLocaleString('en', { month: 'long', year: 'numeric', timeZone: 'UTC' })}</b><div class="cal-g">${['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((d) => `<i>${d}</i>`).join('')}${cells.map((d) => `<span class="${d === now.getUTCDate() ? 'today' : ''} ${on.has(d) ? 'evd' : ''}">${d}</span>`).join('')}</div></div>
+      <ul class="tl next">${next.map(([t, at]) => `<li><div class="ev-date mini"><span>${day(at, { month: 'short' })}</span><b>${new Date(at).getUTCDate()}</b></div><div><b>${esc(t)}</b><span>${day(at, { weekday: 'short' })}, ${day(at, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })} UTC</span></div></li>`).join('')}</ul>`;
+  }
+  const updates = b.updates ? `<ul class="tl ups">${b.updates.posts.map((p) => `<li>${av(p.by, 28)}<div><b>${esc(p.title)}</b><span>${esc(M[p.by]?.n || p.by)} · ${day(p.at)}</span><p>${esc(p.s)}</p></div></li>`).join('')}</ul>` : empty('Leads can publish wrap-ups to a standard.site publication, such as Leaflet, to say what has happened so far and what\'s next.');
+  const u = me();
+  const intro = `<div class="wg-intro"><p>${esc(GROUPS[c.name]?.blurb || c.desc || '')}</p><div class="wg-meta">
+    ${b.leads ? `<span class="wg-leads">${b.leads.map((l) => av(l, 22)).join('')}Led by ${b.leads.map((l) => esc(M[l]?.n || l)).join(' and ')}</span>` : ''}
+    ${b.cadence ? `<span>${I.calendar}${esc(b.cadence)}</span>` : ''}
+    <span>${I.groups}${GROUPS[c.name]?.members ?? 0} members</span>
+    <span>${last < Infinity ? `Last active ${agoText(last)}` : 'No activity yet'}</span>
+    ${u ? `<button class="btn small" data-act="joingroup" data-verb="Joining" data-name="${esc(c.name)}">Join</button>` : ''}</div></div>`;
+  return `${intro}<div class="board">
+    ${tile('Updates', b.updates?.src, updates)}
+    ${tile('Threads', '#' + c.title, threads, `<button class="tile-more" data-act="channel" data-key="${c.key}" data-tab="threads">Open #${esc(c.title)}</button>`)}
+    ${tile('Tasks', b.tasks && `Tangled · ${b.tasks.repo}`, tasks)}
+    ${tile('Chat', '#' + c.title + '/chat', chatTile, `<button class="tile-more" data-act="channel" data-key="${c.key}" data-tab="chat">Open chat</button>`)}
+    ${tile('Schedule', b.events?.src, cal)}
+    ${tile('Docs', b.docs?.src, docs)}
+  </div>
+  ${u ? `<button class="wg-add" data-act="wgadd" title="Add a tool" aria-label="Add a tool">+</button>` : ''}
+  <section class="wg-links"><h2>Links${b.links ? `<span class="src">${esc(b.links.src)}</span>` : ''}</h2>${b.links ? `<ul>${b.links.list.map(([t, url]) => `<li><span class="lk-ico">${MU_I.link}</span><div><b>${esc(t)}</b><span>${esc(url)}</span></div></li>`).join('')}</ul>` : empty('Link a Semble collection for the group\'s bookmarks.')}</section>`;
+}
 function viewChannel() {
   const c = byKey(S.route.key);
   if (!can.see(c)) return topBar(`<h1><span class="top-ico">${chIcon(c)}</span>${esc(c.title)}</h1>`) + `<div class="page"><p class="empty">This channel is private.</p></div>`;
@@ -1242,7 +1445,7 @@ function viewChannel() {
     h = topBar(`<div class="top-stack"><div class="top-line"><h1><em>chat</em></h1>${copyLinkBtn(href(c) + '/chat', 'chat')}</div><button class="top-under" data-act="channel" data-key="${c.key}">${c.see ? chIcon(c) : ''}${esc(c.title)}</button></div>`, notifyBtn(c.key)) + `<div class="page wide chat-page"><div class="thread-grid"><div class="chat-col">
     ${joinNotice()}`;
   } else {
-    h = topBar(`<h1><span class="top-ico">${chIcon(c)}</span>${esc(c.title)}</h1>`, notifyBtn(c.key) + (can.create(c) ? newThreadBtn() : '')) + `<div class="page">
+    h = topBar(`<h1><span class="top-ico">${chIcon(c)}</span>${esc(c.title)}</h1>${hasBoard(c) ? `<button class="proj-badge" data-act="project" data-key="${c.key}" title="Open the ${esc(c.name)} project">${I[DIRS[dirOf(c)].icon].replace(/width="16" height="16"/, 'width="12" height="12"')}<em>${SITE === 'mu' ? 'project' : 'working group'}</em></button>` : ''}`, notifyBtn(c.key) + (can.create(c) ? newThreadBtn() : '')) + `<div class="page">
     ${joinNotice()}`;
   }
   if (tab === 'threads') {
@@ -1295,32 +1498,33 @@ function viewThread() {
   if (t.locked && !u?.staff) h += `<p class="locked-note">${I.lock} This thread is locked. Staff can still post.</p>`;
   else if (can.reply(c)) h += `<div class="dock thread-dock ${S.dockActive ? 'active' : ''}">${composer({ placeholder: 'Reply to this thread', submit: 'Reply', act: 'reply', allowWhisper: true, replyBtn: true })}</div>`;
   const pos = n || posts.length;
-  // One segment per post, its height a crude guess at the post's length.
-  const weights = posts.map((p) => Math.min(6, Math.max(1, Math.ceil(p.text.length / 100))));
-  // Segments sized by length, stretched or squeezed so the rail fills the top half of the screen.
-  const gaps = 3 * Math.max(0, posts.length - 1), natural = weights.reduce((a, b) => a + b, 0) * 12;
-  const scale = Math.min(RAIL_GROW, Math.max(0, railMax() - gaps) / natural);
-  let segTop = 0;
-  const segs = posts.map((p, i) => { const sh = Math.max(2, weights[i] * 12 * scale); const sg = { n: p.n, top: segTop, h: sh }; segTop += sh + 3; return sg; });
-  const trackH = segs.length ? segs[segs.length - 1].top + segs[segs.length - 1].h : 0;
-  const cur = Math.min(pos, posts.length) - 1, cs = segs[Math.max(0, cur)];
+  const { segs, trackH } = railSegs(posts);
+  const curN = posts[Math.min(pos, posts.length) - 1]?.n, cur = segs.findIndex((sg) => sg.ns.includes(curN)), cs = segs[Math.max(0, cur)];
   h += `</div><aside class="rail${t.posts.length < 5 ? ' few' : ''}" aria-label="Timeline">
-    <div class="track" style="height:${trackH}px"><button class="when from" data-act="jump" data-n="1">${agoText(t.posts[0].ago)}</button>${segs.map((sg, i) => `<button class="seg ${i === cur ? 'on' : ''}" data-act="jump" data-n="${sg.n}" style="top:${sg.top}px;height:${sg.h}px" aria-label="Post ${i + 1}"></button>`).join('')}${cs ? `<span class="pos" style="top:${Math.round(cs.top + cs.h / 2 - 9)}px">${cur + 1} / ${posts.length}<small>posts</small></span>` : ''}<button class="when to" data-act="jump" data-n="${t.posts.length}">${agoText(lastAgo(t))}</button></div>
+    <div class="track" style="height:${trackH}px"><button class="when from" data-act="jump" data-n="1">${agoText(t.posts[0].ago)}</button>${segs.map((sg, i) => `<button class="seg ${i === cur ? 'on' : ''}" data-act="jump" data-n="${sg.n}" data-ns="${sg.ns.join(',')}" style="top:${sg.top}px;height:${sg.h}px" aria-label="Post ${sg.first + 1}"></button>`).join('')}${cs ? `<span class="pos" style="top:${Math.round(cs.top + cs.h / 2 - 9)}px">${cur + 1} / ${posts.length}<small>posts</small></span>` : ''}<button class="when to" data-act="jump" data-n="${t.posts.length}">${agoText(lastAgo(t))}</button></div>
     
 </aside></div></div>`;
   return h;
 }
-// The sitemap rail for a run of posts: one segment per post, sized by a crude guess at its length.
+// The rail's segments: one per run of posts by one person (the posts that read as one, see `continues`, so a
+// long gap or a reply starts a new run), its height a crude guess at the run's length, stretched or squeezed so
+// the rail fills the top half of the screen. Each knows its posts (`ns`), so the rail can light and count posts.
+function railSegs(posts) {
+  const runs = [];
+  posts.forEach((p, i) => { if (i && continues(p, posts[i - 1])) runs[runs.length - 1].push(p); else runs.push([p]); });
+  const weights = runs.map((r) => Math.min(6, Math.max(1, Math.ceil(r.reduce((a, p) => a + p.text.length, 0) / 100))));
+  const gaps = 3 * Math.max(0, runs.length - 1), natural = weights.reduce((a, b) => a + b, 0) * 12;
+  const scale = Math.min(RAIL_GROW, Math.max(0, railMax() - gaps) / natural);
+  let top = 0, first = 0;
+  const segs = runs.map((r, i) => { const sh = Math.max(2, weights[i] * 12 * scale); const sg = { n: r[0].n, ns: r.map((p) => p.n), first, top, h: sh }; top += sh + 3; first += r.length; return sg; });
+  return { segs, trackH: segs.length ? segs[segs.length - 1].top + segs[segs.length - 1].h : 0 };
+}
+// The sitemap rail for a run of posts.
 function railFor(posts, fromLabel, actions = '') {
   if (!posts.length) return `<aside class="rail" aria-label="Timeline">${actions}</aside>`;
-  const weights = posts.map((p) => Math.min(6, Math.max(1, Math.ceil(p.text.length / 100))));
-  const gaps = 3 * Math.max(0, posts.length - 1), natural = weights.reduce((a, b) => a + b, 0) * 12;
-  const scale = Math.min(RAIL_GROW, Math.max(0, railMax() - gaps) / natural);
-  let top = 0;
-  const segs = posts.map((p, i) => { const sh = Math.max(2, weights[i] * 12 * scale); const sg = { n: p.n, top, h: sh }; top += sh + 3; return sg; });
-  const trackH = segs[segs.length - 1].top + segs[segs.length - 1].h, cs = segs[segs.length - 1];
+  const { segs, trackH } = railSegs(posts), cs = segs[segs.length - 1];
   return `<aside class="rail${posts.length < 5 ? ' few' : ''}" aria-label="Timeline">
-    <div class="track" style="height:${trackH}px"><button class="when from" data-act="jump" data-n="${posts[0].n}">${fromLabel}</button>${segs.map((sg, i) => `<button class="seg" data-act="jump" data-n="${sg.n}" style="top:${sg.top}px;height:${sg.h}px" aria-label="Message ${i + 1}"></button>`).join('')}<span class="pos" style="top:${Math.round(cs.top + cs.h / 2 - 9)}px">${posts.length} / ${posts.length}<small>posts</small></span><button class="when to" data-act="jump" data-n="${posts[posts.length - 1].n}">${agoText(posts[posts.length - 1].ago)}</button></div>
+    <div class="track" style="height:${trackH}px"><button class="when from" data-act="jump" data-n="${posts[0].n}">${fromLabel}</button>${segs.map((sg) => `<button class="seg" data-act="jump" data-n="${sg.n}" data-ns="${sg.ns.join(',')}" style="top:${sg.top}px;height:${sg.h}px" aria-label="Message ${sg.first + 1}"></button>`).join('')}<span class="pos" style="top:${Math.round(cs.top + cs.h / 2 - 9)}px">${posts.length} / ${posts.length}<small>posts</small></span><button class="when to" data-act="jump" data-n="${posts[posts.length - 1].n}">${agoText(posts[posts.length - 1].ago)}</button></div>
     ${actions}</aside>`;
 }
 // Light every post that's fully on screen on the rail (a post taller than the
@@ -1330,14 +1534,19 @@ function litRail() {
   if (!segs.length) return;
   const head = document.querySelector('.top, header');
   const top = head ? head.getBoundingClientRect().bottom : 0, bottom = window.innerHeight, mid = (top + bottom) / 2;
-  const rects = segs.map((s) => document.getElementById('post-' + s.dataset.n)?.getBoundingClientRect());
+  // Posts, in order, and the segment (run) each belongs to.
+  const ns = segs.flatMap((s, i) => (s.dataset.ns || s.dataset.n).split(',').map((n) => ({ n, seg: i })));
+  const rects = ns.map((x) => document.getElementById('post-' + x.n)?.getBoundingClientRect());
   let on = rects.flatMap((r, i) => (r && r.top >= top - 1 && r.bottom <= bottom + 1 ? [i] : []));
   if (!on.length) on = rects.flatMap((r, i) => (r && r.top <= mid && r.bottom >= mid ? [i] : []));
-  segs.forEach((s, i) => s.classList.toggle('on', on.includes(i)));
-  // One number: the post last hovered or clicked, else the first on screen. It's marked subtly too.
-  let pick = segs.findIndex((s) => 'post-' + s.dataset.n === railFocus);
-  if (pick < 0) pick = on[0] ?? 0;
-  segs.forEach((s, i) => { s.classList.toggle('focus', i === pick); document.getElementById('post-' + s.dataset.n)?.classList.toggle('focus', i === pick); });
+  const litSegs = new Set(on.map((i) => ns[i].seg));
+  segs.forEach((s, i) => s.classList.toggle('on', litSegs.has(i)));
+  // One number: the post last hovered or clicked, else the first on screen. It and its run are marked subtly too.
+  let pickPost = ns.findIndex((x) => 'post-' + x.n === railFocus);
+  if (pickPost < 0) pickPost = on[0] ?? 0;
+  const pick = ns[pickPost]?.seg ?? 0;
+  segs.forEach((s, i) => s.classList.toggle('focus', i === pick));
+  ns.forEach((x, i) => document.getElementById('post-' + x.n)?.classList.toggle('focus', i === pickPost));
   const pos = document.querySelector('.rail .pos');
   if (pos && segs[pick]) {
     const a = segs[pick];
@@ -1346,7 +1555,7 @@ function litRail() {
     const tr = pos.parentElement, at = pos.offsetTop;
     tr.querySelector('.when.from')?.classList.toggle('hide', at < 24);
     tr.querySelector('.when.to')?.classList.toggle('hide', at + 36 > tr.offsetHeight - 14);
-    const label = `${pick + 1} / ${segs.length}`;
+    const label = `${pickPost + 1} / ${ns.length}`;
     if (pos.firstChild?.textContent !== label) pos.innerHTML = `${label}<small>posts</small>`; // unchanged text: no mutation, no loop
   }
 }
@@ -1437,10 +1646,10 @@ function viewDir(d) {
   }
   return head + `<div class="page groups">
     <ul class="group-grid ${d === 'projects' ? 'compact' : ''}">${gs.map((c) => `<li class="group-card">
-      <button class="group-title" data-act="channel" data-key="${c.key}">${esc(c.name)}</button>
+      <button class="group-title" data-act="${hasBoard(c) ? 'project' : 'channel'}" data-key="${c.key}">${esc(c.name)}</button>
       <p>${esc(GROUPS[c.name]?.blurb || c.desc || '')}</p>
       <div class="group-foot">${d === 'projects'
-        ? `<span>${I.chat}${GROUPS[c.name]?.threads ?? threadsOf(c.key).length} threads</span><button class="btn small" data-act="joingroup" data-verb="Following" data-name="${esc(c.name)}">Follow</button>`
+        ? `<span>${I.chat}${((n) => `${n} ${n === 1 ? 'thread' : 'threads'}`)(GROUPS[c.name]?.threads ?? threadsOf(c.key).length)}</span><button class="btn small" data-act="joingroup" data-verb="Following" data-name="${esc(c.name)}">Follow</button>`
         : `<span>${I.groups}${GROUPS[c.name]?.members ?? 0} members</span><button class="btn small" data-act="joingroup" data-verb="Joining" data-name="${esc(c.name)}">Join</button>`}</div></li>`).join('')}</ul></div>`;
 }
 function viewReview() {
@@ -1494,6 +1703,11 @@ function peopleBlock(title, posts) {
 }
 function ctxFor(r) {
   let h = '';
+  if (r.v === 'project') {
+    // The project's own member list; here, everyone who has posted in its channel stands in for it.
+    const c = byKey(r.key), posts = [...threadsOf(c.key).flatMap((t) => t.posts), ...(c.posts || [])].filter((p) => !p.whisper);
+    return `<div class="ctx">${peopleBlock('Members', posts)}</div>`;
+  }
   if (r.v === 'thread') {
     const t = byKey(r.key);
     h += peopleBlock('In this thread', t.posts.filter((p) => !p.whisper));
@@ -1550,7 +1764,7 @@ function ctxFor(r) {
     h += ctxBlock('Most from', `<ul>${Object.entries(sites).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([st, n]) => `<li><span class="grow">${esc(st)}</span><span class="n">${n}</span></li>`).join('')}</ul>`);
   } else if (r.v === 'latest' || !r.v) {
     const visible = CH.filter((c) => can.see(c));
-    h += ctxBlock(`About ${esc(SITES[SITE].name)}`, `<p>${SITE === 'mu' ? 'Threads and chat for mu socials, the people building mu and the apps around it.' : 'The community hub for apps and people building on AT Protocol.'}</p><p style="margin-top:6px">${plural(Object.keys(M).filter((id) => !M[id].sample).length, 'member')} · ${plural(visible.length, 'channel')}</p><p>Started ${SITE === 'mu' ? 'November 2026' : 'May 2025'}</p>`);
+    h += ctxBlock(`About ${esc(SITES[SITE].name)}`, `<p>${SITE === 'mu' ? 'Threads and chat for mu socials, the people building mu and the apps around it.' : 'The community hub for apps and people building on AT Protocol.'}</p><p style="margin-top:6px">${plural(Object.keys(M).filter((id) => !M[id].sample).length, 'member')} · ${plural(visible.length, 'channel')}</p>`);
     if (SITE === 'mu') h += ctxBlock('New here?', `<p><button class="lnk" data-act="doc" data-slug="getting-started">Getting started</button> · <button class="lnk" data-act="doc" data-slug="code-of-conduct">Code of conduct</button></p>`);
   }
   return h ? `<div class="ctx">${h}</div>` : '';
@@ -1559,7 +1773,7 @@ function ctxFor(r) {
 function render() {
   renderViewAs();
   const r = S.route;
-  const html = r.v === 'channel' ? viewChannel() : r.v === 'thread' ? viewThread() : r.v === 'review' ? viewReview() : r.v === 'articles' ? viewArticles() : r.v === 'links' ? viewLinks() : r.v === 'docs' ? viewDocs() : r.v === 'doc' ? viewDoc() : DIRS[r.v] ? viewDir(r.v) : r.v === 'events' ? viewEvents() : r.v === 'search' ? viewSearch() : viewLatest();
+  const html = r.v === 'channel' ? viewChannel() : r.v === 'thread' ? viewThread() : r.v === 'review' ? viewReview() : r.v === 'articles' ? viewArticles() : r.v === 'links' ? viewLinks() : r.v === 'docs' ? viewDocs() : r.v === 'doc' ? viewDoc() : r.v === 'project' ? viewProject() : DIRS[r.v] ? viewDir(r.v) : r.v === 'events' ? viewEvents() : r.v === 'search' ? viewSearch() : viewLatest();
   renderSide(); // after the view, so badges reflect what this view just marked read
   document.getElementById('main').innerHTML = html;
   if ((r.v === 'thread' || (r.v === 'channel' && r.tab === 'chat')) && r.n) requestAnimationFrame(() => document.getElementById('post-' + r.n)?.scrollIntoView({ block: 'center' }));
@@ -1636,7 +1850,8 @@ document.addEventListener('click', (e) => {
     case 'latest': S.query = ''; go({ v: 'latest', sort: 'latest' }); break;
     case 'sort': go({ v: el.dataset.view, sort: el.dataset.sort }); break;
     case 'review': go({ v: 'review' }); break;
-    case 'sideall': S.sideAll = S.sideAll === el.dataset.dir ? null : el.dataset.dir; renderSide(); break;
+    case 'sideall': S.sideAll = S.sideAll === el.dataset.dir ? null : el.dataset.dir; if (el.dataset.dir === 'main' && S.folded) delete S.folded.my; renderSide(); break;
+    case 'fold': { const f = S.folded || (S.folded = {}); f[el.dataset.sec] = el.getAttribute('aria-expanded') === 'true'; renderSide(); break; }
     case 'events': go({ v: 'events', tab: 'upcoming' }); break;
     case 'articles': go({ v: 'articles' }); break;
     case 'links': go({ v: 'links' }); break;
@@ -1647,7 +1862,9 @@ document.addEventListener('click', (e) => {
     case 'evdetails': toast('In the app this opens the event on Smoke Signal or OpenMeet.'); break;
     case 'dir': go({ v: el.dataset.dir, sort: 'overview' }); break;
     case 'joingroup': toast(`${el.dataset.verb} ${el.dataset.name} isn't wired up in the preview yet.`); break;
-    case 'channel': go({ v: 'channel', key: k, tab: 'threads' }); break;
+    case 'channel': go({ v: 'channel', key: k, tab: el.dataset.tab || 'threads' }); break;
+    case 'project': go({ v: 'project', key: k }); break;
+    case 'wgadd': toast('Adding a tool to the board isn\'t built yet.'); break;
     case 'channelchat': go({ v: 'channel', key: k, tab: 'chat' }); break;
     case 'tab': go({ ...S.route, tab: el.dataset.tab }); break;
     case 'thread': go({ v: 'thread', key: k }); break;
