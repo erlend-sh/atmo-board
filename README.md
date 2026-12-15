@@ -5,7 +5,7 @@ This branch holds the clickable design mockup that colifori's interface is built
 - `index.html` is the whole mockup: one HTML file with no build step. Open it in a browser, or at https://erlend-sh.github.io/colifori/ once GitHub Pages serves this branch.
 - `mu-site.js` adds the mu socials site (Articles, Links, Docs and its sample data), which `index.html` loads beside it.
 
-It runs on sample data, partly copied from discourse.atmosphere.community and partly made up. The "Demo" button in the bottom right switches between the mu socials and Atmosphere Community sites. Nothing it does leaves the page.
+It runs on sample data, partly copied from discourse.atmosphere.community and partly made up. The "Demo" button in the bottom right switches between the Atmosphere Community site (the default) and mu socials. Nothing it does leaves the page.
 
 The app in `src/` on `main` is the real implementation. New design ideas are usually tried here first and then ported.
 

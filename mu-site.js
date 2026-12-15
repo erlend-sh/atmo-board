@@ -1,7 +1,7 @@
 // ---------- Demo sites ----------
 // The preview shows two demo forums; the switch at the bottom right reloads into the other one.
 const SITES = { mu: { name: 'mu socials', host: 'our.mu.social' }, atmo: { name: 'Atmosphere Community', host: 'forum.atmosphere.community' } };
-const SITE = (() => { const m = location.hash.match(/site=(\w+)/); let s = m && m[1]; if (!s) { try { s = sessionStorage.getItem('demo-site'); } catch {} } return SITES[s] ? s : 'mu'; })();
+const SITE = (() => { const m = location.hash.match(/site=(\w+)/); let s = m && m[1]; if (!s) { try { s = sessionStorage.getItem('demo-site'); } catch {} } return SITES[s] ? s : 'atmo'; })();
 function switchSite(id) { if (id === SITE) { S.viewMenu = false; renderViewAs(); return; } try { sessionStorage.setItem('demo-site', id); } catch {} location.hash = 'site=' + id; location.reload(); }
 // mu socials, read from its Colibri Space on 2026-12-12: real threads and chat, shown in full.
 // Everything else in it (the Product, Ecosystem, Off-topic and Gatherings categories, the channel descriptions, their channels, threads and chat, and the *.example people) is made-up placeholder content.
