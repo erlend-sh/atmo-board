@@ -20,7 +20,11 @@
 	// A short thread keeps a short track: segments grow at most GROW times their natural size.
 	const UNIT = 12, GAP = 3, GROW = 1.5;
 	let vh = $state(800);
-	const trackMax = $derived(Math.max(120, Math.round(vh * 0.6 - 95)));
+	// It also leaves room for whatever sits below it in the right sidebar (the people list, the Privacy link),
+	// so the sidebar never needs scrolling. Only a very long thread on a very short screen can still overflow.
+	let railEl = $state<HTMLElement>();
+	let room = $state(Infinity);
+	const trackMax = $derived(Math.max(120, Math.min(Math.round(vh * 0.6 - 95), room)));
 	// Runs: the index of each post's run, and each run's first post and total length.
 	const runOf = $derived.by(() => {
 		let r = -1;
@@ -48,6 +52,24 @@
 		});
 	});
 	const trackH = $derived(segments.length ? segments.at(-1)!.top + segments.at(-1)!.h : 0);
+	$effect(() => {
+		void trackH; void vh;
+		const side = railEl?.closest('.side') as HTMLElement | null;
+		if (!side) return;
+		const top = side.getBoundingClientRect().top - side.scrollTop;
+		const bottom = Math.max(...[...side.children].map((k) => k.getBoundingClientRect().bottom));
+		const other = bottom - top - trackH;
+		const next = Math.round(side.clientHeight - parseFloat(getComputedStyle(side).paddingBottom) - 40 - other);
+		if (next !== room) room = next;
+	});
+	// While the content body scrolls, the times and position show dimmed, and fade once it stops.
+	let scrolling = $state(false);
+	$effect(() => {
+		let t: ReturnType<typeof setTimeout>;
+		const on = () => { scrolling = true; clearTimeout(t); t = setTimeout(() => (scrolling = false), 900); };
+		window.addEventListener('scroll', on, { passive: true });
+		return () => { window.removeEventListener('scroll', on); clearTimeout(t); };
+	});
 	// Fully on screen below the sticky header; a post taller than the screen counts while it covers the middle.
 	$effect(() => {
 		const ids = posts.map((p) => p.id);
@@ -82,7 +104,7 @@
 
 <svelte:window bind:innerHeight={vh} />
 
-<aside class="rail" class:few={posts.length < 5} aria-label="Timeline"><div class="col">
+<aside class="rail" class:few={posts.length < 5} class:scrolling bind:this={railEl} aria-label="Timeline"><div class="col">
 	<div class="track" style:height="{trackH}px">
 		{#if from}
 			{#if from.href}<a class="when from" href={from.href} title={from.title} bind:offsetHeight={fromH}>{from.label}</a>{:else}<span class="when from" title={from.title} bind:offsetHeight={fromH}>{from.label}</span>{/if}
@@ -106,6 +128,7 @@
 	.when.from { top: -3px; }
 	.when.to { bottom: -3px; }
 	.few .when, .few .pos { display: none; }
+	.rail.scrolling .when, .rail.scrolling .pos { opacity: .45; }
 	.rail:hover .when, .rail:focus-within .when { opacity: 1; }
 	a.when:hover { color: var(--text); }
 	/* The track's centre and the avatars below it sit on the search icon's centre, 17px into the strip's content. */
