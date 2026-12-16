@@ -24,21 +24,21 @@ The core interface is divided into three columns:
 
 ## 1. Left sidebar: navigation menu
 
-### Community header
+### Space header
 
-![The community header, top left](ui/01-community-header.png)
+![The space header, top left](ui/01-space-header.png)
 
-The community's logo, name and the site's address. Clicking it goes to the Index.
+The digital space's logo, name and the site's address. Clicking it goes to the Index.
 
-It exists so you always know which community you're in, and on which site, since the same Colibri community can be read through more than one.
+It exists so you always know which space you're in, and on which site, since the same Colibri space can be read through more than one.
 
-*Rules:* No buttons or icons beside the name, so it gets the full width. In the [Preview](https://claude.ai/artifact/BkLDnsnEhRdJo5e8zmKPGk) it also opens a menu of your other communities. That's clickable without any visible cue, for now.
+*Rules:* No buttons or icons beside the name, so it gets the full width. In the [Preview](https://claude.ai/artifact/BkLDnsnEhRdJo5e8zmKPGk) it also opens a menu of your other spaces. That's clickable without any visible cue, for now.
 
 ### Pages
 
 ![Index, Articles, Links and Docs at the top of the sidebar](ui/02-pages.png)
 
-Index (all threads), then Articles, Links and Docs. These are the community's other modalities, each shown only when the community has one set up.
+Index (all threads), then Articles, Links and Docs. These are the space's other modalities, each shown only when the space has one set up.
 
 They sit above the channels because they cut across all of them.
 
@@ -48,9 +48,9 @@ They sit above the channels because they cut across all of them.
 
 ![The channel list, with My channels and the show-all switch](ui/03-channel-list.png)
 
-Signed in, you see My channels first: the ones you've joined. A switch, or the "show all" link under the list, reveals the rest. Guests see every public channel, grouped into the community's sections, each of which folds.
+Signed in, you see My channels first: the ones you've joined. A switch, or the "show all" link under the list, reveals the rest. Guests see every public channel, grouped into the space's sections, each of which folds.
 
-It's Discord's channel list on a Discourse-style forum, because Colibri communities are organised by channel and people already know that layout.
+It's Discord's channel list on a Discourse-style forum, because Colibri spaces are organised by channel and people already know that layout.
 
 *Rules:* No unread counts beside channels. Folded sections and the switch are remembered between visits.
 
@@ -78,7 +78,7 @@ The title lives in this bar, so the content below it starts right away.
 
 ![The Index: Latest and Categories](ui/06-index.png)
 
-Every thread in the community, newest activity first, each with its channel. Signed in, there's also Unread. Categories switches to a list of all channels with their descriptions.
+Every thread in the space, newest activity first, each with its channel. Signed in, there's also Unread. Categories switches to a list of all channels with their descriptions.
 
 It's the front page because most visitors want "what's new", not a particular channel.
 
@@ -122,7 +122,7 @@ A placeholder for now; it doesn't search yet. It sits at the top of the right si
 
 ![The context sections in the right sidebar](ui/12-context.png)
 
-Short sections about the page you're on, under small uppercase headings. A channel shows About (just "About", not "About #channel"), This week, and Chat. Chat is a button to the chat, with a compact row of the people active there in the last hour. A thread or chat lists the people in it. The Index shows the community's About and "New here?" links.
+Short sections about the page you're on, under small uppercase headings. A channel shows About (just "About", not "About #channel"), This week, and Chat. Chat is a button to the chat, with a compact row of the people active there in the last hour. A thread or chat lists the people in it. The Index shows the space's About and "New here?" links.
 
 It's here so the content body can stay about the content.
 
