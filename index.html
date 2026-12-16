@@ -516,6 +516,7 @@ h1 { font: 600 20px/1.3 var(--display); letter-spacing: -.01em; margin: 0; text-
 .rail .track .when.from { top: -3px; }
 .rail .track .when.to { bottom: -3px; }
 .rail.few .when, .rail.few .pos { display: none; }
+.rail.scrolling .when, .rail.scrolling .pos { opacity: .45; }
 .rail:hover .when, .rail:hover .pos, .rail:focus-within .when, .rail:focus-within .pos { opacity: 1; }
 .rail button { background: none; border: 0; padding: 0; color: var(--mute); cursor: pointer; font: inherit; display: block; }
 .rail button:hover { color: var(--ink); }
@@ -1591,6 +1592,14 @@ document.addEventListener('click', (e) => {
 }, true);
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && actsOpen) { actsOpen = null; showActs(); } });
 document.addEventListener('scroll', litRail, true);
+// While the content body scrolls, the times and post number show dimmed; it fades once scrolling stops.
+let railScrollT;
+document.addEventListener('scroll', (e) => {
+  if (e.target.closest?.('.gutter')) return;
+  const r = document.querySelector('.rail'); if (!r) return;
+  r.classList.add('scrolling'); clearTimeout(railScrollT);
+  railScrollT = setTimeout(() => document.querySelector('.rail')?.classList.remove('scrolling'), 900);
+}, true);
 // The thread's reply box is docked once you reach the end of the thread.
 function dockState() { const d = document.querySelector('.thread-dock'), m = document.getElementById('main'); if (d) d.classList.toggle('docked', m.scrollHeight - m.scrollTop - m.clientHeight < 6); }
 document.addEventListener('scroll', dockState, true);
@@ -1687,7 +1696,8 @@ function viewSearch() {
 }
 
 // The timeline's track starts about 95px down and reaches three fifths of the way down the screen.
-const railMax = () => Math.max(120, Math.round(innerHeight * 0.6 - 95));
+// It also leaves room for the people list below it, so the right sidebar never needs scrolling.
+const railMax = () => Math.max(120, Math.min(Math.round(innerHeight * 0.6 - 95), innerHeight - 380));
 // A short thread keeps a short track: segments grow at most this much, and shrink as far as they must.
 const RAIL_GROW = 1.5;
 // ---------- Context in the grey strip ----------
