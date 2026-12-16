@@ -119,7 +119,6 @@ h1, h2, h3 { line-height: 1.25; margin: 0; }
 .ctx .now-faces > span { display: inline-flex; margin-left: -5px; border-radius: 50%; box-shadow: 0 0 0 2px var(--sidebar); opacity: .35; transition: opacity .15s; }
 .ctx .now-faces > span:first-child { margin-left: 0; }
 .ctx section:hover .now-faces > span, .ctx section:focus-within .now-faces > span { opacity: 1; }
-.ctx .live { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #2e7d32; margin-right: 6px; vertical-align: 1px; }
 
 /* Skip link: hidden until it takes keyboard focus. */
 .skip { position: absolute; left: 8px; top: -48px; z-index: 100; padding: 8px 12px; border-radius: 6px; background: var(--accent); color: var(--on-accent); font-weight: 600; }
