@@ -143,14 +143,11 @@ svg { flex: none; }
 .side { background: var(--side); display: flex; flex-direction: column; min-height: 0; }
 .side-head { box-sizing: border-box; height: 57px; /* the top bar plus the content card's 1px border */ padding: 0 14px; border-bottom: 1px solid var(--line); flex: none; display: flex; align-items: center; gap: 10px; }
 .logo { width: 32px; height: 32px; border-radius: 50%; flex: none; }
-/* The community header doubles as a switcher: a spaces button after the name opens a menu of your other communities, inside the sidebar. */
+/* The community header doubles as a switcher: clicking it (no visible cue, for now) opens a menu of your other communities, inside the sidebar. */
 .side-head { position: relative; padding: 0 8px; }
 .site-btn { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 6px; border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.site-btn:hover, .site-btn[aria-expanded="true"] { background: var(--hover); }
 .site-txt { display: flex; flex-direction: column; min-width: 0; }
 .site-txt > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.site-btn .chev { margin-left: auto; flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 6px; color: var(--mute); transition: color .15s, background-color .15s; }
-.site-btn:hover .chev, .site-btn[aria-expanded="true"] .chev { color: var(--ink); background: var(--panel); }
 .site-menu { position: absolute; top: calc(100% - 4px); left: 8px; right: 8px; z-index: 40; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 4px 12px var(--shadow); padding: 6px; }
 .site-menu-h { margin: 4px 8px 6px; font-size: 11px; font-weight: 500; letter-spacing: .05em; text-transform: uppercase; color: var(--mute); }
 .site-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 6px 8px; border: 0; border-radius: 6px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
@@ -1107,7 +1104,7 @@ function renderSide() {
   // The only counter: a grand total on Index. Channels just turn bold.
   // Chat is left out of the total: busy chats would drown it. Unread chat still bolds its channel.
   const total = CH.filter((c) => can.see(c)).reduce((n, c) => n + threadsOf(c.key).filter((t) => unreadOf(t) !== 0).length, 0);
-  let html = `<div class="side-head"><button class="site-btn" data-act="sitemenu" aria-haspopup="menu" aria-expanded="${!!S.siteMenu}" title="Switch community"><img class="logo" src="${logoOf(SITE)}" alt=""><span class="site-txt"><span class="forum-name">${SITES[SITE].name}</span><span class="forum-did">${SITES[SITE].host}</span></span><span class="chev">${I.spaces}</span></button>${S.siteMenu ? `<div class="site-menu" role="menu" aria-label="Your communities"><p class="site-menu-h">Your communities</p>${Object.entries(SITES).filter(([id]) => id !== SITE).map(([id, x]) => `<button class="site-item" role="menuitem" data-act="site" data-id="${id}"><img class="logo" src="${logoOf(id)}" alt=""><span class="site-txt"><span class="forum-name">${esc(x.name)}</span><span class="forum-did">${x.host}</span></span></button>`).join('')}<p class="site-menu-note">Preview: switching reloads the page into the other demo. Nothing leaves this page.</p></div>` : ''}</div>
+  let html = `<div class="side-head"><button class="site-btn" data-act="sitemenu" aria-haspopup="menu" aria-expanded="${!!S.siteMenu}" title="Switch community"><img class="logo" src="${logoOf(SITE)}" alt=""><span class="site-txt"><span class="forum-name">${SITES[SITE].name}</span><span class="forum-did">${SITES[SITE].host}</span></span></button>${S.siteMenu ? `<div class="site-menu" role="menu" aria-label="Your communities"><p class="site-menu-h">Your communities</p>${Object.entries(SITES).filter(([id]) => id !== SITE).map(([id, x]) => `<button class="site-item" role="menuitem" data-act="site" data-id="${id}"><img class="logo" src="${logoOf(id)}" alt=""><span class="site-txt"><span class="forum-name">${esc(x.name)}</span><span class="forum-did">${x.host}</span></span></button>`).join('')}<p class="site-menu-note">Preview: switching reloads the page into the other demo. Nothing leaves this page.</p></div>` : ''}</div>
   <nav aria-label="Channels">
     <button class="nav-item ${r.v === 'latest' ? 'on' : ''}" data-act="latest"><span class="ico">${I.home}</span><span class="lbl">Index</span>${total ? `<span class="count" title="${total} unread across all channels">${total}</span>` : ''}</button>`;
   const hereCh = r.v === 'channel' ? byKey(r.key) : r.v === 'thread' ? chanOf(byKey(r.key)) : null;
