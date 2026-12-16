@@ -138,7 +138,7 @@ On a thread or a chat, a vertical map of the posts. It tells you how long the di
 - **Short threads stay short.** The track doesn't stretch to fill its space. Segments can grow to at most 1.5 times their natural size, so a two-post thread gets two short segments, not two long ones.
 - **Long threads squeeze.** The track reaches at most about 3/5 of the way down the screen. Past that, segments shrink to fit, down to 2px.
 - **Where you are.** Every segment with a post fully on screen is lit. A post taller than the screen stays lit while it covers the middle of the view. The post you last hovered or clicked in the content body gets a faint background, and its segment is wider and darker. Clicking a segment jumps to its post.
-- **On hover.** The first post's time shows just right of where the track begins, and the last post's time just right of where it ends. Between them, beside the marked segment, sits the post number, with "posts" under it ("6 / 17 posts"), in threads and chat alike. If the number would cover a time, that time steps aside.
+- **On hover.** The first post's time shows just right of where the track begins, and the last post's time just right of where it ends. Between them, beside the marked segment, sits the post number, with "posts" under it ("6 / 17 posts"), in threads and chat alike. The number never covers either time: at the ends it rests just below the first time or just above the last.
 - **Lined up.** The track sits on the same vertical line as the search icon above it and the avatars below it.
 
 *Rules:* The times and post number only show on threads and chats with 5 or more posts; below that they're redundant. On threads and chats, the right sidebar holds only the timeline and the people list: no About or other sections.

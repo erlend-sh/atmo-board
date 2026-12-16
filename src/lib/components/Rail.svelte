@@ -67,10 +67,17 @@
 	const picked = $derived(focused !== null && focused < posts.length ? focused : (lit[0] ?? 0));
 	const pickedRun = $derived(runOf[picked] ?? 0);
 	const litRuns = $derived(new Set(lit.map((i) => runOf[i])));
-	// The dates sit beside the track's ends; one steps aside when the position label would cover it.
-	const posTop = $derived(segments[pickedRun] ? segments[pickedRun].top + segments[pickedRun].h / 2 - 9 : 0);
-	const nearTop = $derived(posTop < 24);
-	const nearEnd = $derived(posTop > trackH - 50);
+	// The dates sit beside the track's ends. The position label follows its segment but never covers them:
+	// at either end it rests just below the first date or just above the last.
+	let fromH = $state(0), toH = $state(0), posH = $state(0);
+	const posTop = $derived.by(() => {
+		const seg = segments[pickedRun];
+		if (!seg) return 0;
+		let top = seg.top + seg.h / 2 - 9;
+		if (to && toH) top = Math.min(top, trackH + 3 - toH - posH - 2);
+		if (from && fromH) top = Math.max(top, -3 + fromH + 2);
+		return top;
+	});
 </script>
 
 <svelte:window bind:innerHeight={vh} />
@@ -78,14 +85,14 @@
 <aside class="rail" class:few={posts.length < 5} aria-label="Timeline"><div class="col">
 	<div class="track" style:height="{trackH}px">
 		{#if from}
-			{#if from.href}<a class="when from" class:hide={nearTop} href={from.href} title={from.title}>{from.label}</a>{:else}<span class="when from" class:hide={nearTop} title={from.title}>{from.label}</span>{/if}
+			{#if from.href}<a class="when from" href={from.href} title={from.title} bind:offsetHeight={fromH}>{from.label}</a>{:else}<span class="when from" title={from.title} bind:offsetHeight={fromH}>{from.label}</span>{/if}
 		{/if}
-		{#if to}<span class="when to" class:hide={nearEnd} title={to.title}>{to.label}</span>{/if}
+		{#if to}<span class="when to" title={to.title} bind:offsetHeight={toH}>{to.label}</span>{/if}
 		{#each segments as seg, i (seg.id)}
 			<a class="seg" class:on={litRuns.has(i)} class:focus={i === pickedRun} onclick={() => (focused = seg.first)} href="#{seg.id}" style:top="{seg.top}px" style:height="{seg.h}px" aria-label="Post {seg.first + 1 + start}"></a>
 		{/each}
 		{#if segments[pickedRun]}
-			<span class="pos" style:top="{posTop}px">{picked + 1 + start} / {total}<small>posts</small></span>
+			<span class="pos" style:top="{posTop}px" bind:offsetHeight={posH}>{picked + 1 + start} / {total}<small>posts</small></span>
 		{/if}
 	</div>
 </div></aside>
@@ -98,7 +105,6 @@
 	.when { position: absolute; left: 16px; white-space: nowrap; line-height: 1.3; opacity: 0; transition: opacity .15s; }
 	.when.from { top: -3px; }
 	.when.to { bottom: -3px; }
-	.when.hide { visibility: hidden; }
 	.few .when, .few .pos { display: none; }
 	.rail:hover .when, .rail:focus-within .when { opacity: 1; }
 	a.when:hover { color: var(--text); }
