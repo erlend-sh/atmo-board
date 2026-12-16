@@ -516,7 +516,6 @@ h1 { font: 600 20px/1.3 var(--display); letter-spacing: -.01em; margin: 0; text-
 .rail .track .when.from { top: -3px; }
 .rail .track .when.to { bottom: -3px; }
 .rail.few .when, .rail.few .pos { display: none; }
-.rail .track .when.hide { visibility: hidden; }
 .rail:hover .when, .rail:hover .pos, .rail:focus-within .when, .rail:focus-within .pos { opacity: 1; }
 .rail button { background: none; border: 0; padding: 0; color: var(--mute); cursor: pointer; font: inherit; display: block; }
 .rail button:hover { color: var(--ink); }
@@ -1562,11 +1561,12 @@ function litRail() {
   const pos = document.querySelector('.rail .pos');
   if (pos && segs[pick]) {
     const a = segs[pick];
-    pos.style.top = Math.round(a.offsetTop + a.offsetHeight / 2 - 9) + 'px';
-    // A date the count would overlap steps aside while the count is near that end.
-    const tr = pos.parentElement, at = pos.offsetTop;
-    tr.querySelector('.when.from')?.classList.toggle('hide', at < 24);
-    tr.querySelector('.when.to')?.classList.toggle('hide', at + 36 > tr.offsetHeight - 14);
+    // The count follows its segment, but never covers the dates: at either end it rests just below the first or just above the last.
+    const tr = pos.parentElement, from = tr.querySelector('.when.from'), to = tr.querySelector('.when.to');
+    let top = Math.round(a.offsetTop + a.offsetHeight / 2 - 9);
+    if (to?.offsetHeight) top = Math.min(top, to.offsetTop - pos.offsetHeight - 2);
+    if (from?.offsetHeight) top = Math.max(top, from.offsetTop + from.offsetHeight + 2);
+    pos.style.top = top + 'px';
     const label = `${pickPost + 1} / ${ns.length}`;
     if (pos.firstChild?.textContent !== label) pos.innerHTML = `${label}<small>posts</small>`; // unchanged text: no mutation, no loop
   }
