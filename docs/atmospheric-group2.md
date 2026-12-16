@@ -120,3 +120,5 @@ Path 2 is the better end state, but it's Colibri's to build. Path 1 is ours to b
 
 - A `colibri`-style app role convention, so a modality app's access doesn't hang on one admin's session.
 - A clear statement that group hosts accept baseline managed-space policies for app-run spaces. The spec implies it but doesn't say it.
+
+For what Atmosphere Groups would need to add before Colibri could move onto it entirely, see [atmosphere-groups-next.md](atmosphere-groups-next.md).
