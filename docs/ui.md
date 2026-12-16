@@ -155,4 +155,4 @@ Below 1100px wide, the right sidebar becomes a margin. The search box moves into
 
 ## Keeping this current
 
-A PR that changes one of these elements also edits its paragraph here. To retake the screenshots, run the app locally and highlight each element the same way: a soft apricot outline (#e3a066) around it, and the rest of the page dimmed with a warm shade.
+A PR that changes one of these elements also edits its paragraph here. The timeline image is an animated WebP, which GitHub plays inline at a fraction of a GIF's size. To retake the screenshots, run the app locally and highlight each element the same way: a soft apricot outline (#e3a066) around it, and the rest of the page dimmed with a warm shade.
