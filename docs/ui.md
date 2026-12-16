@@ -137,11 +137,12 @@ On a thread or a chat, a vertical map of the posts. It tells you how long the di
 - **One segment per run.** A run is one person's posts in a row: same author, under five minutes apart, and not a reply. It's the same grouping the content body uses to merge posts. A run's height follows its combined length, one step per 100 characters, from 1 to 6 steps (12px each, 3px apart).
 - **Short threads stay short.** The track doesn't stretch to fill its space. Segments can grow to at most 1.5 times their natural size, so a two-post thread gets two short segments, not two long ones.
 - **Long threads squeeze.** The track reaches at most about 3/5 of the way down the screen, and less if that's what it takes to fit the people list below it. Past that, segments shrink to fit, down to 2px.
+- **Very long threads wrap.** Past 50 segments the track starts another column to the right, up to four columns, so no thread makes it taller. The times and post number move over to stay clear of the last column.
 - **Where you are.** Every segment with a post fully on screen is lit. A post taller than the screen stays lit while it covers the middle of the view. The post you last hovered or clicked in the content body gets a faint background, and its segment is wider and darker. Clicking a segment jumps to its post.
 - **On hover.** The first post's time shows just right of where the track begins, and the last post's time just right of where it ends. Between them, beside the marked segment, sits the post number, with "posts" under it ("6 / 17 posts"), in threads and chat alike. The number never covers either time: at the ends it rests just below the first time or just above the last. While the content body scrolls, the times and number show dimmed, and fade once scrolling stops.
 - **Lined up.** The track sits on the same vertical line as the search icon above it and the avatars below it.
 
-*Rules:* The times and post number only show on threads and chats with 5 or more posts; below that they're redundant. The right sidebar never needs scrolling, except on a very long thread on a very short screen. On threads and chats, the right sidebar holds only the timeline and the people list: no About or other sections.
+*Rules:* The times and post number only show on threads and chats with 5 or more posts; below that they're redundant. The right sidebar never needs scrolling, however long the thread. On threads and chats, the right sidebar holds only the timeline and the people list: no About or other sections.
 
 ### Privacy
 
