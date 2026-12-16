@@ -39,6 +39,7 @@ export const load: PageServerLoad = async ({ locals, params, url }) => {
 		participants: speakers.slice(0, 5),
 		active: new Set(latest.filter((m) => Date.parse(m.createdAt) > weekAgo).map((m) => m.author.did)).size,
 		hour: new Set(latest.filter((m) => Date.parse(m.createdAt) > Date.now() - 3_600_000).map((m) => m.author.did)).size,
+		hourPeople: [...new Map(latest.filter((m) => Date.parse(m.createdAt) > Date.now() - 3_600_000).map((m) => [m.author.did, m.author])).values()].slice(0, 5),
 		lastActivityAt: latest[0]?.createdAt
 	};
 	return { channel, chat, muted: isMuted, messages: [], threads: page.threads, cursor: page.cursor, people, faces, chatRow };

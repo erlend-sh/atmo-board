@@ -113,6 +113,12 @@ h1, h2, h3 { line-height: 1.25; margin: 0; }
 .ctx .faces { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
 .ctx a { color: var(--muted); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--muted) 35%, transparent); text-underline-offset: 3px; }
 .ctx a:hover { color: var(--text); text-decoration-color: currentColor; }
+/* Who's in the chat right now: overlapping avatars, dimmed like the other people lists until the section is hovered. */
+.ctx .now-faces { vertical-align: middle; margin-right: 6px; }
+.ctx .now-faces { display: inline-flex; text-decoration: none; }
+.ctx .now-faces > span { display: inline-flex; margin-left: -5px; border-radius: 50%; box-shadow: 0 0 0 2px var(--sidebar); opacity: .35; transition: opacity .15s; }
+.ctx .now-faces > span:first-child { margin-left: 0; }
+.ctx section:hover .now-faces > span, .ctx section:focus-within .now-faces > span { opacity: 1; }
 .ctx .live { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #2e7d32; margin-right: 6px; vertical-align: 1px; }
 
 /* Skip link: hidden until it takes keyboard focus. */

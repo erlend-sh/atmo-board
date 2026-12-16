@@ -15,6 +15,7 @@
 	import { channelHref } from '#lib/colibri/space.ts';
 	import { isMessage } from '#lib/colibri/types.ts';
 	import { displayName } from '#lib/names.ts';
+	import Avatar from '#lib/components/Avatar.svelte';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -127,7 +128,7 @@
 			{#if data.chatRow?.lastActivityAt}
 				<!-- TODO: list the three most recent topics in the chat below this line, as a local model or vector search picks them out. -->
 				<section><h2><a class="ctx-btn" href={chatHref}>Chat <Icon name="chat" size={12} /></a></h2>
-					{#if data.chatRow.hour}<p><span class="live"></span><a href={chatHref}>Active now</a> · {plural(data.chatRow.hour, 'person', 'people')} in the last hour</p>
+					{#if data.chatRow.hour}<p class="now"><span class="live"></span><a class="now-faces" href={chatHref} aria-label="Open the chat">{#each data.chatRow.hourPeople as p (p.did)}<span title={displayName(p)}><Avatar author={p} size={18} /></span>{/each}</a>{plural(data.chatRow.hour, 'person', 'people')} in the last hour</p>
 					{:else}<p><a href={chatHref}>Last message {ago(data.chatRow.lastActivityAt)}</a></p>{/if}
 				</section>
 			{/if}
