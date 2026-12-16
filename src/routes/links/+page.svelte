@@ -45,7 +45,7 @@
 </div>
 <Side>
 	<div class="ctx">
-		<section><h2>About {c.name}</h2>
+		<section><h2>About</h2>
 			{#if c.description}<p>{c.description}</p>{/if}
 			<p><a href={c.href} target="_blank" rel="noopener">{c.open ? 'Add a link on Semble' : 'Open on Semble'}</a></p>
 		</section>

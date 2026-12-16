@@ -93,8 +93,18 @@ h1, h2, h3 { line-height: 1.25; margin: 0; }
 
 /* Context in the grey strip (Side.svelte): quiet grey text, small headings, links underlined faintly. */
 .ctx { padding: 22px 0 0 7px; font-size: 12.5px; line-height: 1.45; color: var(--muted); display: grid; gap: 22px; }
-.ctx h2 { margin: 0 0 7px; font-size: 11px; font-weight: 500; letter-spacing: .05em; text-transform: uppercase; opacity: .85; }
+.ctx h2 { margin: 0 0 7px; font-size: 11px; font-weight: 500; letter-spacing: .05em; text-transform: uppercase; opacity: .85; transition: opacity .15s; }
+/* Everything in the strip stays dim until its section is hovered or focused: grey text turns full colour, faces and pictures come up from faint. */
+.ctx section { transition: color .15s; }
+.ctx section:hover, .ctx section:focus-within { color: var(--text); }
+.ctx section:hover h2, .ctx section:focus-within h2 { opacity: 1; }
+.ctx .avatar, .ctx img { opacity: .35; transition: opacity .15s; }
+.ctx section:hover .avatar, .ctx section:focus-within .avatar, .ctx section:hover img, .ctx section:focus-within img { opacity: 1; }
 .ctx p { margin: 0; }
+/* A heading that opens something: a faint outline marks it as clickable. */
+.ctx .ctx-btn { display: inline-flex; align-items: center; gap: 5px; margin: -3px 0 -3px -7px; padding: 2px 7px; border: 1px solid var(--border); border-radius: 6px; color: inherit; text-decoration: none; transition: background-color .15s, color .15s; }
+.ctx .ctx-btn:hover, .ctx .ctx-btn:focus-visible { background: var(--hover); color: var(--text); }
+.ctx .ctx-btn svg { opacity: .8; }
 .ctx p + p { margin-top: 4px; }
 .ctx ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .ctx li { display: flex; align-items: center; gap: 7px; min-width: 0; }
@@ -103,13 +113,14 @@ h1, h2, h3 { line-height: 1.25; margin: 0; }
 /* In a people list, post counts show only while the list is hovered, right-aligned with the search box above. */
 .ctx .people .n { opacity: 0; transition: opacity .15s; }
 .ctx section:hover .people .n, .ctx section:focus-within .people .n { opacity: 1; }
-/* Faces in a people list stay faint so the strip stays quiet, and come up fully while the list is hovered. */
-.ctx .people .avatar { opacity: .35; transition: opacity .15s; }
-.ctx section:hover .people .avatar, .ctx section:focus-within .people .avatar { opacity: 1; }
 .ctx .faces { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
-.ctx a { color: var(--muted); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--muted) 35%, transparent); text-underline-offset: 3px; }
+.ctx a { color: inherit; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--muted) 35%, transparent); text-underline-offset: 3px; }
 .ctx a:hover { color: var(--text); text-decoration-color: currentColor; }
-.ctx .live { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #2e7d32; margin-right: 6px; vertical-align: 1px; }
+/* Who's in the chat right now: a compact row of overlapping avatars. */
+.ctx .now-faces { vertical-align: middle; margin-right: 6px; }
+.ctx .now-faces { display: inline-flex; text-decoration: none; }
+.ctx .now-faces > span { display: inline-flex; margin-left: -5px; border-radius: 50%; box-shadow: 0 0 0 2px var(--sidebar); }
+.ctx .now-faces > span:first-child { margin-left: 0; }
 
 /* Skip link: hidden until it takes keyboard focus. */
 .skip { position: absolute; left: 8px; top: -48px; z-index: 100; padding: 8px 12px; border-radius: 6px; background: var(--accent); color: var(--on-accent); font-weight: 600; }

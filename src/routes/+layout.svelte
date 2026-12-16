@@ -177,7 +177,9 @@
 	.strip { display: none; }
 	@media (min-width: 1100px) {
 		.strip { display: flex; align-items: center; position: fixed; top: 8px; right: 0; width: var(--strip); height: 57px; padding: 0 24px; z-index: 5; }
-		.search { position: relative; flex: 1; display: flex; align-items: center; }
+		/* Dim like the rest of the strip until hovered or focused. */
+		.search { position: relative; flex: 1; display: flex; align-items: center; opacity: .55; transition: opacity .15s; }
+		.search:hover, .search:focus-within { opacity: 1; }
 		.search :global(svg) { position: absolute; left: 10px; color: var(--muted); pointer-events: none; }
 		/* A shade lighter than the grey, like the profile box: no white field, no border. */
 		.search input { width: 100%; height: 34px; border-radius: 6px; border: 1px solid transparent; background: color-mix(in srgb, var(--sidebar) 45%, var(--bg));
@@ -229,7 +231,8 @@
 	.side-error { margin: 0 12px 8px; font-size: 13px; color: var(--danger); }
 	main:focus { outline: none; }
 	/* Privacy: at the foot of the right strip, level with the profile box on the left; in the drawer on narrow screens. */
-	.privacy-link { font-size: 12px; color: var(--muted); }
+	.privacy-link { font-size: 12px; color: var(--muted); transition: color .15s; }
+	.privacy-link:hover, .privacy-link:focus-visible { color: var(--text); }
 	.privacy-link.narrow { flex: none; align-self: flex-start; margin: 0 0 10px 18px; }
 	.privacy-link.wide { display: none; }
 	@media (min-width: 1100px) {
