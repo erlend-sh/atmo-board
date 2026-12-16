@@ -55,7 +55,7 @@
 	<Side>
 		<div class="ctx">
 			{#if data.community}
-				<section><h2>About {data.community.name}</h2>
+				<section><h2>About</h2>
 					{#if data.community.description}<p>{data.community.description}</p>{/if}
 					<p>{[data.community.memberCount ? plural(data.community.memberCount, 'member') : '', plural(channels.size, 'channel')].filter(Boolean).join(' · ')}</p>
 				</section>
