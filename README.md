@@ -14,7 +14,7 @@ The app in `src/` on `main` is the real implementation. New design ideas are usu
 From a checkout of the repo:
 
 ```sh
-git worktree add ../colifori-preview preview
-cp path/to/new/index.html path/to/new/mu-site.js ../colifori-preview/
-cd ../colifori-preview && git commit -am "Preview: <what changed>" && git push
+git worktree add ../colifori-design design
+cp path/to/new/index.html path/to/new/mu-site.js ../colifori-design/
+cd ../colifori-design && git commit -am "Preview: <what changed>" && git push
 ```
