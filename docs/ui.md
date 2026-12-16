@@ -1,19 +1,28 @@
 # UI design
 
-What each part of colifori's screen is, what it does, and why it's there. It walks the screen in reading order: the left sidebar from the top, then the main card, then the grey strip on the right.
+What each part of colifori's screen is, what it does, and why it's there. It walks the screen in reading order, one column at a time, each from the top.
 
 Each element has a short "Rules" line where there's a deliberate constraint. Those are the parts most likely to get undone by accident, so a change that breaks one should change the rule here too.
 
 Screenshots are of mu socials on a wide screen, as a guest. Narrow screens are covered at the end.
+
+## Three columns
+
+![The three columns: navigation menu, content body, context menu](ui/00-columns.png)
+
+The core interface is divided into three columns:
+
+1. **Left sidebar: the navigation menu.** Where you are, and where else you can go.
+2. **Mid-section: the content body.** What you're reading or writing.
+3. **Right sidebar: the context menu.** Information about what's in the content body.
 
 ## Everywhere
 
 - **Reading needs nothing.** Every page is server-rendered HTML that a guest can read with JavaScript off. Signing in only adds the ability to post, react and change notifications.
 - **Real links.** Anything that takes you somewhere is a link with a stable URL (see [url-design.md](url-design.md)), so it can be opened in a new tab, shared or bookmarked.
 - **Forms that work without JavaScript.** Actions like the channel switch and Sign out are plain forms. JavaScript only makes them smoother.
-- **Three columns, three jobs.** The left sidebar is where you are, the white card is what you're reading, and the grey strip on the right is context about it.
 
-## Left sidebar
+## 1. Left sidebar: navigation menu
 
 ### Community header
 
@@ -51,19 +60,19 @@ It's Discord's channel list on a Discourse-style forum, because Colibri communit
 
 Signed in, it shows your avatar and handle with a Sign out button. Otherwise it's a Sign in button, or "Reading as a guest" where sign-in is off.
 
-*Rules:* It stays pinned to the bottom, level with the Privacy link on the right.
+*Rules:* It stays pinned to the bottom, level with the Privacy link in the right sidebar.
 
-## Main card
+## 2. Mid-section: content body
 
 ### Top bar
 
 ![The top bar of a channel](ui/05-top-bar.png)
 
-The page's title, with its icon. On a thread or a chat, the channel's name sits under the title as a link back. A short description can follow. On the right are the page's own actions, such as the notification bell when you're signed in.
+The top of the content body: the page's title, with its icon. On a thread or a chat, the channel's name sits under the title as a link back. A short description can follow. On the right are the page's own actions, such as the notification bell when you're signed in.
 
-The title lives here instead of in the page body, so the content starts at the top.
+The title lives in this bar, so the content below it starts right away.
 
-*Rules:* Thread and chat titles show a copy-link icon on hover. Descriptions are cut short; the full text is in the right strip's About.
+*Rules:* Thread and chat titles show a copy-link icon on hover. Descriptions are cut short; the full text is in the right sidebar's About.
 
 ### Index
 
@@ -97,25 +106,25 @@ A channel's chat, shown like a thread, with the message box at the bottom when y
 
 Chat and threads share a channel because that's how Colibri structures it. Showing the chat as a page beside the threads lets the forum carry both.
 
-## Right strip
+## 3. Right sidebar: context menu
 
-The grey strip is context, never the only way to reach anything.
+The context menu adds to the content body. It's never the only way to reach anything.
 
 *Rules:* Everything in it is dim until hovered. Text turns crisp, and avatars and images come up from faint. The search box follows the same rule.
 
 ### Search
 
-![The search box, top of the right strip](ui/11-search.png)
+![The search box, top of the right sidebar](ui/11-search.png)
 
-A placeholder for now; it doesn't search yet. It sits at the top of the strip on a wide screen and moves into the top bar on a narrow one.
+A placeholder for now; it doesn't search yet. It sits at the top of the right sidebar on a wide screen and moves into the top bar on a narrow one.
 
 ### Context
 
-![The context sections in the right strip](ui/12-context.png)
+![The context sections in the right sidebar](ui/12-context.png)
 
 Short sections about the page you're on, under small uppercase headings. A channel shows About (just "About", not "About #channel"), This week, and Chat. Chat is a button to the chat, with a compact row of the people active there in the last hour. A thread or chat lists the people in it. The Index shows the community's About and "New here?" links.
 
-It's here so the card can stay about the content.
+It's here so the content body can stay about the content.
 
 *Rules:* At most a few lines per section. No green "online" dots.
 
@@ -129,13 +138,13 @@ It replaces a scrollbar's "how far am I" with "how far, and through whom".
 
 ### Privacy
 
-![The Privacy link at the bottom of the right strip](ui/13-privacy.png)
+![The Privacy link at the bottom of the right sidebar](ui/13-privacy.png)
 
-A link to the four-sentence privacy page, at the foot of the strip.
+A link to the four-sentence privacy page, at the foot of the right sidebar.
 
 ## Narrow screens
 
-Below 1100px wide, the right strip becomes a margin. The search box moves into the top bar, and the left sidebar becomes a drawer behind a menu button, with the Privacy link at its foot.
+Below 1100px wide, the right sidebar becomes a margin. The search box moves into the top bar, and the left sidebar becomes a drawer behind a menu button, with the Privacy link at its foot.
 
 ## Keeping this current
 
