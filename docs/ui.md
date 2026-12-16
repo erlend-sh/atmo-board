@@ -130,7 +130,7 @@ It's here so the content body can stay about the content.
 
 ### Timeline
 
-![The timeline rail beside a thread, hovered](ui/09-rail.png)
+![The timeline beside a thread: hovering shows the first and last post times and the post number, and clicking segments moves the marker and scrolls to each post](ui/09-rail.webp)
 
 On a thread or a chat, a vertical map of the posts. It tells you how long the discussion is, where you are in it, and how the talk is spread between people, before you've scrolled. On a chat it covers the last week of messages.
 
