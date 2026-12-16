@@ -4,14 +4,14 @@ export type LaidSeg = { i: number; col: number; left: number; top: number; h: nu
 /**
  * Lays out the timeline's segments, one per run of posts, each `weights[i]` steps of 12px tall before scaling.
  * A short thread keeps a short track (segments grow at most `grow` times), a long one squeezes to fit `max`.
- * Past 50 segments the track wraps into another column to the right, up to four, so it never grows taller
- * than `max`; past 200 the four columns share the segments evenly.
+ * Past 40 segments the track splits into even columns side by side, up to four, so it never grows taller
+ * than `max`.
  */
 export function railLayout(weights: number[], max: number, grow = 1.5): { segs: LaidSeg[]; trackH: number; cols: number } {
-	const UNIT = 12, STEP = 10, PER = 50, COLS = 4;
+	const UNIT = 12, STEP = 10, PER = 40, COLS = 4;
 	const n = weights.length;
 	if (!n) return { segs: [], trackH: 0, cols: 1 };
-	const per = n > PER * COLS ? Math.ceil(n / COLS) : PER;
+	const per = Math.ceil(n / Math.min(COLS, Math.ceil(n / PER)));
 	const cols: { w: number; i: number }[][] = [];
 	for (let i = 0; i < n; i += per) cols.push(weights.slice(i, i + per).map((w, j) => ({ w, i: i + j })));
 	// Each column's gap and smallest height, shrunk only if a full column wouldn't fit otherwise,
