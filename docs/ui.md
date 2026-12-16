@@ -122,7 +122,7 @@ A placeholder for now; it doesn't search yet. It sits at the top of the right si
 
 ![The context sections in the right sidebar](ui/12-context.png)
 
-Short sections about the page you're on, under small uppercase headings. A channel shows About (just "About", not "About #channel"), This week, and Chat. Chat is a button to the chat, with a compact row of the people active there in the last hour. A thread or chat lists the people in it. The Index shows the space's About and "New here?" links.
+Short sections about the page you're on, under small uppercase headings. A channel shows About (just "About", not "About #channel"), This week, and Chat. Chat is a button to the chat, with a compact row of the people active there in the last hour. A thread or chat lists the five people who posted most recently, then "N more". Their post counts show only while the list is hovered. The Index shows the space's About and "New here?" links.
 
 It's here so the content body can stay about the content.
 
@@ -130,11 +130,18 @@ It's here so the content body can stay about the content.
 
 ### Timeline
 
-![The timeline rail beside a thread](ui/09-rail.png)
+![The timeline rail beside a thread, hovered](ui/09-rail.png)
 
-On a thread or a chat, a vertical map of the posts. Each segment is one person's run of posts, sized by length. The ones on screen are lit. Hovering shows dates and your position.
+On a thread or a chat, a vertical map of the posts. It tells you how long the discussion is, where you are in it, and how the talk is spread between people, before you've scrolled. On a chat it covers the last week of messages.
 
-It replaces a scrollbar's "how far am I" with "how far, and through whom".
+- **One segment per run.** A run is one person's posts in a row: same author, under five minutes apart, and not a reply. It's the same grouping the content body uses to merge posts. A run's height follows its combined length, one step per 100 characters, from 1 to 6 steps (12px each, 3px apart).
+- **Short threads stay short.** The track doesn't stretch to fill its space. Segments can grow to at most 1.5 times their natural size, so a two-post thread gets two short segments, not two long ones.
+- **Long threads squeeze.** The track reaches at most about 3/5 of the way down the screen. Past that, segments shrink to fit, down to 2px.
+- **Where you are.** Every segment with a post fully on screen is lit. A post taller than the screen stays lit while it covers the middle of the view. The post you last hovered or clicked in the content body gets a faint background, and its segment is wider and darker. Clicking a segment jumps to its post.
+- **On hover.** The first post's time shows just right of where the track begins, and the last post's time just right of where it ends. Between them, beside the marked segment, sits the post number, with "posts" under it ("6 / 17 posts"), in threads and chat alike. If the number would cover a time, that time steps aside.
+- **Lined up.** The track sits on the same vertical line as the search icon above it and the avatars below it.
+
+*Rules:* The times and post number only show on threads and chats with 5 or more posts; below that they're redundant. On threads and chats, the right sidebar holds only the timeline and the people list: no About or other sections.
 
 ### Privacy
 
